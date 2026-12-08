@@ -63,7 +63,11 @@ test('Korean mode preserves English article titles and all headings while retain
    const headings=html=>[...html.matchAll(/<(h[2-6]|th)\b[^>]*>[\s\S]*?<\/\1>/g)].map(m=>m[0]);
    assert.deepEqual(headings(ko.sections[i].html),headings(en.sections[i].html));
   }
-  assert.match(ko.sections.map(s=>s.html).join(''),/[가-힣]/);
+  const localizedBody=ko.sections.map(s=>s.html).join('');
+  if(original.contentLanguage==='en'){
+   assert.equal(ko.language,'en');
+   assert.doesNotMatch(localizedBody,/[가-힣]/);
+  }else assert.match(localizedBody,/[가-힣]/);
   assert.deepEqual(getPostDemos(ko).map(d=>d.title),getPostDemos(en).map(d=>d.title));
  }
 });
@@ -89,9 +93,9 @@ test('Math rendering decodes HTML safely and leaves code and ordinary text uncha
  assert.match(renderMath('<div data-math="display">\\begin{aligned}a&amp;=b\\\\c&amp;=d\\end{aligned}</div>'),/katex-display/);
  assert.throws(()=>renderMath('<span data-math="inline">\\notARealCommand</span>'));
 });
-test('All twelve articles have complete English counterparts with stable sections, code and references',()=>{
- assert.equal(POSTS.length,12);assert.equal(Object.keys(ENGLISH_POSTS).length,12);
- for(const original of POSTS){const en=localizePost(original,'en'),ko=localizePost(original,'ko');assert.equal(en.language,'en');assert.equal(ko.language,'ko');for(const key of ['id','slug','category','subcategory','code','codePath'])assert.equal(en[key],original[key]);assert.deepEqual(en.sections.map(s=>s.id),ko.sections.map(s=>s.id));assert.deepEqual(en.sources?.map(s=>s.url),ko.sources?.map(s=>s.url));for(const text of [en.title,en.summary,...(original.demo?[en.demoTitle]:[]),...en.sections.flatMap(s=>[s.title,s.html]),...(en.sources||[]).flatMap(s=>[s.title,s.detail])]){assert.ok(text);assert.doesNotMatch(text,/[가-힣]|undefined/);}}
+test('All articles have complete English editions with stable sections, code and references',()=>{
+ assert.equal(Object.keys(ENGLISH_POSTS).length,POSTS.length);
+ for(const original of POSTS){const en=localizePost(original,'en'),ko=localizePost(original,'ko');assert.equal(en.language,'en');assert.equal(ko.language,original.contentLanguage??'ko');for(const key of ['id','slug','category','subcategory','code','codePath'])assert.equal(en[key],original[key]);assert.deepEqual(en.sections.map(s=>s.id),ko.sections.map(s=>s.id));assert.deepEqual(en.sources?.map(s=>s.url),ko.sources?.map(s=>s.url));for(const text of [en.title,en.summary,...(original.demo?[en.demoTitle]:[]),...en.sections.flatMap(s=>[s.title,s.html]),...(en.sources||[]).flatMap(s=>[s.title,s.detail])]){assert.ok(text);assert.doesNotMatch(text,/[가-힣]|undefined/);}}
 });
 
 test('GEO appears in Devlog with references and no programming-solution controls',async()=>{
@@ -105,4 +109,28 @@ test('GEO appears in Devlog with references and no programming-solution controls
  const html=renderBlogArticle(post);
  assert.match(html,/Four Observation Channels/);
  assert.doesNotMatch(html,/data-copy-code|undefined|BOJ geo-harness/);
+});
+
+test('Both ongoing research notes have separate routes, English bodies, and accessible figures',async()=>{
+ const {blogCategories,renderBlogIndex,matchesCategory}=await import('../blog/ui.js');
+ const {getSection}=await import('../content/index.js');
+ const index=renderBlogIndex();
+ assert.ok(blogCategories().includes('Ongoing Work'));
+ assert.deepEqual(POSTS.filter(post=>matchesCategory(post,'Ongoing Work')).map(post=>post.slug),['pact','coast']);
+ for(const slug of ['pact','coast']){
+  const post=getBlogPost(slug);
+  assert.equal(post.kind,'ongoing');
+  assert.match(index,new RegExp(`href="#blog/${slug}"[^>]*lang="en"`));
+  assert.doesNotMatch(getSection('research','en').body,new RegExp(`#blog/${slug}`));
+  for(const locale of ['en','ko']){
+   const article=renderBlogArticle(localizePost(post,locale));
+   assert.match(article,/class="blog-article" lang="en"/);
+   assert.match(article,/Ongoing Work/);
+   assert.match(article,/class="ongoing-manuscript"/);
+   assert.match(article,/<figcaption>/);
+   assert.doesNotMatch(article,/undefined|class="paper-details"/);
+   const ids=new Set([...article.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]));
+   for(const [target] of [[`${slug}-figure-title`],[`${slug}-figure-desc`]])assert.ok(ids.has(target));
+  }
+ }
 });

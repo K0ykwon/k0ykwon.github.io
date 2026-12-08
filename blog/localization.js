@@ -1,4 +1,4 @@
-import {ENGLISH_POSTS} from './posts-en.js?v=20261119-geo';
+import {ENGLISH_POSTS} from './posts-en.js?v=20261208-ongoing';
 export function preserveEnglishHeadings(html,englishHTML){
  const headings=[...englishHTML.matchAll(/<(h[2-6]|th)\b[^>]*>[\s\S]*?<\/\1>/g)].map(match=>match[0]);
  let index=0;
@@ -6,6 +6,7 @@ export function preserveEnglishHeadings(html,englishHTML){
 }
 export function localizePost(post,language){
  if(!post)return post;
+ if(post.contentLanguage==='en')return {...post,language:'en'};
  const translation=ENGLISH_POSTS[post.slug];
  if(!translation)return {...post,language:'ko'};
  if(language!=='en')return {...post,language:'ko',title:translation.title,

@@ -31,8 +31,10 @@ test('Portfolio locales retain shared headings and complete career and research 
 test('Every declared widget belongs to its post folder and has a working renderer registration',async()=>{
  const types=[];
  for(const post of POSTS){
+  const demos=getPostDemos(post);
+  if(!demos.length){assert.ok(ENGLISH_POSTS[post.slug]);continue;}
   const {DEMOS}=await import(`../content/posts/${post.slug}/demo.js`);
-  for(const {type} of getPostDemos(post)){assert.equal(typeof DEMOS[type],'function');assert.equal(typeof POST_DEMOS[type],'function');types.push(type);}
+  for(const {type} of demos){assert.equal(typeof DEMOS[type],'function');assert.equal(typeof POST_DEMOS[type],'function');types.push(type);}
   assert.ok(ENGLISH_POSTS[post.slug]);
  }
  assert.deepEqual(types.sort(),Object.keys(POST_DEMOS).sort());

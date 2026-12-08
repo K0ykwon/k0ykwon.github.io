@@ -1,9 +1,9 @@
 import {getResearchPost,renderResearchArticle} from './content/research/articles.js?v=20261113-dbpia';
 import {activateResearch} from './content/research/interactions.js?v=20261031-research-posts';
-import {getSection,hasSection} from './content/index.js?v=20261113-dbpia';
-import {localizePost} from './blog/localization.js?v=20261119-geo';
+import {getSection,hasSection} from './content/index.js?v=20261208-ongoing';
+import {localizePost} from './blog/localization.js?v=20261208-ongoing';
 import {getLanguage,setLanguage,t,english,translateDOM,observeLanguage} from './i18n.js?v=20261119-desk-refinements';
-import {getBlogPost,renderBlogIndex,renderBlogArticle,activateBlog} from './blog/ui.js?v=20261119-geo';
+import {getBlogPost,renderBlogIndex,renderBlogArticle,activateBlog} from './blog/ui.js?v=20261208-ongoing';
 import {lightingAt,solarMinute} from './lighting.js?v=20261111-subtle-shadows';
 import {seoulParts,seasonFor,outsideFor,parseWeather,cachedScene} from './weather.js?v=20261029-scene-start';
 const root=document.documentElement;

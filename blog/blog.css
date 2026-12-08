@@ -206,3 +206,15 @@ html[data-theme=dark] .token-number{color:#b9afda}
 .mode-bar-track i{display:block;height:100%;background:#668eb5}
 .mode-bar-track b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 @media(max-width:520px){.review-plot text{font-size:18px}}
+
+/* Figures in Ongoing Work follow the blog's document palette in both themes. */
+.ongoing-manuscript{font:italic 1rem/1.65 var(--serif);color:var(--muted);margin:-12px 0 28px}
+.field-figure{margin:23px 0;padding:clamp(12px,2.6vw,22px);border:1px solid var(--line);border-radius:4px;background:var(--soft)}
+.field-figure svg{display:block;width:100%;height:auto}
+.field-figure figcaption{color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:10px;font-size:12px;line-height:1.65}
+.field-results{border-block:1px solid var(--line);margin:22px 0}
+.field-results div{display:grid;grid-template-columns:8.2em 1fr;gap:.8em;padding:.65em .3em;font-size:14px;line-height:1.65}
+.field-results div+div{border-top:1px solid var(--line)}
+.field-results dt{font-weight:700}
+.field-results dd{margin:0}
+@media(max-width:520px){.field-results div{grid-template-columns:1fr;gap:0}}
