@@ -1,8 +1,8 @@
 import {getLanguage,t,english} from '../i18n.js?v=20261031-content-folders';
-import {localizePost} from './localization.js?v=20261208-ongoing';
+import {localizePost} from './localization.js?v=20261208-labs';
 import {mountComments} from './comments.js?v=20261113-desk-documents';
-import {POSTS} from './posts.js?v=20261208-ongoing';
-import {mountDemo} from './demos.js?v=20261031-content-folders';
+import {POSTS} from './posts.js?v=20261208-labs';
+import {mountDemo} from './demos.js?v=20261208-labs';
 import {renderMath} from './math.js?v=20261031-content-folders';
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const getBlogPost=slug=>POSTS.find(post=>post.slug===slug);

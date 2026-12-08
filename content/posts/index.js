@@ -1,5 +1,5 @@
-import pact,{en as enPact} from './pact/index.js';
-import coast,{en as enCoast} from './coast/index.js';
+import pact,{en as enPact} from './pact/index.js?v=20261208-labs';
+import coast,{en as enCoast} from './coast/index.js?v=20261208-labs';
 import geo, {en as enGeo} from './geo-harness/index.js?v=20261119-geo';
 import wsp, {en as enWsp} from './weight-space-programming/index.js?v=20261119-wsp';
 import post0 from './attention-is-all-you-need/index.js?v=20261113-content-review';

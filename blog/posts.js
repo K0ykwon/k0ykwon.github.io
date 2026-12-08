@@ -1,1 +1,1 @@
-export {POSTS} from '../content/posts/index.js?v=20261208-ongoing';
+export {POSTS} from '../content/posts/index.js?v=20261208-labs';

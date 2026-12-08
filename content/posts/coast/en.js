@@ -30,10 +30,10 @@ export default {
     ` },
     { id: "sampling", title: "A second question: how to get a winning batch", html: `
 <p>The quantum part asks how to prepare a distribution that reflects the distinct-board rule, then sample marked outcomes such as wins. I compared applying amplitude amplification directly with adding a coherent filter before amplification. Filtering can lower failure for a single draw, but it also adds operations. Both routes use pilot measurements to choose the amplification settings. Reusing a pilot for a whole batch means the draws share any calibration error, so a good one-draw result is not enough.</p>
-        <p>In a noiseless gate-count comparison on <strong>11 selected Gomoku endgames</strong>, 10 had a marked winning outcome. With matched pilot-budget ceilings on each board, the same target applied to both routes: at least a 99% chance that <em>every</em> requested output is marked. Here is what happened on those 10 boards.</p>
+        <p>In a noiseless gate-count comparison on <strong>11 selected Gomoku endgames</strong>, 10 had a marked winning outcome. On each board, both routes had the same pilot-budget ceiling: the cost of 8,192 filtered pilot runs. To qualify, a route had to give at least a 99% chance that <em>every</em> requested output was marked. Here is what happened on those 10 boards.</p>
         <dl class="field-results">
           <div><dt>1 or 10 outputs</dt><dd>Direct amplification was the cheapest eligible route on all 10 boards.</dd></div>
-          <div><dt>1,000 outputs</dt><dd>Four favored direct amplification, four favored filtering, and neither route qualified on the other two.</dd></div>
+          <div><dt>1,000 outputs</dt><dd>Direct amplification was the cheapest eligible option on four boards. On four others, only filtering met the target. Neither route qualified on the other two.</dd></div>
         </dl>
     ` },
     { id: "next", title: "The open question", html: `

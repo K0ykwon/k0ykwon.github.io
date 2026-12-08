@@ -11,6 +11,7 @@ export default {
     "Sampling"
   ],
   "contentLanguage": "en",
+  "demos": [{"id": "outcomes-lab", "type": "coast-outcomes-lab", "title": "Count the histories, then count the boards", "after": "weighting"}],
   "paperTitle": "Coherent Outcome Aggregation over State Transpositions with Calibrated Amplification",
   "published": "2026-12-08",
   "updated": "2026-12-08"

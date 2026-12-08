@@ -218,3 +218,41 @@ html[data-theme=dark] .token-number{color:#b9afda}
 .field-results dt{font-weight:700}
 .field-results dd{margin:0}
 @media(max-width:520px){.field-results div{grid-template-columns:1fr;gap:0}}
+
+/* Research labs use the same controls and document colors as other blog demos. */
+.research-lab{min-width:0}
+.research-lab .lab-controls{border:1px solid var(--line);border-radius:3px;min-inline-size:0;margin:18px 0;padding:10px 12px 12px}
+.research-lab legend{font-size:12px;font-weight:650;color:var(--ink);padding-inline:5px}
+.research-lab .lab-slider{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.1fr) 3.2ch;align-items:center;gap:9px;min-height:44px;color:var(--ink);font-size:12px}
+.research-lab .lab-slider input{width:100%;min-height:32px;min-width:0;margin:0;accent-color:var(--accent)}
+.research-lab .lab-slider output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.research-lab .lab-check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:12px}
+.research-lab .lab-check input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.research-lab .lab-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.research-lab .lab-buttons button{min-height:44px;border:1px solid var(--line);border-radius:3px;padding:4px 10px;background:var(--paper);font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.research-lab .lab-buttons button[aria-disabled=true]{opacity:.55;cursor:default}
+.research-lab :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.research-lab .lab-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:9px;margin:10px 0}
+.research-lab .lab-panel{min-width:0;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:10px}
+.research-lab .lab-panel h3{margin:0 0 4px;font-size:14px;color:var(--ink)}
+.research-lab .lab-panel p{margin:4px 0;font-variant-numeric:tabular-nums}
+.research-lab .review-plot{margin:2px 0 9px}
+.research-lab .review-plot svg{width:100%;height:auto;display:block;min-height:90px}
+.research-lab .review-plot svg text{font-size:23px}
+.research-lab .review-plot .plot-line{stroke-width:4;vector-effect:non-scaling-stroke}
+.research-lab .review-plot .plot-series-0{stroke:var(--accent)}
+.research-lab .review-plot .plot-series-1{stroke:var(--ink);stroke-dasharray:4 7;stroke-width:2}
+.research-lab .review-plot figcaption .plot-key-0::before{border-color:var(--accent)}
+.research-lab .review-plot figcaption .plot-key-1::before{border-color:var(--ink);border-top-style:dashed}
+.research-lab .lab-paths{display:flex;flex-wrap:wrap;gap:5px;min-height:17px;margin-top:7px}
+.research-lab .lab-paths i{width:14px;height:14px;display:inline-block;border:1px solid var(--ink);background:var(--soft);border-radius:2px}
+.research-lab .lab-meter{height:8px;border-radius:1px;border:1px solid var(--line);background:var(--soft);margin:8px 0 2px}
+.research-lab .lab-meter i{display:block;height:100%;background:var(--accent)}
+.research-lab .lab-takeaway{border-left:2px solid var(--accent);padding-inline-start:10px;color:var(--ink)}
+.research-lab .lab-announcement{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:520px){
+ .article-demo:has(.research-lab){padding:12px}
+ .research-lab .lab-slider{grid-template-columns:minmax(0,1fr) 4ch;gap:2px 10px;margin:5px 0}
+ .research-lab .lab-slider span{grid-column:1/-1}
+ .research-lab .lab-slider input{min-height:44px}
+}

@@ -1,1 +1,1 @@
-export {ENGLISH_POSTS} from '../content/posts/index.js?v=20261208-ongoing';
+export {ENGLISH_POSTS} from '../content/posts/index.js?v=20261208-labs';
