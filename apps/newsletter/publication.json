@@ -3,6 +3,258 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-11-ai",
+      "category": "AI",
+      "date": "2026-12-11",
+      "title": "빠른 음성인식은 언제 자막을 보여줄까"
+    },
+    {
+      "slug": "2026-12-11-dev",
+      "category": "DEV",
+      "date": "2026-12-11",
+      "title": "데이터베이스 복제본은 무엇을 공유할까"
+    },
+    {
+      "slug": "2026-12-11-qpu",
+      "category": "QPU",
+      "date": "2026-12-11",
+      "title": "스핀을 함께 뒤집어 얽힘을 남기는 실리콘 게이트"
+    },
+    {
+      "slug": "2026-12-10-ai",
+      "category": "AI",
+      "date": "2026-12-10",
+      "title": "AI 모델을 섞어 쓰면 얼마가 남을까"
+    },
+    {
+      "slug": "2026-12-10-dev",
+      "category": "DEV",
+      "date": "2026-12-10",
+      "title": "루프를 바꾸기 전에 지켜야 할 순서"
+    },
+    {
+      "slug": "2026-12-10-qpu",
+      "category": "QPU",
+      "date": "2026-12-10",
+      "title": "초전도 큐비트의 제어선 두 가닥을 하나로 줄이는 법"
+    },
+    {
+      "slug": "2026-12-09-ai",
+      "category": "AI",
+      "date": "2026-12-09",
+      "title": "AI 이미지에서 이 부분만 바꾸는 법"
+    },
+    {
+      "slug": "2026-12-09-dev",
+      "category": "DEV",
+      "date": "2026-12-09",
+      "title": "배포본은 한 번 만들고 컨테이너는 필요한 만큼 읽는다"
+    },
+    {
+      "slug": "2026-12-09-qpu",
+      "category": "QPU",
+      "date": "2026-12-09",
+      "title": "가장 그럴듯한 오류를 골라도 틀리는 이유"
+    },
+    {
+      "slug": "2026-12-08-ai",
+      "category": "AI",
+      "date": "2026-12-08",
+      "title": "Qwen4와 조건부 메모리"
+    },
+    {
+      "slug": "2026-12-08-dev",
+      "category": "DEV",
+      "date": "2026-12-08",
+      "title": "SQLite 3.55와 실패를 기억하는 조인"
+    },
+    {
+      "slug": "2026-12-08-qpu",
+      "category": "QPU",
+      "date": "2026-12-08",
+      "title": "중성원자 이동과 오류 정정 시간"
+    },
+    {
+      "slug": "2026-12-07-ai",
+      "category": "AI",
+      "date": "2026-12-07",
+      "title": "MolmoWeb 2와 웹 작업의 완료 조건"
+    },
+    {
+      "slug": "2026-12-07-dev",
+      "category": "DEV",
+      "date": "2026-12-07",
+      "title": "Kubernetes 릴리스와 빌드 출처 증명"
+    },
+    {
+      "slug": "2026-12-07-qpu",
+      "category": "QPU",
+      "date": "2026-12-07",
+      "title": "단일 이온 논리 게이트와 소거 오류"
+    },
+    {
+      "slug": "2026-12-06-ai",
+      "category": "AI",
+      "date": "2026-12-06",
+      "title": "MAI Transcribe 2.5와 화자 구분"
+    },
+    {
+      "slug": "2026-12-06-dev",
+      "category": "DEV",
+      "date": "2026-12-06",
+      "title": "npm 묶음 승인과 패키지 출시"
+    },
+    {
+      "slug": "2026-12-06-qpu",
+      "category": "QPU",
+      "date": "2026-12-06",
+      "title": "표면 코드의 논리 CNOT"
+    },
+    {
+      "slug": "2026-12-05-ai",
+      "category": "AI",
+      "date": "2026-12-05",
+      "title": "Molmo 3와 이미지 속 공간 추론"
+    },
+    {
+      "slug": "2026-12-05-dev",
+      "category": "DEV",
+      "date": "2026-12-05",
+      "title": "GitHub SHA-256과 객체 ID"
+    },
+    {
+      "slug": "2026-12-05-qpu",
+      "category": "QPU",
+      "date": "2026-12-05",
+      "title": "허버드 모형과 표본 기반 대각화"
+    },
+    {
+      "slug": "2026-12-04-ai",
+      "category": "AI",
+      "date": "2026-12-04",
+      "title": "MobileLLM-R2와 기기에서 기다리는 시간"
+    },
+    {
+      "slug": "2026-12-04-dev",
+      "category": "DEV",
+      "date": "2026-12-04",
+      "title": "공개 저장소 CI와 캐시의 검증 범위"
+    },
+    {
+      "slug": "2026-12-04-qpu",
+      "category": "QPU",
+      "date": "2026-12-04",
+      "title": "회로가 다음 게이트를 기다리는 시간"
+    },
+    {
+      "slug": "2026-12-03-ai",
+      "category": "AI",
+      "date": "2026-12-03",
+      "title": "Gemini 4 Live와 음성 대화의 말차례"
+    },
+    {
+      "slug": "2026-12-03-dev",
+      "category": "DEV",
+      "date": "2026-12-03",
+      "title": "ty 1.0과 Python 타입 검사의 경계"
+    },
+    {
+      "slug": "2026-12-03-qpu",
+      "category": "QPU",
+      "date": "2026-12-03",
+      "title": "양자 회로의 매직과 맥락성"
+    },
+    {
+      "slug": "2026-12-02-ai",
+      "category": "AI",
+      "date": "2026-12-02",
+      "title": "DR Tulu 2와 검색 에이전트의 훈련 환경"
+    },
+    {
+      "slug": "2026-12-02-dev",
+      "category": "DEV",
+      "date": "2026-12-02",
+      "title": "GitHub 사용량 보고서의 계정 ID와 비용 귀속"
+    },
+    {
+      "slug": "2026-12-02-qpu",
+      "category": "QPU",
+      "date": "2026-12-02",
+      "title": "그래프 색칠로 설계하는 칩 전체 분광"
+    },
+    {
+      "slug": "2026-12-01-ai",
+      "category": "AI",
+      "date": "2026-12-01",
+      "title": "Namazu Small과 전문가 가중치 배치"
+    },
+    {
+      "slug": "2026-12-01-dev",
+      "category": "DEV",
+      "date": "2026-12-01",
+      "title": "npm 일괄 승인과 성능 회귀 검사"
+    },
+    {
+      "slug": "2026-12-01-qpu",
+      "category": "QPU",
+      "date": "2026-12-01",
+      "title": "방향성 코드와 격자 오류 정정"
+    },
+    {
+      "slug": "2026-11-30-ai",
+      "category": "AI",
+      "date": "2026-11-30",
+      "title": "AsymSpec과 초안 모델의 컨텍스트 압축"
+    },
+    {
+      "slug": "2026-11-30-dev",
+      "category": "DEV",
+      "date": "2026-11-30",
+      "title": "Rust 1.100.1과 요청 단위 메모리 할당"
+    },
+    {
+      "slug": "2026-11-30-qpu",
+      "category": "QPU",
+      "date": "2026-11-30",
+      "title": "개별 게이트와 전체 계산의 내결함성"
+    },
+    {
+      "slug": "2026-11-29-ai",
+      "category": "AI",
+      "date": "2026-11-29",
+      "title": "온디바이스 음성 인식과 Granite TurboCTC"
+    },
+    {
+      "slug": "2026-11-29-dev",
+      "category": "DEV",
+      "date": "2026-11-29",
+      "title": "Kubernetes 1.37.3과 토폴로지 인지 스케줄링"
+    },
+    {
+      "slug": "2026-11-29-qpu",
+      "category": "QPU",
+      "date": "2026-11-29",
+      "title": "고전적 그림자와 상수 깊이 측정"
+    },
+    {
+      "slug": "2026-11-28-ai",
+      "category": "AI",
+      "date": "2026-11-28",
+      "title": "Kandinsky ImageSR 2.0과 WeightCode"
+    },
+    {
+      "slug": "2026-11-28-dev",
+      "category": "DEV",
+      "date": "2026-11-28",
+      "title": "PostgreSQL 19 복제본 읽기 일관성"
+    },
+    {
+      "slug": "2026-11-28-qpu",
+      "category": "QPU",
+      "date": "2026-11-28",
+      "title": "회로 절단과 측정 예산"
+    },
+    {
       "slug": "2026-11-27-ai",
       "category": "AI",
       "date": "2026-11-27",
