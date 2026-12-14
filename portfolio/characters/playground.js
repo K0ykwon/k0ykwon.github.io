@@ -1,7 +1,7 @@
-import {cast} from './cast.js';
+import {cast} from './cast.js?v=2';
 import {backdrops} from './backdrops.js';
-import {puppet,poseAway} from './puppet.js';
-import {advance,drop,lift,pull,holdDelay,slop} from './physics.js';
+import {puppet,poseAway} from './puppet.js?v=2';
+import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=2';
 
 const ns='http://www.w3.org/2000/svg';
 const svgNode=tag=>document.createElementNS(ns,tag);
@@ -39,6 +39,7 @@ export function playground({painter,enabled,rest}) {
     if(svg.dataset.phase!==state.phase) svg.dataset.phase=state.phase;
     const pose=poseAway(actor.key,state);
     draw(pose);
+    trip.target.setAttribute('transform','translate('+state.x+' '+state.y+')');
     if(state.dock>0) {
       const opacity=pose['body:opacity'];
       trip.patch.setAttribute('opacity',opacity);
@@ -47,13 +48,9 @@ export function playground({painter,enabled,rest}) {
     }
   }
 
-  function pickUp(g) {
-    if(grip!==g || !enabled(g.scene) || away.has(g.actor)) return;
-    const {actor,scene}=g;
-    const profile=cast[actor.key];
-    const home=origin(scene,profile);
-    if(!home.unit) return;
-    const state=lift(profile,home,html.clientWidth,html.clientHeight);
+  // Only the small hit area travels over the page. The rest of the
+  // viewport stays available for scrolling, links and other characters.
+  function makeTrip(scene,actor,state) {
     const patch=svgNode('g');
     patch.innerHTML=backdrops[actor.key];
     const svg=svgNode('svg');
@@ -64,29 +61,66 @@ export function playground({painter,enabled,rest}) {
     svg.setAttribute('stroke-linejoin','round');
     svg.innerHTML=puppet(actor.key);
     const trip={actor,state,scene,svg,patch,draw:painter(svg)};
-    g.trip=trip;
-    g.offset=g.touch?-Math.max(53,state.size*63+22):g.id==='keys'?0:state.size*14;
-    pull(state,g.x,g.y+g.offset,.04);
-    state.vx=state.vy=0;
-    state.liftOffset=g.touch ? home.y-state.y : 0;
-    paint(trip);
+    const target=svgNode('rect');
+    target.classList.add('catch-mascot');
+    const half=Math.max(24,state.size*(state.profile.pad||74)*.83);
+    target.setAttribute('x',-half);
+    target.setAttribute('y',-half);
+    target.setAttribute('width',half*2);
+    target.setAttribute('height',half*2);
+    target.setAttribute('rx',half*.62);
+    svg.append(target);
+    bindPointer(target,scene,actor,trip);
+    trip.target=target;
     actor.figure.setAttribute('visibility','hidden');
     actor.figure.after(patch);
-    delete actor.button.dataset.arming;
     actor.button.dataset.away='true';
-    if(g.id!=='keys') dragged.add(actor.button);
-    html.classList.add('carrying-mascot');
-    document.body.append(svg);
     away.set(actor,trip);
+    document.body.append(svg);
+    return trip;
+  }
+
+  function pickUp(g) {
+    if(grip!==g || !enabled(g.scene)) return;
+    const {actor,scene,returning}=g;
+    const profile=cast[actor.key];
+    const home=origin(scene,profile);
+    if(!home.unit || away.get(actor)!==returning) return;
+    const state=lift(profile,home,html.clientWidth,html.clientHeight);
+    const trip=returning||makeTrip(scene,actor,state);
+    const previous=trip.state;
+    const keys=g.id==='keys';
+    // A second grab keeps the same SVG, pointer capture and empty letter.
+    // Keep the grip point under the cursor instead of snapping to the centre.
+    g.dx=returning ? previous.x-g.x : 0;
+    g.dy=g.touch ? -Math.max(53,state.size*63+22) : returning ? previous.y-g.y : keys?0:state.size*14;
+    if(returning) {
+      state.dir=previous.dir;
+      trip.patch.removeAttribute('opacity');
+      actor.figure.removeAttribute('opacity');
+      actor.figure.setAttribute('visibility','hidden');
+      trip.state=state;
+    }
+    g.trip=trip;
+    const y=previous.y;
+    pull(state,g.x+g.dx,g.y+g.dy,.04);
+    state.vx=state.vy=0;
+    state.liftOffset=g.touch ? y-state.y : 0;
+    paint(trip);
+    delete actor.button.dataset.arming;
+    trip.svg.removeAttribute('data-arming');
+    if(!keys) dragged.add(actor.button);
+    html.classList.add('carrying-mascot');
   }
 
   function finish(cancel=false) {
     if(!grip) return;
-    const {timer,actor,trip,id}=grip;
+    const {timer,actor,target,returning,trip,id}=grip;
     grip=null;
     clearTimeout(timer);
     delete actor.button.dataset.arming;
-    if(id!=='keys' && actor.button.hasPointerCapture(id)) actor.button.releasePointerCapture(id);
+    returning?.svg.removeAttribute('data-arming');
+    if(id!=='keys' && target.hasPointerCapture(id)) target.releasePointerCapture(id);
     if(!trip) return;
     html.classList.remove('carrying-mascot');
     if(cancel) putBack(actor);
@@ -98,18 +132,21 @@ export function playground({painter,enabled,rest}) {
     for(const actor of away.keys()) putBack(actor);
   }
 
-  function down(e,scene,actor) {
-    if(e.button!==0 || !e.isPrimary || grip || away.has(actor) || !enabled(scene)) return;
+  function down(e,scene,actor,returning) {
+    if(e.button!==0 || !e.isPrimary || grip || away.get(actor)!==returning || !enabled(scene)) return;
     const touch=e.pointerType==='touch';
-    const g={scene,actor,id:e.pointerId,touch,x:e.clientX,y:e.clientY,last:e.timeStamp};
+    const g={scene,actor,returning,target:e.currentTarget,id:e.pointerId,touch,x:e.clientX,y:e.clientY,last:e.timeStamp};
     grip=g;
     dragged.delete(actor.button);
     // Real pointer presses have capture. Document listeners also handle a
     // release outside the button if a platform cannot provide capture.
-    try { actor.button.setPointerCapture(g.id); } catch {}
+    try { g.target.setPointerCapture(g.id); } catch {}
     if(touch) {
-      actor.button.dataset.arming='true';
+      const mark=returning?.svg||actor.button;
+      mark.dataset.arming='true';
       g.timer=setTimeout(()=>pickUp(g),holdDelay);
+    } else if(returning) {
+      pickUp(g);
     }
   }
 
@@ -134,17 +171,18 @@ export function playground({painter,enabled,rest}) {
       const distance=Math.hypot(e.clientX-g.x,e.clientY-g.y);
       state.liftOffset*=Math.max(0,1-distance/22);
     }
-    pull(state,e.clientX,e.clientY+g.offset,(e.timeStamp-g.last)/1000);
+    pull(state,e.clientX+g.dx,e.clientY+g.dy,(e.timeStamp-g.last)/1000);
     g.last=e.timeStamp;
   }
 
   function keyboard(e,scene,actor) {
     if(!enabled(scene)) return;
     const accept=e.key===' '||e.key==='Enter';
-    if(!grip && !away.has(actor) && e.shiftKey && accept && !e.repeat) {
+    if(!grip && e.shiftKey && accept && !e.repeat) {
       e.preventDefault();
-      const {x,y}=origin(scene,cast[actor.key]);
-      grip={actor,scene,id:'keys',x,y};
+      const returning=away.get(actor);
+      const {x,y}=returning?.state||origin(scene,cast[actor.key]);
+      grip={actor,scene,returning,id:'keys',x,y};
       pickUp(grip);
     } else if(grip?.id==='keys' && grip.actor===actor) {
       const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -157,9 +195,8 @@ export function playground({painter,enabled,rest}) {
     }
   }
 
-  function bind(scene,actor) {
-    const b=actor.button;
-    b.addEventListener('pointerdown',e=>down(e,scene,actor));
+  function bindPointer(b,scene,actor,returning) {
+    b.addEventListener('pointerdown',e=>down(e,scene,actor,returning));
     b.addEventListener('lostpointercapture',e=>{
       if(e.pointerId===grip?.id) finish(true);
     });
@@ -176,6 +213,11 @@ export function playground({painter,enabled,rest}) {
       }
       dragged.delete(b);
     },true);
+  }
+
+  function bind(scene,actor) {
+    const b=actor.button;
+    bindPointer(b,scene,actor);
     b.addEventListener('keydown',e=>keyboard(e,scene,actor));
     b.addEventListener('blur',()=>{if(grip?.id==='keys' && grip.actor===actor) finish(true);});
   }
@@ -201,6 +243,9 @@ export function playground({painter,enabled,rest}) {
 
   function update(dt) {
     for(const [actor,trip] of away) {
+      // A moving character waits under the fingertip during long press.
+      // Lifting early or swiping simply lets it continue its previous trip.
+      if(grip?.returning===trip && !grip.trip) continue;
       const s=trip.state;
       // Measure during the return so the jump still meets the letter after
       // scrolling or switching languages. The artwork may be mid-transition.

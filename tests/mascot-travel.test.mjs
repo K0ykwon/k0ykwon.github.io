@@ -25,7 +25,7 @@ test('Every idle mascot can be picked up with its own reaction and an empty plac
 });
 
 for(const key of keys) {
-  test(key+' can dangle, land on the floor, run and dock from either edge',()=>{
+  test(key+' can dangle, land nearby, run and dock from either edge',()=>{
     const markup=puppet(key);
     const ids=[...markup.matchAll(/data-joint="([^"]+)"/g)].map(m=>m[1]);
     const joints=new Set(ids);
@@ -110,5 +110,50 @@ test('A quick drop and a cross-screen return both have time for distinct strides
     assert.equal(s.phase,'run');
     assert.ok(s.duration>=.78 && s.steps/s.duration<3.2);
     if(x>1400) assert.ok(s.duration>1.5);
+  }
+});
+
+test('Short local landings and small final hops are independent of window height',()=>{
+  for(const profile of Object.values(cast)) {
+    for(const [width,height,unit] of [[360,740,.25],[1480,1050,.72],[2560,1640,.85]]) {
+      for(const release of [.15,.44,.81]) {
+        const s=lift(profile,{x:width*.24,y:height*.37,unit},width,height);
+        pull(s,width*.75,height*release,.04);
+        const y=s.y;
+        drop(s);
+        assert.ok(s.floor-y>=24.9 && s.floor-y<=54.01);
+        let landed=false;
+        for(let i=0;i<720 && s.phase!=='home';i++) {
+          advance(s,1/90);
+          if(!landed && s.phase==='land') {
+            assert.ok(Math.abs(s.y-y)<=54.01);
+            landed=true;
+          }
+          if(s.phase==='jump') assert.ok(Math.abs(s.y-s.home.y)<52);
+        }
+        assert.equal(landed,true);
+        assert.equal(s.phase,'home');
+      }
+    }
+  }
+});
+
+test('Coloured limbs stay connected and each running foot has a separate track',()=>{
+  for(const [key,profile] of Object.entries(cast)) {
+    const svg=puppet(key);
+    for(const [,stroke] of svg.matchAll(/data-joint="(?:leg|arm)[01]1" fill="none" stroke="([^"]+)"/g)){
+      assert.equal(stroke,profile.color,key);
+    }
+    if(profile.legs!==2) continue;
+    const s=lift(profile,{x:127,y:210,unit:.83},1280,830);
+    pull(s,1070,612,.08);
+    drop(s);
+    for(let i=0;i<650 && s.phase!=='home';i++) {
+      advance(s,1/90);
+      if(s.phase!=='run') continue;
+      const pose=poseAway(key,s);
+      const ankle=id=>Number(pose['leg'+id+'1:d'].split('Q')[1].split(' ')[2]);
+      assert.ok(ankle(1)-ankle(0)>12,key+' legs crossed');
+    }
   }
 });

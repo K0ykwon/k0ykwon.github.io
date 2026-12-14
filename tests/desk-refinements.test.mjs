@@ -54,7 +54,7 @@ test('The same five menu controls drive Home and the five section panels', () =>
 });
 
 test('The cover, compact wordmark and five illustrated titles scale as vector paths', () => {
-  const files = [...css.matchAll(/url\('art\/(\w+)\.svg'\)/g)].map(match=>match[1]);
+  const files = [...css.matchAll(/url\('art\/(\w+)\.svg(?:\?v=[\w-]+)?'\)/g)].map(match=>match[1]);
   assert.deepEqual(files.sort(), ['about','contact','home','research','software','wordmark','writing']);
   for (const file of files) {
     const vector = read('portfolio/art/'+file+'.svg').toString();

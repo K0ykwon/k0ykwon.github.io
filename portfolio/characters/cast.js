@@ -3,8 +3,8 @@
 import {ink,white,joint,path,line,limb,disc,oval,star,sin} from './drawing.js';
 
 const shape=(d,color)=>path(d,color,4);
-const crossed=limb('M-28 2Q-36 23 17 5', '#fc5e59',12,3)+limb('M26 4Q30 17 -18 9','#fc5e59',12,3);
-const manuscript=path('M-27 -27H22V33H-27Z',white,4)+line('M-17 -13H12M-17 -2H12M-17 9H4',ink,3);
+const crossed=limb('M-26 -2Q-36 18 16 6', '#fc5e59',12,3)+limb('M21 -2Q25 16 -18 7','#fc5e59',12,3);
+const manuscript=path('M-23 -24H22V30H-23Z',white,4)+line('M-17 -13H12M-17 -2H12M-17 9H4',ink,3);
 const letter=path('M-28 -17H28V18H-28Z',white,4)+line('M-27 -15L0 4L27 -15',ink,3.4);
 const book=path('M-35 0Q-17 -5 0 3Q16 -5 35 0V35Q15 30 0 38Q-17 31 -35 35Z',white,4)+
   line('M0 4V36',ink,3)+joint('sheet',path('M0 4Q15 -5 31 -4V31Q18 28 0 36Z',white,2.5));
@@ -34,7 +34,7 @@ export const cast = {
   peek: {
     arms:none,legs:0,base:47,mute:true,front:joint('mittL',mitten)+joint('mittR',mitten),
     anchor:[379,531],color:'#36c9bb',scale:1.07,pad:81,weight:1.03,spring:.16,speed:670,
-    face:[26,-8,-8],mood:'shy',
+    face:[26,-8,-8],mood:'shy',bounce:8,
     body:shape('M-65 17C-47 -12 -9 -43 23 -43C51 -43 60 -22 58 6Q57 39 21 39H-45Q-78 39 -65 17Z','#36c9bb'),
     hold(t) { // Hide behind one hand, then peek through the fingers.
       const peek=Math.max(0,wave(t,.51)), shy=wave(t,1.15);
@@ -50,7 +50,7 @@ export const cast = {
     front:joint('root',line('M.4 -41L.5 -50','#fed54c',9.5)),
     hold(t) {
       const f=wave(t,.82);
-      return {kick:.83*wave(t,1.1),tilt:6*f,rise:3*wave(t,1.1)};
+      return {kick:.75*wave(t,.95),tilt:6*f,rise:3*wave(t,1.1)};
     }
   },
   lean: {
@@ -67,27 +67,27 @@ export const cast = {
     body:shape('M-48 -5L-8 -46Q0 -54 8 -46L48 -6Q54 0 47 8L8 47Q0 54 -8 46L-47 7Q-54 0 -48 -5Z','#ffda27'),
     hold(t) {
       const j=wave(t,.78), f=wave(t,1.15);
-      return {l:[-58+12*f,-21-23*f],r:[58-12*f,-21-23*f],kick:j,spread:13+11*f,tilt:14*j};
+      return {l:[-63+6*f,-18-15*f],r:[63-6*f,-18-15*f],kick:j,spread:8+6*f,tilt:9*j};
     }
   },
   cloud: {
     arms:left,legs:2,
     anchor:[1358,146],color:'#3dccbf',scale:1.29,pad:88,weight:.46,spring:.24,speed:415,
-    face:[-3,-12,-2],mood:'calm',
+    face:[-3,-12,-2],mood:'calm',bounce:3,
     body:shape('M-65 31C-88 27 -77 -6 -55 -5Q-54 -39 -26 -35C-10 -57 26 -52 37 -27C70 -34 88 -5 78 22Q76 33 60 33Z','#3dccbf'),
     hold(t) {
       const s=wave(t,.32);
-      return {l:[-49+7*s,36],kick:.25*wave(t,.46),tilt:5*s,rise:3*wave(t,.41)};
+      return {l:[-42+5*s,29+5*s],kick:.25*wave(t,.46),tilt:5*s,rise:3*wave(t,.41)};
     }
   },
   telescope: {
-    arms:both,legs:2,gloves:true,oneEye:true,
+    arms:both,legs:2,oneEye:true,
     anchor:[454,151],color:'#39a4fa',scale:1.02,weight:1,spring:.22,speed:615,
-    face:[14,-5,0],mood:'curious',
+    face:[12,-10,-4],mood:'curious',
     body:shape('M-56 35L-6 -51Q0 -60 6 -51L55 34Q62 44 49 44H-50Q-61 44 -56 35Z','#39a4fa'),
     hold(t) {
-      const scan=wave(t,.37);
-      return {l:[48,8-12*scan],r:[22+5*scan,-25],kick:.38*wave(t,.63),tilt:11*scan};
+      const scan=wave(t,.36);
+      return {l:[-62+4*scan,19+8*scan],r:[53+4*scan,-11+10*scan],kick:.48*wave(t,.62),tilt:7*scan};
     }
   },
   chart: {
@@ -95,36 +95,36 @@ export const cast = {
     anchor:[760,188],color:'#fdd44c',scale:1.08,weight:.89,spring:.2,speed:568,
     face:[4,-18,0],mood:'uneasy',
     body:shape('M-8 -32C-28 -77 29 -79 16 -31C49 -69 78 -20 32 -12C84 -3 54 46 23 14C46 61 -15 64 -6 24C-41 60 -77 10 -32 -4C-77 -18 -44 -63 -8 -32Z','#fdd44c'),
-    front:joint('map',limb('M-42 9Q-58 36 -36 30','#fdd44c',10,3)+map+hands(white,39,21)),
+    front:joint('map',limb('M-42 9Q-58 36 -36 30','#fdd44c',10,3)+map+hands('#fdd44c',39,21)),
     hold(t) {
       return {kick:wave(t,.83),tilt:3*wave(t,1.22),rise:2*wave(t,1.4)};
     }
   },
   moon: {
     arms:both,legs:2,mute:true,
-    anchor:[1318,271],color:'#1cdbc9',scale:1.29,weight:.57,spring:.29,speed:540,gloves:true,
-    face:[12,-28,5],mood:'delighted',
+    anchor:[1318,271],color:'#1cdbc9',scale:1.29,weight:.57,spring:.29,speed:540,
+    face:[9,-28,5],mood:'delighted',
     body:shape('M-51 -52C-13 -71 44 -39 44 3Q43 51 -21 55C21 21 8 -32 -51 -52Z','#1cdbc9'),
-    hold(t) {const a=wave(t,.84);return {l:[-50+11*a,-21+11*a],r:[61,12],kick:.62*wave(t,.55),tilt:19*wave(t,.38)};}
+    hold(t) {const a=wave(t,.84);return {l:[-31+6*a,-5+11*a],r:[62+3*a,22-5*a],kick:.6*wave(t,.55),tilt:10*wave(t,.38)};}
   },
   push: {
     arms:right,legs:2,
     anchor:[422,249],color:'#fd5e55',scale:1.13,weight:1.34,spring:.11,speed:558,
     face:[13,-38,7],mood:'sour',
     body:shape('M-32 41Q-44 36 -37 24L-22 3L-33 -14L-7 -55Q-4 -62 9 -60L32 -56Q47 -53 39 -37L28 -16L8 -18L3 -10L13 6L-9 42Z','#fd5e55'),
-    hold(t) {const k=wave(t,1.45);return {r:[47,-6-24*k],kick:k,tilt:10*k};}
+    hold(t) {const k=wave(t,1.45);return {r:[32+6*k,2-15*k],kick:k,tilt:8*k};}
   },
   climb: {
     arms:both,legs:2,
     anchor:[774,149],color:'#22c9b6',scale:1.1,weight:1.09,spring:.19,speed:588,
     face:[20,-35,0],mood:'curious',
     body:shape('M-47 38V7Q-47 0 -39 0H-23V-21Q-23 -29 -16 -29H-1V-46Q-1 -54 7 -54H36Q43 -54 43 -46V-19Q43 -11 37 -11H20V4Q20 11 12 11H-4V38Q-4 45 -11 45H-40Q-47 45 -47 38Z','#22c9b6'),
-    hold(t) {const k=wave(t,.75);return {l:[-40-12*k,-29-21*k],r:[59-6*k,-14+28*k],kick:k,tilt:-6*k,rise:3*wave(t,1.09)};}
+    hold(t) {const k=wave(t,.75);return {l:[-46-8*k,-20-16*k],r:[58-4*k,-2+16*k],kick:k,tilt:-6*k,rise:3*wave(t,1.09)};}
   },
   crawl: {
     arms:none,legs:4,
     anchor:[1110,155],color:'#fed330',scale:1.16,pad:98,weight:.87,spring:.17,speed:352,
-    face:[34,-19,0],mood:'uneasy',
+    face:[34,-16,0],mood:'uneasy',bounce:2,
     body:shape('M5 -11C4 -41 51 -48 57 -20Q64 7 32 10Q7 8 5 -11Z','#fed330'),
     trim:joint('a',antenna('M25 -29L34 -55',34,-55,5,5,'#fed330',4,2.8))+
       joint('b',antenna('M42 -28L57 -50',57,-50,5,5,'#fed330',4,2.8)),
@@ -136,7 +136,7 @@ export const cast = {
     anchor:[422,295],color:'#fd6b5d',scale:1.24,weight:1.15,spring:.17,speed:604,
     face:[2,-5,0],mood:'sour',
     body:shape('M-8 -56H8L40 2L19 43H-22L-43 1Z','#fd6b5d')+faceOfPen,front:joint('pencil',pen+hands('#fd6b5d',0,1)),
-    hold(t) {const w=wave(t,1.22);return {r:[51+7*w,13+12*w],tilt:-8+6*w,kick:wave(t,1.03)};}
+    hold(t) {const w=wave(t,1.22);return {r:[53+3*w,16+7*w],tilt:-8+6*w,kick:wave(t,1.03)};}
   },
   paper: {
     arms:both,legs:0,base:45,
@@ -145,36 +145,37 @@ export const cast = {
     tail:joint('tail',shape('M-12 28C-40 17 -68 -35 -89 6Q-96 15 -88 29C-65 -2 -45 39 -11 39Z','#63d7d2')),
     body:shape('M-20 42Q-37 42 -30 31C-72 -35 10 -70 38 -33C61 -1 26 26 -5 42ZM-21 16C-3 0 1 -36 -17 -27Q-38 -14 -21 16Z','#63d7d2').replace('<path','<path fill-rule="evenodd"'),
     front:joint('note',manuscript+hands('#63d7d2',0,25)),
-    hold(t) {const q=wave(t,.7);return {l:[-24+7*q,38+6*q],r:[62+5*q,-1+12*q],tilt:7*q};}
+    hold(t) {const q=wave(t,.7);return {l:[-12+5*q,39+4*q],r:[65+4*q,9+9*q],tilt:7*q};}
   },
   read: {
     arms:none,legs:2,
     anchor:[1415,161],color:'#78b1fe',scale:1.29,weight:1.12,spring:.08,speed:462,
-    face:[0,-23,0],mood:'absorbed',body:fan+path('M-26 -40 Q0 -52 26 -40 L15 -4H-15Z','#78b1fe'),front:joint('book',book+hands('#78b1fe',33,20)),
+    face:[0,-23,0],mood:'absorbed',bounce:3,body:fan+path('M-26 -40 Q0 -52 26 -40 L15 -4H-15Z','#78b1fe'),front:joint('book',book+hands('#78b1fe',33,20)),
     hold(t) {return {kick:.19*wave(t,.43),tilt:2*wave(t,.31)};}
   },
   dash: {
     arms:left,legs:2,
-    anchor:[484,141],color:'#fd5e5e',scale:1.13,weight:.9,spring:.25,speed:875,
+    anchor:[484,141],color:'#fd5e5e',scale:1.13,pad:92,weight:.9,spring:.25,speed:875,
     face:[0,-21,0],mood:'delighted',
     body:shape('M-58 -41H57Q65 -41 65 -34V33Q65 40 58 40H-58Q-65 40 -65 33V-34Q-65 -41 -58 -41Z','#fd5e5e')+
       line('M-64 -34L-8 13Q0 21 8 13L64 -34',ink,4),
-    hold(t) {const k=wave(t,1.53);return {l:[-27+16*k,53+4*k],kick:k,tilt:-11+5*wave(t,.79)};}
+    hold(t) {const k=wave(t,1.53);return {l:[-80+4*k,2+15*k],kick:k,tilt:-11+5*wave(t,.79)};}
   },
   deliver: {
     arms:both,legs:2,
     anchor:[836,349],color:'#3fd9b1',scale:1.15,pad:94,weight:1.14,spring:.24,speed:650,
     face:[-8,-27,2],mood:'uneasy',
-    body:shape('M-48 1C-38 -78 33 -71 47 -1C60 61 -61 66 -48 1Z','#3fd9b1')+
+    body:shape('M-48 1C-38 -78 33 -71 47 -1C60 61 -61 66 -48 1Z','#3fd9b1'),
+    detail:
       line('M7 20C23 9 1 2 -9 14C-25 34 24 44 30 22C39 -16 -37 -11 -35 19',ink,3.9),
     front:joint('envelope',letter+hands('#3fd9b1',0,15)),
-    hold(t) {const k=wave(t,.95);return {l:[-58,-12+26*k],r:[56,-7+10*k],kick:-k,tilt:5*wave(t,1.22)};}
+    hold(t) {const k=wave(t,.95);return {l:[-65,-3+16*k],r:[70+4*k,4+10*k],kick:-k,tilt:5*wave(t,1.22)};}
   },
   hello: {
     arms:both,legs:2,
     anchor:[1412,139],color:'#fecf24',scale:1.08,weight:.97,spring:.32,speed:644,
     face:[0,-24,0],mood:'delighted',
     body:shape('M-48 -45Q-54 -56 0 -55Q54 -56 48 -45L24 -4L46 34Q54 45 0 44Q-54 45 -46 34L-24 -4Z','#fecf24'),
-    hold(t) {const u=wave(t,1.04);return {l:[-53+13*u,-36-9*u],r:[53,12+6*u],kick:.72*wave(t,.78),tilt:9*wave(t,.41)};}
+    hold(t) {const u=wave(t,1.04);return {l:[-64+6*u,-25-10*u],r:[54,11+8*u],kick:.72*wave(t,.78),tilt:9*wave(t,.41)};}
   }
 };

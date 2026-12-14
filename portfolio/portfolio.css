@@ -9,7 +9,7 @@ button:disabled { cursor: default; }
 #ykr-sliding-portfolio {
   --ykr-about-character-header: url('art/about.svg');
   --ykr-about-header-aspect: 1195 / 390;
-  --ykr-research-character-header: url('art/research.svg');
+  --ykr-research-character-header: url('art/research.svg?v=2');
   --ykr-research-header-aspect: 1160 / 420;
   --ykr-software-character-header: url('art/software.svg');
   --ykr-software-header-aspect: 1200 / 330;

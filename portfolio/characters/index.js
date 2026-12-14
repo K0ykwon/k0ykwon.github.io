@@ -1,8 +1,8 @@
 import {homeRig} from './home.js?v=20261214-antenna';
-import {playground} from './playground.js';
+import {playground} from './playground.js?v=2';
 import {beat, ease, poseFor} from './drawing.js';
 import about from './about.js';
-import research from './research.js';
+import research from './research.js?v=2';
 import software from './software.js';
 import writing from './writing.js';
 import contact from './contact.js';

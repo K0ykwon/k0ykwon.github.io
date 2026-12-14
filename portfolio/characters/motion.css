@@ -43,7 +43,16 @@ html.home-entry #ykr-sliding-portfolio [data-motion] {visibility:hidden;}
 #ykr-sliding-portfolio .character-button {
   cursor:grab; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
 }
-#ykr-sliding-portfolio .character-button[data-away] {cursor:default;}
+#ykr-sliding-portfolio .character-button[data-away] {pointer-events:none;}
+.mascot-trip .catch-mascot {
+  fill:transparent; pointer-events:all; cursor:grab; touch-action:manipulation;
+  -webkit-touch-callout:none; -webkit-user-select:none;
+}
+.mascot-trip[data-arming] .catch-mascot {
+  stroke:#fff; stroke-width:2px;
+  animation:mascot-catch 300ms ease-out 80ms both;
+}
+@keyframes mascot-catch {from {stroke-opacity:0} to {stroke-opacity:.85}}
 html.carrying-mascot,html.carrying-mascot * {cursor:grabbing !important;user-select:none;}
 #ykr-sliding-portfolio .character-button[data-arming]::before {
   content:""; position:absolute; left:50%; top:50%; pointer-events:none;
