@@ -1,0 +1,349 @@
+import {routeFor, sectionFor} from './routes.js';
+
+{
+  const html = document.documentElement;
+  const root = document.getElementById('ykr-sliding-portfolio');
+  const select = selector => root.querySelector(selector);
+  const stage = select('.ykr-stage');
+  const menu = select('.ykr-menu');
+  const links = Array.from(menu.querySelectorAll('[data-page]'));
+  const routes = new Map(links.map(link => [link.dataset.page, {
+    link, panel: document.getElementById(link.getAttribute('aria-controls')),
+    en: link.querySelector('.ykr-menu-word').textContent
+  }]));
+  const translations = {home:'홈',about:'소개',research:'연구',software:'소프트웨어',writing:'글',contact:'연락처'};
+  const home = select('.ykr-home-button');
+  const art = select('.ykr-home-art');
+  const main = select('.ykr-content');
+  const status = select('.ykr-announcement');
+  const copy = select('[data-copy-email]');
+  const langButtons = [...root.querySelectorAll('[data-lang]')];
+  const textNodes = [...root.querySelectorAll('[data-ko]')].map(node => ({
+    node, en:node.innerHTML, ko:node.dataset.ko
+  }));
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const homeTitle = document.title;
+  const focus = item => item?.focus({preventScroll:true});
+  const reader = select('#reader');
+  const readerTitle = select('#page-title');
+  const readerParent = select('#reader-parent');
+  const intro = select('#page-intro');
+  const content = select('#page-content');
+  let readerVersion = 0;
+  let disposeReader;
+  let currentPath;
+  let styleReady;
+
+  // The homepage and five section overviews do not depend on article code or fonts.
+  function loadReaderStyles() {
+    if (!styleReady) {
+      const styles = [
+        'assets/vendor/katex/katex.min.css', 'blog/blog.css',
+        'content/research/historical-battle-records/demo.css',
+        'content/research/articles.css', 'portfolio/reader.css'
+      ];
+      styleReady = Promise.all(styles.map(href => new Promise(resolve => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.onload = link.onerror = resolve;
+        document.head.append(link);
+      })));
+    }
+    return styleReady;
+  }
+  const viewName = name => html.lang === 'ko' ? translations[name] : (routes.get(name)?.en || 'Home');
+  let current = null;
+  let copyTimeout, copyOrder = 0;
+  let previousEntry = 0, serial = 0;
+  const positions = new Map();
+  try { history.scrollRestoration = 'manual'; } catch (_) {}
+
+  function labelMenu() {
+    routes.forEach(({link,panel}, key) => {
+      const label = viewName(key);
+      link.setAttribute('aria-label', label);
+      link.querySelector('.ykr-menu-word').textContent = label;
+      panel.querySelector('h1 span').textContent = label;
+    });
+  }
+  // Keep menu coordinates independent of the active section's height.
+  function measure() {
+    const width = root.clientWidth;
+    if (!width) return;
+    const compact = width <= 620;
+    const normal = Math.max(580, width * .65);
+    const homeY = Math.max(420, Math.ceil(width * .61) + 87);
+    const baseHeight = compact ? homeY + 210 : Math.min(normal, Math.max(width * .46 + 62, window.innerHeight));
+    const style = root.style;
+    const px = (name, number) => style.setProperty('--ykr-' + name, number + 'px');
+    px('scene-base', baseHeight);
+    px('menu-width', compact ? width - 48 : width * .205);
+    px('menu-home-x', compact ? 24 : width * .792);
+    px('menu-open-x', compact ? 24 : width * .035);
+    const topLimit = width * .079 + 117;
+    const desktopMenuY = Math.max(80, Math.min(baseHeight - width * .361, baseHeight - menu.offsetHeight - 64));
+    px('menu-home-y', compact ? homeY : desktopMenuY);
+    px('menu-open-y', compact ? 82 : Math.max(topLimit,desktopMenuY));
+    const top = parseFloat(getComputedStyle(main).top) || 0;
+    const height = current === 'home' ? baseHeight : Math.max(baseHeight,top + main.getBoundingClientRect().height + 64);
+    const value = Math.ceil(height) + 'px';
+    if (stage.style.height !== value) stage.style.height = value;
+  }
+  let pending = 0;
+  function queueMeasure() {
+    if (!pending) pending=requestAnimationFrame(() => { pending=0; measure(); });
+  }
+  const setTitle = () => {
+    document.title = current === 'home' ? homeTitle : viewName(current) + ' — Youngkwon Ko';
+  };
+  function resetCopy() {
+    ++copyOrder;
+    clearTimeout(copyTimeout);
+    copy.textContent = html.lang === 'ko' ? copy.dataset.ko : 'Copy email address';
+  }
+
+  function resetReader() {
+    ++readerVersion;
+    disposeReader?.();
+    disposeReader = undefined;
+    reader.hidden = true;
+    reader.removeAttribute('aria-busy');
+    content.replaceChildren();
+  }
+
+  function positionPage(y) {
+    // Restoring a scroll offset requires the destination's full height immediately.
+    if (y) root.classList.add('restoring');
+    measure();
+    window.scrollTo(0, y);
+    if (y) {
+      stage.getBoundingClientRect();
+      root.classList.remove('restoring');
+    }
+  }
+
+  async function showReader(path, scrollY, translating = false) {
+    const version = ++readerVersion;
+    const lang = html.lang;
+    const ko = lang === 'ko';
+    readerParent.href = '#' + current;
+    readerParent.textContent = '← ' + viewName(current);
+    reader.setAttribute('aria-busy', 'true');
+    if (!translating) {
+      readerTitle.textContent = ko ? '불러오는 중…' : 'Loading…';
+      intro.hidden = true;
+      reader.hidden = false;
+      window.scrollTo(0,0);
+    }
+    try {
+      const [library] = await Promise.all([import('./reader.js'), loadReaderStyles()]);
+      if (version !== readerVersion) return;
+      const prepare = await library.preparePage(path);
+      if (version !== readerVersion) return;
+      const page = prepare(lang);
+      if (!page) {
+        history.replaceState(history.state,'','#' + current);
+        render(current,previousEntry);
+        return;
+      }
+      const state = translating ? library.captureState(content) : null;
+      disposeReader?.();
+      reader.dataset.section = page.section;
+      readerTitle.textContent = page.title;
+      intro.textContent = page.intro || '';
+      intro.hidden = !page.intro;
+      content.innerHTML = page.body;
+      disposeReader = page.mount?.(content,state);
+      reader.removeAttribute('aria-busy');
+      document.title = page.title + ' — Youngkwon Ko';
+      status.textContent = page.title;
+      positionPage(scrollY);
+      if (state?.anchor) library.restoreAnchor(state);
+    } catch (error) {
+      if (version !== readerVersion) return;
+      console.error(error);
+      reader.removeAttribute('aria-busy');
+      readerTitle.textContent = ko ? '페이지를 불러오지 못했습니다.' : 'Could not load this page.';
+      const retry = document.createElement('button');
+      retry.textContent = ko ? '다시 시도' : 'Try again';
+      retry.onclick = () => location.reload();
+      content.replaceChildren(retry);
+      measure();
+    }
+  }
+
+  function clearClosedPanels() {
+    if (current === 'home') {
+      routes.forEach(({panel}) => { panel.hidden = true; });
+      reader.hidden = true;
+    }
+  }
+
+  function render(path, entry, {restore=false, initial=false} = {}) {
+    const name = sectionFor(path);
+    const last = current;
+    const active = routes.get(name);
+    const opened = Boolean(active);
+    const reading = name !== path;
+    const switching = opened && routes.has(last);
+    const focusLost = main.contains(document.activeElement) || document.activeElement === home;
+    if (!initial) positions.set(previousEntry, window.scrollY);
+    previousEntry = entry;
+    current = name;
+    currentPath = path;
+    if (last === 'contact') resetCopy();
+    resetReader();
+    root.dataset.page = name;
+    root.classList.toggle('is-open',opened);
+    art.hidden = opened;
+    art.setAttribute('aria-hidden', String(opened));
+    art.classList.toggle('returning', !opened && !initial);
+    if (!opened && last) focus(routes.get(last)?.link);
+    if (opened && (focusLost || menu.contains(document.activeElement))) focus(active.link);
+    home.disabled = !opened;
+    main.inert = !opened;
+    main.setAttribute('aria-hidden',String(!opened));
+    routes.forEach(({link,panel}, key) => {
+      if (key === name) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+      if (opened) {
+        panel.classList.toggle('swap', key === name && !reading && switching);
+        panel.hidden = key !== name || reading;
+      }
+    });
+    if (!opened) {
+      const exit = main.getAnimations?.().find(a => a.transitionProperty === 'opacity');
+      if (exit && !motion.matches) exit.finished.then(clearClosedPanels, () => {});
+      else clearClosedPanels();
+    }
+    setTitle();
+    status.textContent = initial ? '' : viewName(name);
+    const scrollY = restore ? (positions.get(entry) || 0) : 0;
+    reader.classList.toggle('swap',reading && switching);
+    if (reading) showReader(path,scrollY);
+    positionPage(reading ? 0 : scrollY);
+  }
+
+  function navigate(path) {
+    if (path === currentPath) { window.scrollTo(0,0); return; }
+    const entry = ++serial;
+    try {
+      history.pushState({ykrEntry:entry}, '', '#' + path);
+    } catch (error) {
+      // Embedded HTML previews can navigate by fragment but reject pushState.
+      if (error.name !== 'SecurityError') throw error;
+      location.hash = path;
+    }
+    render(path,entry);
+  }
+
+  function readHistory(initial=false) {
+    const entry = history.state?.ykrEntry || 0;
+    serial = Math.max(serial,entry);
+    const path = routeFor(location.hash);
+    if (!initial && path === currentPath) return;
+    render(path,entry,{restore:!initial, initial});
+  }
+
+  root.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    const link = event.target.closest('.ykr-menu-item, .ykr-home-button, [data-go], a[href^="#"]');
+    if (!link) return;
+    if (link.tagName === 'A' && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target)) return;
+    const path = routeFor(link.dataset.page || link.dataset.go || link.hash || 'home');
+    if (link.hash && path === 'home' && link.hash !== '#home') return;
+    event.preventDefault();
+    navigate(path);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && current !== 'home' && !event.defaultPrevented) {
+      event.preventDefault();
+      navigate('home');
+    }
+  });
+  window.addEventListener('popstate', () => readHistory());
+  window.addEventListener('hashchange', () => readHistory());
+  window.addEventListener('pageshow', event => { if (event.persisted) readHistory(); });
+
+  function setLanguage(lang) {
+    try { localStorage.setItem('desk-language',lang); } catch {}
+    const korean = lang === 'ko';
+    html.lang = lang;
+    langButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
+    menu.setAttribute('aria-label', korean ? '포트폴리오 메뉴' : 'Portfolio sections');
+    home.textContent = korean ? '홈' : 'HOME';
+    home.setAttribute('aria-label', viewName('home'));
+    textNodes.forEach(({node,en,ko}) => {
+      if (!korean) { node.innerHTML = en; return; }
+      node.replaceChildren();
+      ko.split('|').forEach((text,i) => {
+        if (i) node.append(document.createElement('br'));
+        node.append(text);
+      });
+    });
+    labelMenu();
+    measure();
+    resetCopy();
+    if (current) {
+      setTitle();
+      status.textContent = viewName(current);
+      if (!reader.hidden) showReader(currentPath,window.scrollY,true);
+    }
+  }
+  langButtons.forEach(button => button.addEventListener('click', () => {
+    if (html.lang !== button.dataset.lang) setLanguage(button.dataset.lang);
+  }));
+  copy.addEventListener('click', async () => {
+    resetCopy();
+    const request = copyOrder;
+    const email = select('.ykr-contact-email a');
+    const address = email.textContent.trim();
+    let copied = false;
+    try { await navigator.clipboard.writeText(address); copied = true; }
+    catch (_) {
+      if (current !== 'contact' || copyOrder !== request) return;
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(email);
+      selection.removeAllRanges(); selection.addRange(range);
+      try { copied = document.execCommand('copy'); } catch (_) {}
+      if (copied) selection.removeAllRanges();
+    }
+    if (current !== 'contact' || copyOrder !== request) return;
+    copy.textContent = html.lang === 'ko' ? (copied ? '복사 완료' : '이메일 주소 선택됨') : (copied ? 'Copied' : 'Email selected');
+    status.textContent = copy.textContent;
+    copyTimeout = setTimeout(resetCopy,2000);
+  });
+  menu.addEventListener('keydown', event => {
+    if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
+    const index = links.indexOf(event.target.closest('.ykr-menu-item'));
+    if(index < 0) return;
+    const step = root.clientWidth<=620 && ['ArrowUp','ArrowDown'].includes(event.key) ? 2 : 1;
+    const direction = ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1;
+    event.preventDefault();
+    links[(index + step*direction + links.length) % links.length].focus();
+  });
+  function syncMotion() {
+    html.classList.toggle('reduce',motion.matches);
+    if (motion.matches) clearClosedPanels();
+  }
+  if (motion.addEventListener) motion.addEventListener('change',syncMotion);
+  else motion.addListener(syncMotion);
+  if (window.ResizeObserver) {
+    let width = -1;
+    new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width !== width) { width = entry.contentRect.width; queueMeasure(); }
+    }).observe(root);
+    new ResizeObserver(queueMeasure).observe(main);
+  }
+  window.addEventListener('resize',queueMeasure);
+  root.querySelectorAll('details').forEach(item => item.addEventListener('toggle',queueMeasure));
+  syncMotion();
+  let language = 'en';
+  try { if (localStorage.getItem('desk-language') === 'ko') language = 'ko'; } catch {}
+  setLanguage(language);
+  readHistory(true);
+  root.getBoundingClientRect();
+  html.classList.add('ready');
+}

@@ -1,5 +1,18 @@
 # Youngkwon Ko portfolio
 
+The live GitHub Pages site uses the root of `main`. The previous illustrated desk site is preserved on [lagacy](https://github.com/K0ykwon/k0ykwon.github.io/tree/lagacy) at `ab2ff8e`.
+
+- `index.html` contains the Home, About, Research, Software, Writing and Contact overviews.
+- `portfolio/` contains the original WebP artwork, layout and navigation. Home and the section overviews share one menu. The artwork on Home is hidden on all other routes.
+- `portfolio/reader.js` connects the existing bilingual profile, writing, interactive publications and demos to the new layout. The `#blog`, `#blog/<slug>` and `#research/<slug>` links still work. See [content/README.md](content/README.md) for content editing.
+- The P2I Atlas and newsletter continue to use their own paths under `apps/`.
+
+Run `npm run dev` to preview the site, and `npm test` to check the routes, artwork and content. No production build step is required.
+
+## Previous desk design notes
+
+The following history refers to the archived desk layout.
+
 GitHub Pages portfolio based on the supplied image(3).png. The transparent foreground retains the desk, handwritten labels, window frame and overlapping plants. A separately generated Seoul/Han River illustration sits behind its true alpha window opening. Site theme does not change the foreground illustration. Incoming light follows Seoul time and weather.
 
 Assets: `assets/desk-cutout-v3.webp` (transparent foreground), `assets/seoul-window-v3.webp` (new outdoor illustration). Built-in image generation/editing was used. Foreground prompt: retain the supplied top-left desk panel and its wording, remove outdoor sky/city/river to transparency while preserving foreground leaves and window frame, remove the baked weather widget. Landscape prompt: a calm painterly panorama across Han River toward Seoul, bridge, mountains and N Seoul Tower, soft blue sky and clouds, detailed watercolor/gouache with fine pencil detail, no window, room, foreground plants or text.

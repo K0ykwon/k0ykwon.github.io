@@ -1,0 +1,76 @@
+// Load only the repository modules used by the selected document.
+export async function preparePage(path) {
+  const [section, slug] = path.split('/');
+  if (section === 'about') {
+    const {default:about} = await import('../content/about/index.js?v=20261113-desk-documents');
+    return lang => ({...about(lang), section});
+  }
+  if (section === 'research') {
+    const [studies, {activateResearch}] = await Promise.all([
+      import('../content/research/articles.js?v=20261113-dbpia'),
+      import('../content/research/interactions.js?v=20261031-research-posts')
+    ]);
+    return lang => {
+      const study = studies.getResearchPost(slug,lang);
+      if (!study) return null;
+      return {
+        section, title:study.title, intro:study.summary,
+        body:studies.renderResearchArticle(study), mount:activateResearch
+      };
+    };
+  }
+
+  const [blog, {localizePost}, locale] = await Promise.all([
+    import('../blog/ui.js?v=20261208-labs'),
+    import('../blog/localization.js?v=20261208-labs'),
+    import('../i18n.js?v=20261031-content-folders')
+  ]);
+  return lang => {
+    if (lang !== locale.getLanguage()) locale.setLanguage(lang);
+    const post = localizePost(blog.getBlogPost(slug), lang);
+    if (slug && !post) return null;
+    return {
+      section, title:post?.title || (lang === 'ko' ? '전체 글' : 'All writing'),
+      intro:post?.summary, body:post ? blog.renderBlogArticle(post) : blog.renderBlogIndex(),
+      mount(content, state) {
+        if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
+        const unmount = blog.activateBlog(content,post);
+        if (state) restoreControls(content,state);
+        const translate = () => locale.translateDOM(content);
+        translate();
+        const observer = new MutationObserver(translate);
+        observer.observe(content,{subtree:true,childList:true,characterData:true});
+        return () => { observer.disconnect(); unmount(); };
+      }
+    };
+  };
+}
+
+const controls = '[data-demo] input, [data-demo] select, [data-blog-search]';
+export function captureState(content) {
+  const anchor = [...content.querySelectorAll('.article-section, .article-demo, .article-code, .hbr-demo, .research-demo')]
+    .find(el => el.getBoundingClientRect().bottom > 80 && el.getBoundingClientRect().top < innerHeight);
+  return {
+    anchor:anchor?.id, top:anchor?.getBoundingClientRect().top,
+    comments:content.querySelector('.article-comments:has(iframe)'),
+    controls:[...content.querySelectorAll(controls)].map(el => ({value:el.value,checked:el.checked}))
+  };
+}
+
+function restoreControls(content,state) {
+  const nodes = content.querySelectorAll(controls);
+  state.controls.forEach(({value,checked},i) => {
+    const el = nodes[i];
+    if (!el) return;
+    el.value = value;
+    if (el.type === 'checkbox') el.checked = checked;
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change',{bubbles:true}));
+    if (el.matches('[data-blocks]')) el.form?.requestSubmit();
+  });
+}
+
+export function restoreAnchor(state) {
+  const el = document.getElementById(state.anchor);
+  if (el) window.scrollBy(0, el.getBoundingClientRect().top - state.top);
+}
