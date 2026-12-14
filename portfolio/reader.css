@@ -17,6 +17,7 @@
 #reader-parent { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:700; }
 #page-title { font-size:clamp(28px,5.7cqw,50px); line-height:1.09; font-weight:800; letter-spacing:-.045em; margin:12px 0 24px; text-wrap:balance; }
 #page-intro { font-size:clamp(16px,2.35cqw,20px); line-height:1.55; margin-bottom:24px; color:#dadada; }
+#reader-language { color:var(--muted); font-size:13px; margin-bottom:12px; }
 .reader .article-columns { display:flex; flex-direction:column; gap:30px; }
 .reader .article-aside { position:static; order:-1; width:100%; }
 .reader .article-toc nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:7px 18px; }
@@ -53,8 +54,15 @@
 .reader[data-section=about] #page-content p { line-height:1.7; margin:.5em 0; }
 .reader[data-section=about] #page-content a { font-weight:700; font-size:14px; }
 @container (max-width:620px) {
+  .reader .blog-card { grid-template-columns:22px minmax(0,1fr) max-content; gap:12px; }
+  .reader .blog-search input { font-size:16px; min-height:44px; }
+  .reader .blog-category-list { gap:2px 16px; }
+  .reader :is(.blog-category-list,.blog-filters) button { min-height:44px; }
   .reader .hbr-workspace,.reader .transmission-flow,.reader .demo-two-up { grid-template-columns:1fr; }
   .reader .research-demo,.reader .hbr-demo { padding:15px; }
   .reader .article-prose p,.reader .article-prose li { font-size:15px; }
   .reader .review-attention { min-width:0; }
+}
+@container (max-width:420px) {
+  .reader .blog-search { flex-direction:column; align-items:stretch; gap:4px; }
 }

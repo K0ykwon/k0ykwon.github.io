@@ -15,7 +15,12 @@ export async function preparePage(path) {
       if (!study) return null;
       return {
         section, title:study.title, intro:study.summary,
-        body:studies.renderResearchArticle(study), mount:activateResearch
+        body:studies.renderResearchArticle(study),
+        mount(content,state) {
+          const cleanup = activateResearch(content);
+          if (state) restoreControls(content,state);
+          return cleanup;
+        }
       };
     };
   }
@@ -30,7 +35,7 @@ export async function preparePage(path) {
     const post = localizePost(blog.getBlogPost(slug), lang);
     if (slug && !post) return null;
     return {
-      section, title:post?.title || (lang === 'ko' ? '전체 글' : 'All writing'),
+      section, contentLanguage:post?.contentLanguage, title:post?.title || (lang === 'ko' ? '전체 글' : 'All writing'),
       intro:post?.summary, body:post ? blog.renderBlogArticle(post) : blog.renderBlogIndex(options),
       mount(content, state) {
         if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
@@ -52,12 +57,20 @@ export function captureState(content) {
     .find(el => el.getBoundingClientRect().bottom > 80 && el.getBoundingClientRect().top < innerHeight);
   return {
     anchor:anchor?.id, top:anchor?.getBoundingClientRect().top,
-    comments:content.querySelector('.article-comments:has(iframe)'),
+    comments:content.querySelector('.article-comments iframe')?.closest('.article-comments'),
+    filter:content.querySelector('[data-blog-filter][aria-pressed="true"]')?.dataset.blogFilter,
+    tocOpen:content.querySelector('.article-toc')?.open,
     controls:[...content.querySelectorAll(controls)].map(el => ({value:el.value,checked:el.checked}))
   };
 }
 
 function restoreControls(content,state) {
+  const toc = content.querySelector('.article-toc');
+  if (toc && state.tocOpen !== undefined) toc.open = state.tocOpen;
+  if (state.filter) {
+    const selected = [...content.querySelectorAll('[data-blog-filter]')].find(el => el.dataset.blogFilter === state.filter);
+    if (selected?.getAttribute('aria-pressed') === 'false') selected.click();
+  }
   const nodes = content.querySelectorAll(controls);
   state.controls.forEach(({value,checked},i) => {
     const el = nodes[i];

@@ -1,4 +1,11 @@
 const pairs = [
+  ['1 post','1개의 글'],
+  ['Post categories','글 분류'],
+  ['Algorithm filters','알고리즘 소분류'],
+  ['Article contents','글 목차'],
+  ['Ongoing Work','진행 중인 연구'],
+  ['Paper review','논문 리뷰'],
+  ['Devlog','개발 기록'],
   [
     "Modular arithmetic",
     "모듈러 연산"
@@ -829,10 +836,9 @@ const pairs = [
   ]
 ];
 const dictionaries={ko:new Map(pairs),en:new Map(pairs.map(([en,ko])=>[ko,en]))};
-let language='en';
-try{const saved=localStorage.getItem('desk-language');language=['ko','en'].includes(saved)?saved:(navigator.language.startsWith('ko')?'ko':'en');}catch{}
-export const getLanguage=()=>language;
-export function t(value,target=language){
+// The document owns the selected language, including dynamically loaded widgets.
+export const getLanguage=()=>globalThis.document?.documentElement.lang==='ko'?'ko':'en';
+export function t(value,target=getLanguage()){
  const text=String(value),trimmed=text.trim();
  let result=dictionaries[target].get(trimmed);
  if(result===undefined){
@@ -886,14 +892,14 @@ export function translateDOM(scope=document.body){
   const parent=node.parentElement;
   const fixed=parent?.closest('h1,h2,h3,h4,h5,h6,a,button,label,select,option,th,nav,.timeline-entry p>strong,.panel-entry p>strong,.entry-meta,.entry-tags,.blog-tags,.post-meta,.blog-card-meta,.paper-details,.page-index,.profile-mark,.timeline-date,.timeline-status,.publication-authors,.publication-venue,.code-toolbar,.site-header,.site-footer,.page-bottom,.blog-tools');
   const prose=!fixed&&parent?.closest('p,li,small,.page-intro,.demo-readout,.demo-caption,figcaption');
-  const value=prose?t(entry.original):english(entry.original);if(value!==node.textContent)node.textContent=value;entry.last=value;sources.set(node,entry);
+  const localizedControl=parent?.closest('.blog-tools,.blog-no-results,.post-meta,.article-toc summary,.code-toolbar,.code-status,.article-footer,.blog-card-meta');
+  const value=prose||localizedControl?t(entry.original):english(entry.original);if(value!==node.textContent)node.textContent=value;entry.last=value;sources.set(node,entry);
  }
- for(const attr of ['placeholder','aria-label','title'])for(const el of scope.querySelectorAll(`[${attr}]`)){const value=english(el.getAttribute(attr));if(value!==el.getAttribute(attr))el.setAttribute(attr,value);}
+ for(const attr of ['placeholder','aria-label','title'])for(const el of scope.querySelectorAll(`[${attr}]`)){const value=t(el.getAttribute(attr));if(value!==el.getAttribute(attr))el.setAttribute(attr,value);}
 }
 export function setLanguage(value){
  if(!['ko','en'].includes(value))return;
- language=value;document.documentElement.lang=value;
- try{localStorage.setItem('desk-language',value);}catch{}
+ document.documentElement.lang=value;
  document.querySelectorAll('.language-switch button[data-language]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.language===value)));
  translateDOM();
 }

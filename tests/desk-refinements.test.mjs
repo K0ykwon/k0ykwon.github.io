@@ -3,12 +3,38 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {routeFor, sectionFor} from '../portfolio/routes.js';
 import {preparePage} from '../portfolio/reader.js';
+import {getLanguage,t} from '../i18n.js';
 import {POSTS} from '../blog/posts.js';
 import {publications} from '../content/research/index.js';
 
 const read = path => readFileSync(new URL('../'+path,import.meta.url));
 const html = read('index.html').toString();
 const css = read('portfolio/portfolio.css').toString();
+
+test('Home starts in English and the reading controls follow the selected language', () => {
+  assert.match(html, /<html lang="en"/);
+  assert.match(html, /data-lang="en"[^>]*aria-pressed="true"/);
+  assert.match(html, /data-lang="ko"[^>]*aria-pressed="false"/);
+  assert.equal(getLanguage(), 'en');
+  const navigation = read('portfolio/navigation.js').toString();
+  assert.doesNotMatch(navigation + read('i18n.js'), /desk-language|navigator\.language/);
+  for (const [en,ko] of [['Search posts','글 찾기'],['1 post','1개의 글'],['14 posts','14개의 글'],
+    ['Title, topic, problem number','제목, 주제, 문제 번호'],['Algorithm filters','알고리즘 소분류']]) {
+    assert.equal(t(ko,'en'),en);
+    assert.equal(t(en,'ko'),ko);
+  }
+});
+
+test('Only the original Home illustration is revealed and motion can be disabled', () => {
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /location\.hash !== '#home'/);
+  assert.match(css, /html\.reduce #ykr-sliding-portfolio \*::before/);
+  for (const band of ['greeting','role','young','kwon']) {
+    assert.ok(html.includes('class="ykr-band '+band+'"'));
+    assert.ok(css.includes('.ykr-band.'+band));
+  }
+  assert.equal(css.match(/url\('home\.webp'\)/g).length,1);
+});
 
 test('The same five menu controls drive Home and the five section panels', () => {
   const buttons = [...html.matchAll(/data-page="([^"]+)"[^>]+aria-controls="([^"]+)"/g)];

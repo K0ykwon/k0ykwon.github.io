@@ -15,21 +15,40 @@
   <link rel="canonical" href="https://k0ykwon.github.io/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script>
-    if (location.hash && location.hash !== '#home') document.documentElement.classList.add('section-entry');
+    const classes = document.documentElement.classList;
+    if (location.hash && location.hash !== '#home') classes.add('section-entry');
+    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) classes.add('home-entry');
+    // A slow or failed script must never leave the illustration covered.
+    setTimeout(() => classes.remove('section-entry','home-entry'), 2200);
   </script>
   <link rel="preload" as="image" href="portfolio/home.webp" fetchpriority="high">
-  <link rel="stylesheet" href="portfolio/portfolio.css">
+  <link rel="stylesheet" href="portfolio/portfolio.css?v=20261214-motion">
+  <script type="importmap">
+    {"imports":{"./i18n.js?v=20261031-content-folders":"./i18n.js?v=20261214-motion"}}
+  </script>
   <link rel="modulepreload" href="portfolio/routes.js">
-  <script type="module" src="portfolio/navigation.js?v=20261214-writing"></script>
+  <script type="module" src="portfolio/navigation.js?v=20261214-motion"></script>
 </head>
 <body>
 <div id="ykr-sliding-portfolio" class="ykr-portfolio" aria-label="Youngkwon Ko portfolio">
   <div class="ykr-stage">
     <div class="ykr-topbar">
       <button type="button" class="ykr-home-button cursor-interaction" disabled aria-label="Return to home">HOME</button>
-      <span class="ykr-language" role="group" aria-label="Language"><button type="button" lang="en" data-lang="en" aria-label="English" aria-pressed="true">EN</button> / <button type="button" lang="ko" data-lang="ko" aria-label="한국어" aria-pressed="false">KO</button></span>
+      <div class="ykr-language" role="group" aria-label="Language">
+        <button type="button" lang="en" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" lang="ko" data-lang="ko" aria-label="한국어" aria-pressed="false">KO</button>
+      </div>
     </div>
-    <div class="ykr-home-art" role="img" aria-label="Hello, I’m Youngkwon Ko. AI/ML researcher &amp; Software Developer. Illustrated portrait with teal and yellow mascots."></div>
+    <div class="ykr-home-art" role="img" aria-label="Hello, I’m Youngkwon Ko. AI/ML researcher &amp; Software Developer. Illustrated portrait with teal and yellow mascots.">
+      <div class="ykr-sheet" aria-hidden="true">
+        <span class="ykr-band greeting"></span>
+        <span class="ykr-band role"></span>
+        <span class="ykr-band young"></span>
+        <span class="ykr-band kwon"></span>
+        <div class="ykr-greeting" lang="ko"><strong>안녕하세요,</strong><span>AI/ML 연구자<br>&amp; 소프트웨어 개발자</span></div>
+      </div>
+    </div>
     <div class="ykr-rail-art" aria-hidden="true"><span>YOUNG</span><span>KWON.</span></div>
     <nav class="ykr-menu" data-content-localized aria-label="Portfolio sections">
       <button type="button" data-page="about" class="ykr-menu-item cursor-interaction" aria-controls="ykr-panel-about"><span class="ykr-num">01</span><span class="ykr-menu-word">About</span></button>
@@ -45,7 +64,7 @@
           <div class="ykr-about-intro">
             <div>
               <h2 data-ko="고영권">Youngkwon Ko</h2>
-              <p class="ykr-role" data-ko="AI/ML 연구자 &amp; 소프트웨어 개발자">AI/ML researcher<br>&amp; Software Developer</p>
+              <p class="ykr-role" data-ko="AI/ML 연구자|&amp; 소프트웨어 개발자">AI/ML researcher<br>&amp; Software Developer</p>
               <p data-ko="연세대학교 인공지능학과에 재학 중이며, 응용 AI 연구와 소프트웨어 개발을 하고 있습니다.">Artificial Intelligence undergraduate at Yonsei University, working across applied AI research and software development.</p>
             </div>
           </div>
@@ -94,7 +113,7 @@
       <section class="ykr-page" id="ykr-panel-contact" aria-labelledby="ykr-contact-title" hidden>
         <h1 id="ykr-contact-title" class="ykr-title-art ykr-title-contact"><span class="ykr-a11y">Contact</span></h1>
         <div class="ykr-body" data-content-localized>
-          <p class="ykr-contact-intro" data-ko="연구나 협업에 관한 이야기, 가벼운 인사 모두 환영합니다.">For research conversations,<br>collaboration, or a simple hello.</p>
+          <p class="ykr-contact-intro" data-ko="연구나 협업에 관한 이야기,|가벼운 인사 모두 환영합니다.">For research conversations,<br>collaboration, or a simple hello.</p>
           <div class="ykr-contact-email"><span class="ykr-eyebrow" data-ko="이메일">Email</span><a class="cursor-interaction" href="mailto:yko081524@yonsei.ac.kr">yko081524@yonsei.ac.kr</a><button type="button" class="ykr-text-button ykr-red cursor-interaction" data-copy-email data-ko="이메일 주소 복사">Copy email address</button></div>
           <a class="ykr-contact-row cursor-interaction" href="https://github.com/K0ykwon" target="_blank" rel="noopener noreferrer"><strong>GitHub</strong><span>@K0ykwon</span></a>
           <a class="ykr-contact-row cursor-interaction" href="https://www.linkedin.com/in/youngkwon-ko-355984390/" target="_blank" rel="noopener noreferrer"><strong>LinkedIn</strong><span data-ko="고영권">Youngkwon Ko</span></a>
@@ -104,6 +123,7 @@
       <div class="ykr-page reader" id="reader" role="region" aria-labelledby="page-title" hidden>
         <a id="reader-parent" href="#writing">← Writing</a>
         <h1 id="page-title" tabindex="-1"></h1>
+        <p id="reader-language" lang="ko" hidden>영문 원문</p>
         <p id="page-intro" hidden></p>
         <div id="page-content"></div>
       </div>

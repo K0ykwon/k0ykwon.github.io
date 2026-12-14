@@ -17,6 +17,8 @@ import {routeFor, sectionFor} from './routes.js';
   const main = select('.ykr-content');
   const status = select('.ykr-announcement');
   const copy = select('[data-copy-email]');
+  const artLabel = art.getAttribute('aria-label');
+  const languageSwitch = select('.ykr-language');
   const langButtons = [...root.querySelectorAll('[data-lang]')];
   const textNodes = [...root.querySelectorAll('[data-ko]')].map(node => ({
     node, en:node.innerHTML, ko:node.dataset.ko
@@ -28,6 +30,7 @@ import {routeFor, sectionFor} from './routes.js';
   const readerTitle = select('#page-title');
   const readerParent = select('#reader-parent');
   const intro = select('#page-intro');
+  const originalLanguage = select('#reader-language');
   const content = select('#page-content');
   let readerVersion = 0;
   let disposeReader;
@@ -40,7 +43,7 @@ import {routeFor, sectionFor} from './routes.js';
       const styles = [
         'assets/vendor/katex/katex.min.css', 'blog/blog.css',
         'content/research/historical-battle-records/demo.css',
-        'content/research/articles.css', 'portfolio/reader.css'
+        'content/research/articles.css', 'portfolio/reader.css?v=20261214-motion'
       ];
       styleReady = Promise.all(styles.map(href => new Promise(resolve => {
         const link = document.createElement('link');
@@ -59,11 +62,60 @@ import {routeFor, sectionFor} from './routes.js';
   const positions = new Map();
   try { history.scrollRestoration = 'manual'; } catch (_) {}
 
+  // Keep both labels in one grid cell. Switching language leaves each row in place.
+  links.forEach((link, index) => {
+    const key = link.dataset.page;
+    const word = link.querySelector('.ykr-menu-word');
+    const labels = ['en','ko'].map(lang => {
+      const label = document.createElement('span');
+      label.lang = lang;
+      label.textContent = lang === 'en' ? routes.get(key).en : translations[key];
+      return label;
+    });
+    word.setAttribute('aria-hidden','true');
+    word.replaceChildren(...labels);
+    link.style.setProperty('--order',index);
+  });
+
+  function finishEntrance() {
+    html.classList.remove('home-entry','playing');
+  }
+
+  function playEntrance() {
+    if (motion.matches || current !== 'home' || !html.classList.contains('home-entry')) {
+      finishEntrance();
+      return;
+    }
+    // Decode the same image the CSS crops. Input never waits for the animation.
+    const image = new Image();
+    image.src = document.querySelector('link[rel=preload][as=image]').href;
+    const start = () => {
+      if (!html.classList.contains('home-entry') || current !== 'home') return;
+      html.classList.add('playing');
+      const last = links.at(-1);
+      last.addEventListener('animationend', event => {
+        if (event.animationName === 'menu-in') finishEntrance();
+      }, {once:true});
+    };
+    if (image.decode) image.decode().then(start,finishEntrance);
+    else start();
+  }
+
+  // Cancel only the text transition. The menu's horizontal motion can continue.
+  let textAnimation;
+  function fadeCopy(element) {
+    textAnimation?.cancel();
+    if (motion.matches || !element?.animate) return;
+    textAnimation = element.animate(
+      [{opacity:.22,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],
+      {duration:200,easing:'cubic-bezier(.22,1,.36,1)'}
+    );
+  }
+
   function labelMenu() {
     routes.forEach(({link,panel}, key) => {
       const label = viewName(key);
       link.setAttribute('aria-label', label);
-      link.querySelector('.ykr-menu-word').textContent = label;
       panel.querySelector('h1 span').textContent = label;
     });
   }
@@ -132,12 +184,13 @@ import {routeFor, sectionFor} from './routes.js';
     reader.setAttribute('aria-busy', 'true');
     if (!translating) {
       readerTitle.textContent = ko ? '불러오는 중…' : 'Loading…';
+      originalLanguage.hidden = true;
       intro.hidden = true;
       reader.hidden = false;
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261214-writing'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261214-motion'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;
@@ -151,6 +204,7 @@ import {routeFor, sectionFor} from './routes.js';
       disposeReader?.();
       reader.dataset.section = page.section;
       readerTitle.textContent = page.title;
+      originalLanguage.hidden = !(ko && page.contentLanguage === 'en');
       intro.textContent = page.intro || '';
       intro.hidden = !page.intro;
       content.innerHTML = page.body;
@@ -160,6 +214,7 @@ import {routeFor, sectionFor} from './routes.js';
       status.textContent = page.title;
       positionPage(scrollY);
       if (state?.anchor) library.restoreAnchor(state);
+      if (translating) fadeCopy(content);
     } catch (error) {
       if (version !== readerVersion) return;
       console.error(error);
@@ -181,6 +236,8 @@ import {routeFor, sectionFor} from './routes.js';
   }
 
   function render(path, entry, {restore=false, initial=false} = {}) {
+    if (!initial) finishEntrance();
+    textAnimation?.cancel();
     const name = sectionFor(path);
     const last = current;
     const active = routes.get(name);
@@ -269,9 +326,13 @@ import {routeFor, sectionFor} from './routes.js';
   window.addEventListener('pageshow', event => { if (event.persisted) readHistory(); });
 
   function setLanguage(lang) {
-    try { localStorage.setItem('desk-language',lang); } catch {}
+    if (current) finishEntrance();
     const korean = lang === 'ko';
     html.lang = lang;
+    languageSwitch.setAttribute('aria-label', korean ? '표시 언어' : 'Language');
+    art.setAttribute('aria-label', korean
+      ? '안녕하세요, 고영권입니다. AI/ML 연구자이자 소프트웨어 개발자입니다. 이름 속의 초록색과 노란색 캐릭터와 인물 일러스트.'
+      : artLabel);
     langButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
     menu.setAttribute('aria-label', korean ? '포트폴리오 메뉴' : 'Portfolio sections');
     home.textContent = korean ? '홈' : 'HOME';
@@ -291,11 +352,21 @@ import {routeFor, sectionFor} from './routes.js';
       setTitle();
       status.textContent = viewName(current);
       if (!reader.hidden) showReader(currentPath,window.scrollY,{translating:true});
+      else if (routes.has(current)) fadeCopy(routes.get(current).panel.querySelector('.ykr-body'));
     }
   }
   langButtons.forEach(button => button.addEventListener('click', () => {
     if (html.lang !== button.dataset.lang) setLanguage(button.dataset.lang);
   }));
+  languageSwitch.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const button = langButtons[['ArrowLeft','Home'].includes(event.key) ? 0 : 1];
+    focus(button);
+    button.click();
+  });
+  root.addEventListener('pointerdown',finishEntrance,{once:true});
+  root.addEventListener('focusin',finishEntrance,{once:true});
   copy.addEventListener('click', async () => {
     resetCopy();
     const request = copyOrder;
@@ -328,7 +399,11 @@ import {routeFor, sectionFor} from './routes.js';
   });
   function syncMotion() {
     html.classList.toggle('reduce',motion.matches);
-    if (motion.matches) clearClosedPanels();
+    if (motion.matches) {
+      finishEntrance();
+      textAnimation?.cancel();
+      clearClosedPanels();
+    }
   }
   if (motion.addEventListener) motion.addEventListener('change',syncMotion);
   else motion.addListener(syncMotion);
@@ -342,10 +417,10 @@ import {routeFor, sectionFor} from './routes.js';
   window.addEventListener('resize',queueMeasure);
   root.querySelectorAll('details').forEach(item => item.addEventListener('toggle',queueMeasure));
   syncMotion();
-  let language = 'en';
-  try { if (localStorage.getItem('desk-language') === 'ko') language = 'ko'; } catch {}
-  setLanguage(language);
+  // English starts every document. The current choice follows in-page navigation.
+  setLanguage('en');
   readHistory(true);
   root.getBoundingClientRect();
   html.classList.add('ready');
+  playEntrance();
 }
