@@ -1,0 +1,68 @@
+import {ink,white,path,line,disc,oval,star,limb,joint,eyes,turn,size,move,sin,beat,step} from './drawing.js';
+
+const blue='#39a4fa', gold='#fdd44c', mint='#1cdbc9';
+const stars=[[868.5,62,13],[905,87.5,11],[936.5,44.5,21]];
+const telescope = {
+  key:'telescope',box:[395,68,297,167],en:'Aim the telescope at the stars',ko:'망원경으로 별 찾기',
+  art:path('M480 122L704 47V118L548 134L533 142H493Z')+
+    line("M555 141L555 116",white,7)+disc(555,141,10.9,white)+
+    joint('scope',
+      path('M481 130L528 116L533 133L483 139Z',white,3.5)+
+      path('M528 114L579 100L585 126L533 133Q526 131 528 114Z',white,4)+
+      path('M573 101L679 70L687 111L579 129Q572 119 573 101Z',white,4.4)+
+      '<g transform="rotate(-11 682 90)">'+oval(682,90,16.5,26,ink)+oval(682,90,13.1,23.4,white)+oval(682,90,9.2,19.4,ink)+'</g>'+
+      line('M487 126L489 137',ink,3.7))+
+    limb('M469 164Q502 181 503 134',white,7,3)+disc(502.5,132.5,13.1,ink)+disc(502.5,132.5,9.8,white)+
+    eyes(470.8,133.4,0,5.5,9.7,-6,blue)+
+    path('M847 17H966V108H847Z')+
+    stars.map(([x,y,r],i)=>joint('star'+i,star(x,y,r))).join('')+
+    joint('trail',line('M-33 12L0 0',white,1.6)+star(0,0,6)),
+  pose({t,u,x,y,active,breath}) {
+    const f=step(u,.18,.87);
+    const result={
+      scope:turn(-7.7*active+2.5*y+breath,489,132),
+      trail:move(1005+127*f,106-55*f),
+      'trail:opacity':beat(u,.18,.34,.63,.88)
+    };
+    stars.forEach(([sx,sy],i)=>{
+      const glint=beat(u-.16*i,.02,.23,.28,.58);
+      result['star'+i]=size(.91+.12*sin(t*3+i*1.7)+.36*glint,sx,sy)+' '+turn(15*glint+x*4,sx,sy);
+    });
+    return result;
+  }
+};
+
+const chart = {
+  key:'chart',box:[694,122,162,157],en:'Unfold the star chart',ko:'별자리 지도 펼치기',
+  art:path('M689 114H862V243H689Z')+
+    path('M722 183 C686 168 709 128 738 152L747 159 Q741 124 764 124 Q785 123 782 159 C817 122 838 166 801 183 C823 189 821 219 799 219 L792 244 L733 242 L727 212 C692 243 678 193 722 183Z',gold)+
+    eyes(769.4,172.9,17.3,5.5,9.8,1)+
+    joint('chart',
+      path('M750 185L806 197L852 184L839 233L799 243L744 233Z',ink,8)+
+      path('M750 185L806 197L852 184L839 233L799 243L744 233Z',ink,3.2,white)+
+      line('M806 197L799 242 M764 204L776 203L790 217L807 220L824 210M764 204L766 217L774 225L790 217',white,1.2)+
+      disc(764,204,2,white)+disc(774,225,2,white)+disc(790,217,2,white)+
+      joint('nova',star(825,211,13))+
+      limb('M735 222Q731 250 749 239',gold,14,4)+
+      oval(746,226,14.6,15.7,ink)+oval(746,226,10.4,11.6,white)+
+      oval(839,225,13,15,ink)+oval(839,225,9.1,11,white)),
+  pose({t,y,active,rhythm,breath}) {
+    return {chart:move(0,breath-2.5*active+y)+' '+turn(4*rhythm+1.4*breath,793,224),
+      nova:size(.84+.16*sin(t*3)+active*.44,825,211)+' '+turn(60*active,825,211)};
+  }
+};
+
+const moon = {
+  key:'moon',box:[1218,172,167,212],en:'Wave to the crescent moon',ko:'초승달과 손 흔들기',grin:true,
+  art:path('M1218 222H1280V248L1243 264H1218Z')+
+    path('M1233 269Q1244 246 1268 244L1281 243V271Z',white)+
+    joint('hand',line('M1254 236Q1273 239 1262 256',white,10)+path('M1277 240 C1261 226 1230 222 1222 241 Q1218 252 1229 254 Q1234 259 1239 257 Q1248 262 1253 244Z',white,3.8)+
+      line('M1229 253Q1226 246 1232 241 M1239 256Q1236 250 1242 242',ink,3.3))+
+    eyes(1311.6,208.7,18.4,5.6,10.1,4,mint)+
+    joint('glow',star(1209,155,10)+star(1233,136,6)),
+  pose({u,active,breath,rhythm}){
+    return {hand:turn(18*active+10*rhythm+1.4*breath,1265,246),
+      glow:size(.65+.55*active,1220,155)+' '+turn(20*rhythm,1220,155),'glow:opacity':beat(u,.13,.4,.69,1.21)};
+  }
+};
+export default {crop:[380,16,1160,420],actors:[telescope,chart,moon]};

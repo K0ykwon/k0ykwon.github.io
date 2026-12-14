@@ -23,11 +23,13 @@
   </script>
   <link rel="preload" as="image" href="portfolio/home.webp" fetchpriority="high">
   <link rel="stylesheet" href="portfolio/portfolio.css?v=20261214-motion">
+  <link rel="stylesheet" href="portfolio/characters/motion.css">
   <script type="importmap">
     {"imports":{"./i18n.js?v=20261031-content-folders":"./i18n.js?v=20261214-motion"}}
   </script>
   <link rel="modulepreload" href="portfolio/routes.js">
   <script type="module" src="portfolio/navigation.js?v=20261214-motion"></script>
+  <script type="module" src="portfolio/characters/index.js"></script>
 </head>
 <body>
 <div id="ykr-sliding-portfolio" class="ykr-portfolio" aria-label="Youngkwon Ko portfolio">
@@ -128,6 +130,12 @@
         <div id="page-content"></div>
       </div>
     </main>
+    <button type="button" data-motion aria-label="Pause mascots" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path class="stop" d="M4 3h2.6v10H4zm5.4 0H12v10H9.4z"/>
+        <path class="start" d="M4 2.7 13 8 4 13.3Z"/>
+      </svg>
+    </button>
     <span class="ykr-footer">k0ykwon.github.io</span>
     <span class="ykr-a11y ykr-announcement" role="status" aria-live="polite"></span>
   </div>

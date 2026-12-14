@@ -1,0 +1,57 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {homeRig} from '../portfolio/characters/home.js';
+import {poseFor,beat} from '../portfolio/characters/drawing.js';
+
+const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const styles=readFileSync(new URL('../portfolio/portfolio.css',import.meta.url),'utf8');
+const scenes=['about','research','software','writing','contact'];
+
+function check(values,names) {
+  for (const [key,value] of Object.entries(values)) {
+    const [id,attribute='transform']=key.split(':');
+    assert.ok(names.has(id),'Unknown joint '+id);
+    assert.ok(['opacity','transform','d'].includes(attribute));
+    assert.doesNotMatch(String(value),/NaN|Infinity|undefined|null/);
+    if (attribute==='opacity') assert.ok(value>=0 && value<=1);
+  }
+}
+
+test('Original cover remains the fallback and only its two O cutouts animate',()=>{
+  assert.match(source,/src="portfolio\/characters\/index.js"/);
+  assert.match(source,/href="portfolio\/characters\/motion.css"/);
+  assert.match(source,/data-motion .*hidden/);
+  assert.deepEqual(homeRig.outlines,{peek:[290,485,170,92],hop:[724,716,154,164]});
+  const ids=new Set([...Object.values(homeRig.art).join('').matchAll(/id="(\w+)"/g)].map(m=>m[1]));
+  for (let frame=0;frame<=140;frame++) for (const look of [-1,0,1]) {
+    const t=frame/60;
+    check(homeRig.pose(t,{p:t,h:t,px:look,py:look,hx:-look,hy:look,pc:1,hc:1}),ids);
+  }
+});
+
+const ids = new Set(Object.keys(homeRig.outlines));
+for (const page of scenes) {
+  const {default:{crop,actors}}=await import('../portfolio/characters/'+page+'.js');
+  test(page+' has three independent actions and matching artwork coordinates',()=>{
+    const [ox,oy,width,height] = crop;
+    assert.ok(styles.includes('--ykr-'+page+'-header-aspect: '+width+' / '+height+';'));
+    assert.equal(actors.length,3);
+    for (const actor of actors) {
+      const {key,box:[x,y,w,h],en,ko}=actor;
+      assert.ok(en && ko && !ids.has(key),key);
+      ids.add(key);
+      assert.ok(x>=ox && y>=oy && x+w<=ox+width && y+h<=oy+height,key);
+      const joints=[...actor.art.matchAll(/data-joint="(\w+)"/g)].map(m=>m[1]);
+      const names=new Set(joints);
+      assert.equal(names.size,joints.length,key);
+      const pose=(u,active)=>poseFor(actor,{t:2,u,x:0,y:0,active,blink:0});
+      assert.notDeepEqual(pose(6,0),pose(.37,1),key);
+      for(let frame=0;frame<=100;frame++) {
+        const u=frame/60;
+        check(poseFor(actor,{t:u+4,u,x:Math.cos(u*10),y:Math.sin(u*10),
+          active:beat(u,0,.22,.87,1.33),blink:beat(u,.03,.08,.11,.20)}),names);
+      }
+    }
+  });
+}

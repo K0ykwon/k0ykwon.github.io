@@ -1,0 +1,35 @@
+/* The original cover handles the entrance, even if this module loads mid-transition. */
+.ykr-band.young,.ykr-band.kwon,.character-layer { display:block; position:absolute; inset:0; }
+.character-layer { z-index:1; }
+html.home-entry .character-layer { visibility:hidden; }
+#ykr-sliding-portfolio .character-button {
+  position:absolute; z-index:2; min-width:44px; min-height:44px;
+  transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer;
+  border-radius:24%; touch-action:manipulation;
+}
+#ykr-sliding-portfolio [data-mascot=hop] { border-radius:50%; }
+#ykr-sliding-portfolio .character-button:disabled { pointer-events:none; }
+#ykr-sliding-portfolio .character-button:focus-visible { outline:2px solid #ff243d; outline-offset:3px; }
+#ykr-sliding-portfolio [data-motion] {
+  position:absolute; z-index:4; right:calc(4% + 102px); bottom:6px;
+  display:grid; place-items:center; width:44px; height:44px;
+  cursor:pointer; color:#c6c6c6; transition:color 160ms ease;
+}
+#ykr-sliding-portfolio [data-motion]:hover { color:#fff; }
+#ykr-sliding-portfolio [data-motion][data-paused=false] .start,
+#ykr-sliding-portfolio [data-motion][data-paused=true] .stop {display:none;}
+html.home-entry #ykr-sliding-portfolio [data-motion] {visibility:hidden;}
+/* Use the original artwork and crop as a fallback when animations are off. */
+#ykr-sliding-portfolio .character-stage { position:relative; margin-bottom:24px; }
+#ykr-sliding-portfolio .character-stage .ykr-title-art { margin-bottom:0; }
+.character-stage svg { position:absolute; inset:0; width:100%; height:100%; }
+.character-layer, .character-stage svg { pointer-events:none; }
+.mascots-paused .character-layer, .mascots-paused .character-stage svg { visibility:hidden; }
+#ykr-sliding-portfolio [data-motion][hidden] { display:none; }
+#ykr-sliding-portfolio.is-open [data-motion] {
+  top:19px; bottom:auto; right:calc(4% + 82px); z-index:9;
+}
+@container (max-width:620px) {
+  #ykr-sliding-portfolio .character-stage { margin-bottom:25px; }
+  #ykr-sliding-portfolio.is-open [data-motion] { right:106px; }
+}
