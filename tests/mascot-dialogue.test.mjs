@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cast} from '../portfolio/characters/cast.js';
+import {voices,duets,greeting} from '../portfolio/characters/lines.js';
+import {encounters,closestFriend,exchange} from '../portfolio/characters/dialogue.js';
+
+const ids=Object.keys(cast);
+test('Each mascot has an English voice for every gesture',()=>{
+  assert.deepEqual(Object.keys(voices).sort(),ids.slice().sort());
+  assert.equal(new Set(Object.values(voices).map(v=>v.name)).size,17);
+  for(const id of ids) {
+    const v=voices[id];
+    assert.match(v.name,/^[A-Z][a-z]+$/);
+    const lines=['tap','more','lift','wait','again','back'].map(event=>v[event]);
+    for(const line of lines) {
+      assert.match(line,/[a-z]/i);
+      assert.doesNotMatch(line,/[가-힣]/);
+    }
+    assert.equal(new Set(lines).size,6);
+  }
+  assert.match(greeting,/you’ve met everyone/);
+});
+
+test('Every pair on the same illustration can meet in either direction',async()=>{
+  const groups=[['peek','hop']];
+  for(const title of ['about','research','software','writing','contact']) {
+    const scene=await import('../portfolio/characters/'+title+'.js');
+    groups.push(scene.default.actors.map(a=>a.key));
+  }
+  const used=new Set();
+  for(const group of groups) for(const a of group) for(const b of group) {
+    if(a===b) continue;
+    const pair=exchange(a,b);
+    assert.ok(pair);
+    assert.equal(exchange(b,a),pair);
+    assert.ok(pair[2] && pair[3]);
+    used.add(pair);
+  }
+  assert.equal(used.size,16);
+  assert.equal(used.size,duets.length);
+  assert.equal(exchange('push','moon'),undefined);
+  assert.equal(exchange('peek','peek'),undefined);
+  assert.equal(exchange('climb','push')[3],'You called?');
+  assert.equal(exchange('read','paper')[3],'Finally!');
+  assert.equal(exchange('telescope','chart')[3],'That’s the moon, Cosmo.');
+});
+
+test('The release can land on a neighbour by body or fingertip, or miss both',()=>{
+  const friends=[{actor:'near',x:160,y:135,radius:46},{actor:'far',x:232,y:130,radius:55}];
+  assert.equal(closestFriend([{x:215,y:125}],friends),'far');
+  assert.equal(closestFriend([{x:155,y:75},{x:155,y:133}],friends),'near');
+  assert.equal(closestFriend([{x:160,y:135},{x:160,y:196}],friends),'near');
+  assert.equal(closestFriend([{x:83,y:60}],friends),undefined);
+});
+
+test('Completion needs all 17 distinct visitors, persists and merges across tabs',()=>{
+  let saved='["bogus","bogus","constructor",27,null]';
+  const host={localStorage:{getItem:()=>saved,setItem:(_,value)=>{saved=value;}}};
+  const a=encounters(host),b=encounters(host);
+  ids.slice(0,16).forEach((id,i)=>(i%2?a:b).meet(id));
+  a.meet(ids[0]);
+  assert.equal(a.complete,false);
+  b.meet(ids[16]);
+  assert.equal(b.complete,true);
+  assert.deepEqual(JSON.parse(saved),ids);
+  assert.equal(encounters(host).complete,true);
+  saved='broken';
+  assert.equal(encounters(host).complete,false);
+});
+
+test('Storage restrictions still allow the hidden greeting in memory',()=>{
+  for(const host of [
+    {get localStorage(){throw Error('private browsing');}},
+    {localStorage:{getItem:()=>null,setItem(){throw Error('no space');}}}
+  ]) {
+    const visit=encounters(host);
+    for(const id of ids) {
+      assert.equal(visit.complete,false);
+      visit.meet(id);
+    }
+    assert.equal(visit.complete,true);
+  }
+});

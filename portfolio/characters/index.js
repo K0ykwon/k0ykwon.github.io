@@ -1,5 +1,7 @@
 import {homeRig} from './home.js?v=20261214-antenna';
-import {playground} from './playground.js?v=3';
+import {playground} from './playground.js?v=4';
+import {dialogue} from './dialogue.js';
+import {voices} from './lines.js';
 import {beat, ease, poseFor} from './drawing.js';
 import about from './about.js?v=3';
 import research from './research.js?v=3';
@@ -59,6 +61,8 @@ function actorButton(scene,actor) {
   button.addEventListener('pointerleave',() => clearTimeout(timer));
   button.addEventListener('click',() => {
     clearTimeout(timer);
+    if (scene!==active || travel.busy(actor)) return;
+    speech.tap(scene,actor);
     perform(scene,actor,true);
   });
   scene.stage.append(button);
@@ -135,8 +139,9 @@ function titleScene(name,{crop,actors}) {
   return scene;
 }
 
+const speech=dialogue({perform,stateFor:actor=>travel.stateFor(actor)});
 const travel=playground({
-  painter,
+  painter,speech,
   enabled:scene=>!paused && active===scene && !scene.panel.hidden,
   rest:actor=>{actor.start=-10;actor.next=time+3.5;}
 });
@@ -213,11 +218,15 @@ function render(now) {
 function labels() {
   const lang=html.lang==='ko'?'ko':'en';
   for (const scene of scenes) for (const actor of scene.actors) {
-    actor.button.setAttribute('aria-label',actor[lang]);
-    actor.button.setAttribute('aria-description',lang==='ko'
+    const name=voices[actor.key].name;
+    actor.button.setAttribute('aria-label',paused ? name : name+' — '+actor[lang]);
+    const tap=lang==='ko'?'눌러서 말 걸기.':'Press to say hello.';
+    const drag=lang==='ko'
       ? '드래그하거나 길게 눌러 들기. 키보드는 Shift와 Enter로 들고 방향키로 이동한 뒤 Enter로 놓습니다.'
-      : 'Drag, or touch and hold. With a keyboard, press Shift + Enter to pick up, arrow keys to move, Enter to drop.');
-    actor.button.disabled=paused;
+      : 'Drag, or touch and hold. With a keyboard, press Shift + Enter to pick up, arrow keys to move, Enter to drop.';
+    actor.button.setAttribute('aria-description',paused ? tap : tap+' '+drag);
+    // With reduced motion a tap can still reveal the text on the static art.
+    actor.button.disabled=paused && !preference.matches;
   }
   const name=paused ? (lang==='ko'?'캐릭터 재생':'Play mascots') :
     (lang==='ko'?'캐릭터 일시 정지':'Pause mascots');
@@ -235,15 +244,17 @@ function sync() {
     active=scene;
     control.hidden=!scene;
     if (scene) reset(scene);
+    speech.visit(scene);
   }
   if (!active || paused || active.offscreen || document.hidden || html.classList.contains('home-entry')) {
-    travel.reset();
+    if (frame || document.hidden || active?.offscreen) travel.reset();
     cancelAnimationFrame(frame);
     last=frame=0;
   } else if (!frame) frame=requestAnimationFrame(render);
 }
 
 function setPaused(value) {
+  travel.reset();
   paused=value;
   if (active) reset(active);
   labels();

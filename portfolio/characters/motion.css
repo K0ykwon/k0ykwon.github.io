@@ -64,3 +64,40 @@ html.carrying-mascot,html.carrying-mascot * {cursor:grabbing !important;user-sel
   from {opacity:0;transform:translate(-50%,-50%) scale(1.45)}
   to {opacity:.95;transform:translate(-50%,-50%) scale(.82)}
 }
+
+/* Comic dialogue floats outside the artwork. It cannot intercept a second grab. */
+.mascots-paused .character-button:enabled { cursor:pointer !important; }
+.mascot-speech {
+  position:fixed; left:0; top:0; z-index:105; pointer-events:none;
+  box-sizing:border-box; width:max-content; min-width:100px;
+  max-width:min(266px,calc(100vw - 24px)); padding:16px 16px 11px;
+  background:white; border:2px solid #000; border-radius:21px; color:black;
+  font:700 clamp(15px,1.15vw,17px)/1.22 Arial,Helvetica,sans-serif;
+  letter-spacing:-.028em; text-align:center; text-wrap:balance; overflow-wrap:anywhere;
+  -webkit-user-select:none; user-select:none;
+}
+.mascot-speech:empty {padding:0; border:none; width:0; min-width:0; height:0;}
+.mascot-speech:not(:empty)::after {
+  content:""; position:absolute; top:calc(100% - 5px); left:var(--tip);
+  width:14px; height:14px; background:white;
+  border-right:2px solid #000; border-bottom:2px solid #000;
+  transform:translateX(-50%) rotate(45deg) skew(10deg,10deg);
+}
+.mascot-speech:not(:empty).below::after {
+  top:auto; bottom:calc(100% - 5px); transform:translateX(-50%) rotate(225deg) skew(10deg,10deg);
+}
+.mascot-speech:not(:empty).beside::after {
+  left:calc(100% - 9px); top:calc(100% - 20px); transform:rotate(-16deg) skew(12deg,12deg);
+}
+.mascot-speech strong {
+  display:block; position:absolute; z-index:1; left:10px; top:-11px;
+  padding:3px 8px; font-size:.83em; line-height:1; font-weight:800;
+  border-radius:5px; background:#000; color:var(--voice); transform:rotate(-3deg);
+  box-shadow:0 0 0 1.5px white;
+}
+.mascot-speech.below { padding:11px 16px 16px; }
+.mascot-speech.below strong { top:auto; bottom:-11px; }
+@media (prefers-reduced-motion:no-preference) {
+  .mascot-speech:not(:empty) { animation:mascot-say 135ms ease-out; }
+  @keyframes mascot-say { from {opacity:0; translate:0 3px;} }
+}

@@ -1,4 +1,5 @@
 import {cast} from './cast.js?v=3';
+import {closestFriend} from './dialogue.js';
 import {backdrops} from './backdrops.js?v=3';
 import {puppet,poseAway} from './puppet.js?v=3';
 import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=3';
@@ -17,7 +18,7 @@ function origin(scene,profile) {
   };
 }
 
-export function playground({painter,enabled,rest}) {
+export function playground({painter,enabled,rest,speech}) {
   // There is one grip but several characters can be finding their way home.
   const away=new Map(), dragged=new WeakSet();
   let grip=null;
@@ -113,9 +114,23 @@ export function playground({painter,enabled,rest}) {
     trip.svg.removeAttribute('data-arming');
     if(!keys) dragged.add(actor.button);
     html.classList.add('carrying-mascot');
+    speech.pickup(trip);
   }
 
-  function finish(cancel=false) {
+  function companion(trip,point) {
+    const {scene,actor,state}=trip;
+    const points=[state];
+    if(point) points.push({x:point.clientX,y:point.clientY});
+    const friends=scene.actors.filter(a=>a!==actor && !away.has(a)).map(other=>{
+      const profile=cast[other.key];
+      const {x,y,unit}=origin(scene,profile);
+      const radius=Math.max(44,Math.min(132,unit*profile.scale*profile.pad+state.size*63));
+      return {actor:other,x,y,radius};
+    });
+    return closestFriend(points,friends);
+  }
+
+  function finish(cancel=false,point) {
     if(!grip) return;
     const {timer,actor,target,returning,trip,id}=grip;
     grip=null;
@@ -125,11 +140,17 @@ export function playground({painter,enabled,rest}) {
     if(id!=='keys' && target.hasPointerCapture(id)) target.releasePointerCapture(id);
     if(!trip) return;
     html.classList.remove('carrying-mascot');
-    if(cancel) putBack(actor);
-    else drop(trip.state);
+    if(cancel) {
+      speech.reset();
+      putBack(actor);
+    } else {
+      speech.release(trip,companion(trip,point));
+      drop(trip.state);
+    }
   }
 
   function reset() {
+    speech.reset();
     finish(true);
     for(const actor of away.keys()) putBack(actor);
   }
@@ -231,10 +252,10 @@ export function playground({painter,enabled,rest}) {
   document.addEventListener('pointerdown',e=>{
     if(grip?.touch && e.pointerType==='touch' && !e.isPrimary) finish(true);
   },true);
-  document.addEventListener('pointerup',e=>{if(grip?.id===e.pointerId) finish();});
+  document.addEventListener('pointerup',e=>{if(grip?.id===e.pointerId) finish(false,e);});
   document.addEventListener('pointercancel',e=>{if(grip?.id===e.pointerId) finish(true);});
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && (grip || away.size)) {
+    if(e.key==='Escape' && (grip || away.size || speech.visible)) {
       e.preventDefault();
       reset();
     }
@@ -261,9 +282,11 @@ export function playground({painter,enabled,rest}) {
         advance(s,step);
         remaining-=step;
       }
-      if(s.phase==='home') putBack(actor);
-      else paint(trip);
+      if(s.phase==='home') {
+        putBack(actor);
+        speech.back(trip);
+      } else paint(trip);
     }
   }
-  return {bind,reset,update,busy:actor=>away.has(actor)||grip?.actor===actor};
+  return {bind,reset,update,stateFor:actor=>away.get(actor)?.state,busy:actor=>away.has(actor)||grip?.actor===actor};
 }
