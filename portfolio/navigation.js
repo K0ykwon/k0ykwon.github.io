@@ -13,6 +13,7 @@ import {routeFor, sectionFor} from './routes.js';
   }]));
   const translations = {home:'홈',about:'소개',research:'연구',software:'소프트웨어',writing:'글',contact:'연락처'};
   const home = select('.ykr-home-button');
+  const wordmark = select('.ykr-rail-art');
   const art = select('.ykr-home-art');
   const main = select('.ykr-content');
   const status = select('.ykr-announcement');
@@ -86,7 +87,7 @@ import {routeFor, sectionFor} from './routes.js';
       finishEntrance();
       return;
     }
-    // Decode the same image the CSS crops. Input never waits for the animation.
+    // Decode the cover before animating its four bands. Input never waits for the animation.
     const image = new Image();
     image.src = document.querySelector('link[rel=preload][as=image]').href;
     const start = () => {
@@ -123,22 +124,51 @@ import {routeFor, sectionFor} from './routes.js';
   function measure() {
     const width = root.clientWidth;
     if (!width) return;
+    const frame = stage.clientWidth;
+    const inset = (width - frame) / 2;
+    const viewport = document.documentElement.clientHeight;
     const compact = width <= 620;
-    const normal = Math.max(580, width * .65);
-    const homeY = Math.max(420, Math.ceil(width * .61) + 87);
-    const baseHeight = compact ? homeY + 210 : Math.min(normal, Math.max(width * .46 + 62, window.innerHeight));
     const style = root.style;
     const px = (name, number) => style.setProperty('--ykr-' + name, number + 'px');
-    px('scene-base', baseHeight);
-    px('menu-width', compact ? width - 48 : width * .205);
-    px('menu-home-x', compact ? 24 : width * .792);
-    px('menu-open-x', compact ? 24 : width * .035);
-    const topLimit = width * .079 + 117;
-    const desktopMenuY = Math.max(80, Math.min(baseHeight - width * .361, baseHeight - menu.offsetHeight - 64));
-    px('menu-home-y', compact ? homeY : desktopMenuY);
-    px('menu-open-y', compact ? 82 : Math.max(topLimit,desktopMenuY));
+    const unit = Math.max(1, Math.min(width / 1280, viewport / 720));
+    px('home-unit',unit);
+    px('home-edge',Math.round(.04 * width - inset));
+    px('menu-width',compact ? width - 48 : Math.round(width * .205));
+    px('menu-open-width',compact ? width - 48 : Math.round(frame * .205));
+    let baseHeight;
+    if (compact) {
+      const natural = Math.max(420, Math.ceil(width * .61) + 87);
+      const extra = Math.max(0, Math.min(width * .22, (viewport - natural - 210) * .35));
+      const homeY = natural + Math.floor(extra);
+      px('mobile-top',Math.round(65 + extra * .6));
+      px('cover-x',0);
+      px('cover-width',width);
+      px('menu-home-x',24);
+      px('menu-home-y',homeY);
+      px('menu-open-x',24);
+      px('menu-open-y',82);
+      baseHeight = Math.max(viewport,homeY + 210);
+    } else {
+      // The visible artwork spans rows 254…936 of the 1586 × 992 cover.
+      // On panoramic screens keep its aspect ratio and reserve 5% above and below.
+      baseHeight = Math.max(490,viewport);
+      const sheetWidth = Math.min(width,baseHeight * 2.09);
+      const spare = width - sheetWidth;
+      px('cover-x',Math.round(spare * .31 - inset));
+      px('cover-width',sheetWidth * .78);
+      px('menu-home-x',Math.round(width * .792 - spare * .19 - inset));
+      // Center against the actual menu box, including while its type is resizing.
+      style.setProperty('--ykr-menu-home-y','calc(' + Math.round(baseHeight / 2 + sheetWidth * .026) + 'px - 50%)');
+
+      const sectionHeight = Math.min(Math.max(580,frame * .65),Math.max(frame * .46 + 62,viewport));
+      const belowMark = wordmark.offsetTop + wordmark.offsetHeight + 32;
+      px('menu-open-x',Math.round(frame * .035));
+      px('menu-open-y',Math.round(Math.max(belowMark, sectionHeight - frame * .361)));
+    }
+    px('scene-base',baseHeight);
     const top = parseFloat(getComputedStyle(main).top) || 0;
-    const height = current === 'home' ? baseHeight : Math.max(baseHeight,top + main.getBoundingClientRect().height + 64);
+    const height = current === 'home' ? baseHeight : Math.max(viewport,top + main.getBoundingClientRect().height + 64,
+      compact ? 620 : wordmark.offsetTop + wordmark.offsetHeight + 370);
     const value = Math.ceil(height) + 'px';
     if (stage.style.height !== value) stage.style.height = value;
   }

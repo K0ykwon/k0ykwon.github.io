@@ -33,7 +33,7 @@ test('Only the original Home illustration is revealed and motion can be disabled
     assert.ok(html.includes('class="ykr-band '+band+'"'));
     assert.ok(css.includes('.ykr-band.'+band));
   }
-  assert.equal(css.match(/url\('home\.webp'\)/g).length,1);
+  assert.equal(css.match(/url\('art\/home\.svg'\)/g).length,1);
 });
 
 test('The same five menu controls drive Home and the five section panels', () => {
@@ -53,11 +53,21 @@ test('The same five menu controls drive Home and the five section panels', () =>
   assert.doesNotMatch(html,/desk-art|desk-ink-entry|desk-pages\.css|Character & Navigation Preview/);
 });
 
-test('Portfolio assets exist, use WebP and include one hero and five character headers', () => {
-  const files = [...css.matchAll(/url\('([^']+\.webp)'\)/g)].map(match=>match[1]);
-  assert.equal(files.length,7);
-  for(const file of files) assert.equal(read('portfolio/'+file).subarray(8,12).toString(),'WEBP');
-  for(const label of ['home','research','about','writing','software','contact']) assert.ok(files.includes(label+'.webp'));
+test('The cover, compact wordmark and five illustrated titles scale as vector paths', () => {
+  const files = [...css.matchAll(/url\('art\/(\w+)\.svg'\)/g)].map(match=>match[1]);
+  assert.deepEqual(files.sort(), ['about','contact','home','research','software','wordmark','writing']);
+  for (const file of files) {
+    const vector = read('portfolio/art/'+file+'.svg').toString();
+    assert.match(vector, /<svg [^>]*viewBox="[-.\d ]+"/);
+    assert.match(vector, /<path /);
+    assert.doesNotMatch(vector, /<(image|script|foreignObject|text)\b|data:image|NaN/);
+    // Keep the published source illustrations available to old links and social previews.
+    if (file!=='wordmark') assert.equal(read('portfolio/'+file+'.webp').subarray(8,12).toString(),'WEBP');
+  }
+  assert.match(html,/as="image" type="image\/svg\+xml" href="portfolio\/art\/home.svg"/);
+  assert.doesNotMatch(html,/<span>YOUNG<\/span>/);
+  assert.ok(css.includes("url('../assets/software/p2i-transformer.webp')"));
+  assert.equal(read('assets/software/p2i-transformer.webp').subarray(8,12).toString(),'WEBP');
   assert.ok(html.includes('href="apps/p2imap/"'));
   assert.ok(html.includes('href="assets/cv/youngkwon-ko-cv.pdf"'));
 });

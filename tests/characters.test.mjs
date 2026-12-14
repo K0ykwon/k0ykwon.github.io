@@ -20,7 +20,7 @@ function check(values,names) {
 
 test('Original cover remains the fallback and only its two O cutouts animate',()=>{
   assert.match(source,/src="portfolio\/characters\/index.js"/);
-  assert.match(source,/href="portfolio\/characters\/motion.css"/);
+  assert.match(source,/href="portfolio\/characters\/motion\.css(?:\?v=[\w-]+)?"/);
   assert.match(source,/data-motion .*hidden/);
   assert.deepEqual(homeRig.outlines,{peek:[290,485,170,92],hop:[724,716,154,164]});
   const ids=new Set([...Object.values(homeRig.art).join('').matchAll(/id="(\w+)"/g)].map(m=>m[1]));

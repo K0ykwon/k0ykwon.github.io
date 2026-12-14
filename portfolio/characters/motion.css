@@ -11,10 +11,11 @@ html.home-entry .character-layer { visibility:hidden; }
 #ykr-sliding-portfolio .character-button:disabled { pointer-events:none; }
 #ykr-sliding-portfolio .character-button:focus-visible { outline:2px solid #ff243d; outline-offset:3px; }
 #ykr-sliding-portfolio [data-motion] {
-  position:absolute; z-index:4; right:calc(4% + 102px); bottom:6px;
-  display:grid; place-items:center; width:44px; height:44px;
+  position:absolute; z-index:4; right:calc(var(--edge) + 102 * var(--ui)); bottom:calc(6 * var(--ui));
+  display:grid; place-items:center; width:calc(44 * var(--ui)); height:calc(44 * var(--ui));
   cursor:pointer; color:#c6c6c6; transition:color 160ms ease;
 }
+#ykr-sliding-portfolio [data-motion] svg { width:calc(16 * var(--ui)); height:auto; }
 #ykr-sliding-portfolio [data-motion]:hover { color:#fff; }
 #ykr-sliding-portfolio [data-motion][data-paused=false] .start,
 #ykr-sliding-portfolio [data-motion][data-paused=true] .stop {display:none;}

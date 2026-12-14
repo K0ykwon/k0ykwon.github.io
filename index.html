@@ -21,14 +21,14 @@
     // A slow or failed script must never leave the illustration covered.
     setTimeout(() => classes.remove('section-entry','home-entry'), 2200);
   </script>
-  <link rel="preload" as="image" href="portfolio/home.webp" fetchpriority="high">
-  <link rel="stylesheet" href="portfolio/portfolio.css?v=20261214-motion">
-  <link rel="stylesheet" href="portfolio/characters/motion.css">
+  <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg" fetchpriority="high">
+  <link rel="stylesheet" href="portfolio/portfolio.css?v=20261214-vector">
+  <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261214-vector">
   <script type="importmap">
     {"imports":{"./i18n.js?v=20261031-content-folders":"./i18n.js?v=20261214-motion"}}
   </script>
   <link rel="modulepreload" href="portfolio/routes.js">
-  <script type="module" src="portfolio/navigation.js?v=20261214-motion"></script>
+  <script type="module" src="portfolio/navigation.js?v=20261214-vector"></script>
   <script type="module" src="portfolio/characters/index.js"></script>
 </head>
 <body>
@@ -51,7 +51,7 @@
         <div class="ykr-greeting" lang="ko"><strong>안녕하세요,</strong><span>AI/ML 연구자<br>&amp; 소프트웨어 개발자</span></div>
       </div>
     </div>
-    <div class="ykr-rail-art" aria-hidden="true"><span>YOUNG</span><span>KWON.</span></div>
+    <div class="ykr-rail-art" aria-hidden="true"></div>
     <nav class="ykr-menu" data-content-localized aria-label="Portfolio sections">
       <button type="button" data-page="about" class="ykr-menu-item cursor-interaction" aria-controls="ykr-panel-about"><span class="ykr-num">01</span><span class="ykr-menu-word">About</span></button>
       <button type="button" data-page="research" class="ykr-menu-item cursor-interaction" aria-controls="ykr-panel-research"><span class="ykr-num">02</span><span class="ykr-menu-word">Research</span></button>
