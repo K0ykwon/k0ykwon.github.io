@@ -25,6 +25,15 @@ test('Home starts in English and the reading controls follow the selected langua
   }
 });
 
+test('Korean Home preserves the English SVG greeting and translates the role', () => {
+  const navigation = read('portfolio/navigation.js').toString();
+  assert.match(html, /class="ykr-greeting" lang="ko"><span>AI\/ML 연구자<br>&amp; 소프트웨어 개발자/);
+  assert.match(navigation, /Hello, I’m Youngkwon Ko\. AI\/ML 연구자/);
+  assert.doesNotMatch(html + navigation, /안녕하세요/);
+  const roleStart = css.match(/\.ykr-band\.role\s*\{[^}]*inset\([^)]* (\d+%)\)/)[1];
+  assert.ok(css.match(/\.ykr-greeting\s*\{([^}]*)\}/)[1].includes('left:'+roleStart));
+});
+
 test('Only the original Home illustration is revealed and motion can be disabled', () => {
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /location\.hash !== '#home'/);

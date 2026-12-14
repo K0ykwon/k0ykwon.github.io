@@ -364,7 +364,7 @@ import {routeFor, sectionFor} from './routes.js';
     html.lang = lang;
     languageSwitch.setAttribute('aria-label', korean ? '표시 언어' : 'Language');
     art.setAttribute('aria-label', korean
-      ? '안녕하세요, 고영권입니다. AI/ML 연구자이자 소프트웨어 개발자입니다. 이름 속의 초록색과 노란색 캐릭터와 인물 일러스트.'
+      ? 'Hello, I’m Youngkwon Ko. AI/ML 연구자이자 소프트웨어 개발자입니다. 이름 속의 초록색과 노란색 캐릭터와 인물 일러스트.'
       : artLabel);
     langButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
     menu.setAttribute('aria-label', korean ? '포트폴리오 메뉴' : 'Portfolio sections');

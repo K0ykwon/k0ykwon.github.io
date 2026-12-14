@@ -224,20 +224,20 @@ html.home-entry.playing .ykr-footer { animation:menu-in 320ms ease 500ms both; }
   to { opacity:1; transform:none; }
 }
 
-/* Replace only the greeting in Korean. The name, portrait and mascots stay put. */
+/* Mask just the role, starting at the same split as the SVG entrance bands.
+   Both languages use the original “Hello, I’m” lettering. */
 .ykr-greeting {
-  position:absolute; left:0; top:22%; bottom:63.1%; width:78%;
+  position:absolute; left:43%; right:22%; top:22%; bottom:63.1%;
   opacity:0; background:#000; transition:opacity 165ms ease;
   font-family:"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   white-space:nowrap; text-align:left;
 }
 html[lang=ko] .ykr-greeting { opacity:1; }
-.ykr-greeting > * {
-  position:absolute; bottom:9%; transform:translateY(.08em); transition:transform 260ms var(--ykr-ease);
+.ykr-greeting span {
+  position:absolute; left:6.4%; bottom:9%; transform:translateY(.08em); transition:transform 260ms var(--ykr-ease);
+  font-size:2.12cqw; font-weight:550; line-height:1.23; letter-spacing:-.035em;
 }
-html[lang=ko] .ykr-greeting > * { transform:none; }
-.ykr-greeting strong { left:5%; font-size:6.95cqw; line-height:1.03; font-weight:900; letter-spacing:-.07em; }
-.ykr-greeting span { left:58%; font-size:2.12cqw; font-weight:550; line-height:1.23; letter-spacing:-.035em; }
+html[lang=ko] .ykr-greeting span { transform:none; }
 @container (max-width:620px) {
   .ykr-greeting span { font-size:2.55cqw; }
 }
