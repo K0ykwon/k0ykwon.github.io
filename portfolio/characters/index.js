@@ -1,4 +1,5 @@
-import {homeRig} from './home.js';
+import {homeRig} from './home.js?v=20261214-antenna';
+import {playground} from './playground.js';
 import {beat, ease, poseFor} from './drawing.js';
 import about from './about.js';
 import research from './research.js';
@@ -62,6 +63,7 @@ function actorButton(scene,actor) {
   });
   scene.stage.append(button);
   actor.button = button;
+  travel.bind(scene,actor);
 }
 
 function coverScene() {
@@ -82,7 +84,11 @@ function coverScene() {
     actor.box = homeRig.outlines[actor.key];
     const [x,y,w,h] = actor.box;
     const svg = canvas(actor.box);
-    svg.innerHTML = homeRig.art[actor.key];
+    const figure = document.createElementNS(ns,'g');
+    figure.innerHTML = homeRig.art[actor.key];
+    figure.dataset.figure=actor.key;
+    actor.figure=figure;
+    svg.append(figure);
     Object.assign(svg.style,{position:'absolute',left:pct(x/1586),top:pct(y/992),width:pct(w/1586),height:pct(h/992)});
     layer.append(svg);
     band.append(layer);
@@ -110,6 +116,7 @@ function titleScene(name,{crop,actors}) {
   actors.forEach((actor,i) => {
     const group = document.createElementNS(ns,'g');
     group.dataset.figure = actor.key;
+    actor.figure=group;
     group.innerHTML = actor.art;
     svg.append(group);
     actor.delay = .62+i*.94;
@@ -128,6 +135,11 @@ function titleScene(name,{crop,actors}) {
   return scene;
 }
 
+const travel=playground({
+  painter,
+  enabled:scene=>!paused && active===scene && !scene.panel.hidden,
+  rest:actor=>{actor.start=-10;actor.next=time+3.5;}
+});
 const home = coverScene();
 const scenes = [home,...Object.entries({about,research,software,writing,contact})
   .map(([name,data]) => titleScene(name,data))];
@@ -143,7 +155,7 @@ function reset(scene) {
 }
 
 function perform(scene,actor,manual=false) {
-  if (paused || scene!==active || time-actor.start<1.33) return;
+  if (paused || scene!==active || travel.busy(actor) || time-actor.start<1.33) return;
   actor.start=time;
   actor.next=time+10.5+Math.random()*4;
   for (const other of scene.actors) {
@@ -177,7 +189,9 @@ function look(actor,i,dt,cursor) {
 function render(now) {
   const dt=last?Math.min(.07,(now-last)/1000):0;
   last=now;
-  time+=dt;
+  // Give the idle gestures and tap reactions a little more time to breathe.
+  // Input, touch recognition and the trip across the screen use real time.
+  time+=dt*.78;
   let cursor=null;
   if (pointer && time-pointer.at<3.6) {
     bounds ??= active.stage.getBoundingClientRect();
@@ -191,6 +205,7 @@ function render(now) {
     if (time>=actor.next) perform(active,actor);
     look(actor,i,dt,cursor);
   });
+  travel.update(dt);
   active.paint();
   frame=requestAnimationFrame(render);
 }
@@ -199,6 +214,9 @@ function labels() {
   const lang=html.lang==='ko'?'ko':'en';
   for (const scene of scenes) for (const actor of scene.actors) {
     actor.button.setAttribute('aria-label',actor[lang]);
+    actor.button.setAttribute('aria-description',lang==='ko'
+      ? '드래그하거나 길게 눌러 들기. 키보드는 Shift와 Enter로 들고 방향키로 이동한 뒤 Enter로 놓습니다.'
+      : 'Drag, or touch and hold. With a keyboard, press Shift + Enter to pick up, arrow keys to move, Enter to drop.');
     actor.button.disabled=paused;
   }
   const name=paused ? (lang==='ko'?'캐릭터 재생':'Play mascots') :
@@ -213,11 +231,13 @@ function labels() {
 function sync() {
   const scene=scenes.find(item => !item.panel.hidden);
   if (active!==scene) {
+    travel.reset();
     active=scene;
     control.hidden=!scene;
     if (scene) reset(scene);
   }
   if (!active || paused || active.offscreen || document.hidden || html.classList.contains('home-entry')) {
+    travel.reset();
     cancelAnimationFrame(frame);
     last=frame=0;
   } else if (!frame) frame=requestAnimationFrame(render);

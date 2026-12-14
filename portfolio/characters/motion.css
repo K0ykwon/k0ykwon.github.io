@@ -34,3 +34,24 @@ html.home-entry #ykr-sliding-portfolio [data-motion] {visibility:hidden;}
   #ykr-sliding-portfolio .character-stage { margin-bottom:25px; }
   #ykr-sliding-portfolio.is-open [data-motion] { right:106px; }
 }
+
+/* The travelling rig lives outside the clipped cover and the reading frame. */
+.mascot-trip {
+  position:fixed; inset:0; width:100%; height:100%; z-index:100;
+  pointer-events:none; overflow:hidden; user-select:none;
+}
+#ykr-sliding-portfolio .character-button {
+  cursor:grab; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+}
+#ykr-sliding-portfolio .character-button[data-away] {cursor:default;}
+html.carrying-mascot,html.carrying-mascot * {cursor:grabbing !important;user-select:none;}
+#ykr-sliding-portfolio .character-button[data-arming]::before {
+  content:""; position:absolute; left:50%; top:50%; pointer-events:none;
+  width:58px; height:58px; border-radius:50%; border:2px solid white;
+  box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008;
+  animation:mascot-hold 300ms ease-out 80ms both;
+}
+@keyframes mascot-hold {
+  from {opacity:0;transform:translate(-50%,-50%) scale(1.45)}
+  to {opacity:.95;transform:translate(-50%,-50%) scale(.82)}
+}

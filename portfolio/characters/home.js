@@ -32,7 +32,8 @@ export const homeRig = (() => {
       '<path id="pLeft" d="'+hand+'"/><path id="pRight" d="'+hand+'"/></g>',
     hop:'<rect x="728" y="723" width="145" height="153" fill="#fdfdfd"/><ellipse cx="800.5" cy="799.55" rx="67.8" ry="72.8" fill="#000"/>'+
       '<g fill="'+gold+'"><path id="yLeft"/><path id="yRight"/>'+
-      '<g id="ySpine"><path id="yStem" fill="none" stroke="'+gold+'" stroke-width="9.5" stroke-linecap="round"/>'+
+      '<g id="ySpine"><path id="yStemEdge" fill="none" stroke="#000" stroke-width="17.1" stroke-linecap="round"/>'+
+      '<ellipse id="yBulbEdge" fill="#000" rx="11.7" ry="11.25"/><path id="yStem" fill="none" stroke="'+gold+'" stroke-width="9.5" stroke-linecap="round"/>'+
       '<ellipse id="yBulb" rx="7.9" ry="7.45"/><path id="yBody"/>'+
       '<g id="yFace">'+eyes('y',795.2,774,12,10.3,6.4,10.1)+'</g></g></g>'
   };
@@ -87,7 +88,8 @@ export const homeRig = (() => {
     const clearance=800-64.7*Math.sqrt(1-(dx/59.6)**2);
     const by=Math.max(crown-17.2*cos(theta)+air,clearance+lift-(bx-800)*sin(tilt*PI/180));
     out['yStem:d']='M800.4 '+n(crown+3)+' Q'+n(799.5+3.2*sin(theta))+' '+n(by+1)+' '+n(bx)+' '+n(by);
-    out.yBulb=move(bx,by);
+    out['yStemEdge:d']=out['yStem:d'];
+    out.yBulbEdge=out.yBulb=move(bx,by);
     // Feet stay planted until take-off. The legs spread and toes turn out in the air.
     const toe=air*7.8, floor=865.2-lift+2.7*air;
     const foot=(sign)=>{
