@@ -130,11 +130,7 @@ import {routeFor, sectionFor} from './routes.js';
     const compact = width <= 620;
     const style = root.style;
     const px = (name, number) => style.setProperty('--ykr-' + name, number + 'px');
-    const unit = Math.max(1, Math.min(width / 1280, viewport / 720));
-    px('home-unit',unit);
     px('home-edge',Math.round(.04 * width - inset));
-    px('menu-width',compact ? width - 48 : Math.round(width * .205));
-    px('menu-open-width',compact ? width - 48 : Math.round(frame * .205));
     let baseHeight;
     if (compact) {
       const natural = Math.max(420, Math.ceil(width * .61) + 87);
@@ -149,15 +145,22 @@ import {routeFor, sectionFor} from './routes.js';
       px('menu-open-y',82);
       baseHeight = Math.max(viewport,homeY + 210);
     } else {
-      // The visible artwork spans rows 254…936 of the 1586 × 992 cover.
-      // On panoramic screens keep its aspect ratio and reserve 5% above and below.
+      // Keep the original cover scale. Only short windows need a height constraint.
       baseHeight = Math.max(490,viewport);
-      const sheetWidth = Math.min(width,baseHeight * 2.09);
-      const spare = width - sheetWidth;
-      px('cover-x',Math.round(spare * .31 - inset));
+      const sheetWidth = Math.min(frame,baseHeight * 2.09);
+      // Center the visible artwork and the widest label together, ignoring the
+      // empty ends of the button hit areas. Both languages share the same grid.
+      const labelEnd = Math.max(...links.map(link => {
+        const word = link.querySelector('.ykr-menu-word');
+        return word.offsetLeft + word.offsetWidth;
+      }));
+      const extraGap = Math.min(128, (width - sheetWidth) * .14);
+      const menuOffset = sheetWidth * .792 + extraGap;
+      const firstInk = sheetWidth * 16 / 1586;
+      const start = Math.round(Math.max(-inset, (frame - menuOffset - labelEnd - firstInk) / 2));
+      px('cover-x',start);
       px('cover-width',sheetWidth * .78);
-      px('menu-home-x',Math.round(width * .792 - spare * .19 - inset));
-      // Center against the actual menu box, including while its type is resizing.
+      px('menu-home-x',Math.round(start + menuOffset));
       style.setProperty('--ykr-menu-home-y','calc(' + Math.round(baseHeight / 2 + sheetWidth * .026) + 'px - 50%)');
 
       const sectionHeight = Math.min(Math.max(580,frame * .65),Math.max(frame * .46 + 62,viewport));
