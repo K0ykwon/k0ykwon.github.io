@@ -53,9 +53,15 @@ test('Only the hair moves after the entrance, with a static portrait when paused
   assert.match(hair, /#breeze:target \.lock\s*\{\s*animation: sway/);
   assert.doesNotMatch(svg.replace(hair,''), /class="lock"|animation:/);
   assert.match(svg, /<path id="face" stroke="none"/);
-  const locks = [...hair.matchAll(/class="lock" style="transform-origin:[^;]+;--bend:([-\d.]+)deg;--lag:([\d.]+)s"/g)];
-  assert.ok(new Set(locks.map(m=>m[2])).size > 1);
-  assert.ok(locks.every(m=>Math.abs(Number(m[1])) < 8));
+  const locks = [...hair.matchAll(/class="lock" style="transform-origin:[^;]+;--bend:([-\d.]+)deg;--return:([-\d.]+)deg;--lag:([\d.]+)s"/g)];
+  assert.equal(locks.length, 10);
+  assert.ok(new Set(locks.map(m=>m[3])).size > 1);
+  for (const [,bend,back] of locks) {
+    assert.ok(bend * back < 0 && Math.abs(back) < Math.abs(bend));
+    assert.ok(Math.abs(bend) <= 18);
+  }
+  assert.ok(locks.some(([,bend,back])=>Math.abs(bend-back) >= 20));
+  assert.match(hair, /rotate\(var\(--return\)\)/);
   assert.match(css, /@media \(prefers-reduced-motion:\s*no-preference\)\s*\{\s*html\.ready:not\(\.home-entry\) \.ykr-portfolio:not\(\.mascots-paused\) \.ykr-sheet\s*\{[^}]*#breeze/);
 });
 

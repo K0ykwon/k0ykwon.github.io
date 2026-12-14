@@ -18,7 +18,7 @@ button:disabled { cursor: default; }
   --ykr-contact-character-header: url('art/contact.svg?v=2');
   --ykr-contact-header-aspect: 1180 / 405;
 
-  --ykr-home-art: url('art/home.svg?v=20261215-hair');
+  --ykr-home-art: url('art/home.svg?v=20261215-sway');
   --ykr-p2i-art: url('../assets/software/p2i-transformer.webp');
   --ykr-bg: #000; --ykr-fg: #fff; --ykr-muted: #b8b8b8; --ykr-line: #393939; --ykr-red: #ff243d;
   --ykr-ease: cubic-bezier(.22,1,.36,1);
@@ -188,7 +188,7 @@ html.reduce #ykr-sliding-portfolio *::before, html.reduce #ykr-sliding-portfolio
 }
 @media (prefers-reduced-motion:no-preference) {
   html.ready:not(.home-entry) .ykr-portfolio:not(.mascots-paused) .ykr-sheet {
-    background-image:url('art/home.svg?v=20261215-hair#breeze');
+    background-image:url('art/home.svg?v=20261215-sway#breeze');
   }
 }
 .ykr-band { display:none; }
