@@ -42,7 +42,21 @@ test('Only the original Home illustration is revealed and motion can be disabled
     assert.ok(html.includes('class="ykr-band '+band+'"'));
     assert.ok(css.includes('.ykr-band.'+band));
   }
-  assert.equal(css.match(/url\('art\/home\.svg'\)/g).length,1);
+  const cover = html.match(/as="image" type="image\/svg\+xml" href="portfolio\/(art\/home\.svg(?:\?v=[\w-]+)?)"/)[1];
+  assert.ok(css.includes("--ykr-home-art: url('"+cover+"')"));
+  assert.ok(css.includes("url('"+cover+"#breeze')"));
+});
+
+test('Only the hair moves after the entrance, with a static portrait when paused or motion is reduced', () => {
+  const svg = read('portfolio/art/home.svg').toString();
+  const hair = svg.match(/<g id="breeze"[^>]*>([\s\S]*?)<\/g>/)[1];
+  assert.match(hair, /#breeze:target \.lock\s*\{\s*animation: sway/);
+  assert.doesNotMatch(svg.replace(hair,''), /class="lock"|animation:/);
+  assert.match(svg, /<path id="face" stroke="none"/);
+  const locks = [...hair.matchAll(/class="lock" style="transform-origin:[^;]+;--bend:([-\d.]+)deg;--lag:([\d.]+)s"/g)];
+  assert.ok(new Set(locks.map(m=>m[2])).size > 1);
+  assert.ok(locks.every(m=>Math.abs(Number(m[1])) < 8));
+  assert.match(css, /@media \(prefers-reduced-motion:\s*no-preference\)\s*\{\s*html\.ready:not\(\.home-entry\) \.ykr-portfolio:not\(\.mascots-paused\) \.ykr-sheet\s*\{[^}]*#breeze/);
 });
 
 test('The same five menu controls drive Home and the five section panels', () => {
@@ -73,7 +87,6 @@ test('The cover, compact wordmark and five illustrated titles scale as vector pa
     // Keep the published source illustrations available to old links and social previews.
     if (file!=='wordmark') assert.equal(read('portfolio/'+file+'.webp').subarray(8,12).toString(),'WEBP');
   }
-  assert.match(html,/as="image" type="image\/svg\+xml" href="portfolio\/art\/home.svg"/);
   assert.doesNotMatch(html,/<span>YOUNG<\/span>/);
   assert.ok(css.includes("url('../assets/software/p2i-transformer.webp')"));
   assert.equal(read('assets/software/p2i-transformer.webp').subarray(8,12).toString(),'WEBP');

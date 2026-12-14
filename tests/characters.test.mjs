@@ -18,7 +18,7 @@ function check(values,names) {
   }
 }
 
-test('Original cover remains the fallback and only its two O cutouts animate',()=>{
+test('The two O cutouts keep their original bounds and mascot poses',()=>{
   assert.match(source,/src="portfolio\/characters\/index\.js(?:\?v=[\w-]+)?"/);
   assert.match(source,/href="portfolio\/characters\/motion\.css(?:\?v=[\w-]+)?"/);
   assert.match(source,/data-motion .*hidden/);
