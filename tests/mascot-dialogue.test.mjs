@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cast} from '../portfolio/characters/cast.js';
 import {voices,duets,greeting} from '../portfolio/characters/lines.js';
-import {encounters,closestFriend,exchange} from '../portfolio/characters/dialogue.js';
+import {encounters,closestFriend,exchange,readingTime} from '../portfolio/characters/dialogue.js';
 
 const ids=Object.keys(cast);
 test('Each mascot has an English voice for every gesture',()=>{
@@ -19,6 +19,16 @@ test('Each mascot has an English voice for every gesture',()=>{
     assert.equal(new Set(lines).size,6);
   }
   assert.match(greeting,/you’ve met everyone/);
+});
+
+test('Each turn gets its own reading time, including the reply and final greeting',()=>{
+  const lines=Object.values(voices).flatMap(({name,...gestures})=>Object.values(gestures));
+  for(const [,,first,reply] of duets) lines.push(first,reply);
+  const times=lines.sort((a,b)=>a.length-b.length).map(readingTime);
+  assert.ok(times.every(ms=>ms>=5000 && ms<=7000));
+  assert.deepEqual(times,times.slice().sort((a,b)=>a-b));
+  assert.ok(times.at(-1)>times[0]);
+  assert.equal(readingTime(greeting),9000);
 });
 
 test('Every pair on the same illustration can meet in either direction',async()=>{

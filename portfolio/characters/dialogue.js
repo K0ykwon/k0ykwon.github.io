@@ -45,6 +45,12 @@ export function exchange(first,second) {
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 
+// Leave time to find the speaker before reading the line, even during a run.
+export function readingTime(line) {
+  if(line===greeting) return 9000;
+  return clamp(3800+100*line.length,5000,7000);
+}
+
 // A single speech balloon lives outside the clipped title and scrolling panel.
 // It never takes focus, captures pointers or moves surrounding content.
 function balloon(stateFor) {
@@ -141,7 +147,7 @@ export function dialogue({stateFor,perform}) {
   const bubble=balloon(stateFor);
   const visitors=encounters(window);
   const taps=new Map(),carried=new Set();
-  let timer,owner,pending=false,greeted=false;
+  let timer,owner,readUntil=0,pending=false,greeted=false;
 
   function reset() {
     clearTimeout(timer);
@@ -151,9 +157,11 @@ export function dialogue({stateFor,perform}) {
 
   // Only the latest interaction owns the next line. An older character
   // finishing a run cannot interrupt a conversation or a new pickup.
-  function say(actor,line,duration=3000,next=reset) {
+  function say(actor,line,next=reset) {
     clearTimeout(timer);
     bubble.show(actor,line);
+    const duration=readingTime(line);
+    readUntil=performance.now()+duration;
     timer=setTimeout(next,duration);
   }
 
@@ -166,7 +174,7 @@ export function dialogue({stateFor,perform}) {
   function thanks(actor) {
     pending=false;
     greeted=true;
-    say(actor,greeting,5200);
+    say(actor,greeting);
   }
 
   function greetIfHere(scene) {
@@ -188,7 +196,7 @@ export function dialogue({stateFor,perform}) {
       return;
     }
     const voice=voices[actor.key];
-    say(actor,count%2?voice.more:voice.tap,3100,()=>greetIfHere(scene));
+    say(actor,count%2?voice.more:voice.tap,()=>greetIfHere(scene));
   }
 
   function pickup(trip) {
@@ -197,8 +205,8 @@ export function dialogue({stateFor,perform}) {
     const {actor}=trip;
     discover(actor);
     const voice=voices[actor.key];
-    say(actor,carried.has(actor)?voice.again:voice.lift,2100,()=>{
-      say(actor,voice.wait,3400,bubble.hide);
+    say(actor,carried.has(actor)?voice.again:voice.lift,()=>{
+      say(actor,voice.wait,bubble.hide);
     });
     carried.add(actor);
   }
@@ -207,26 +215,28 @@ export function dialogue({stateFor,perform}) {
     if(owner!==trip) return;
     const {actor,scene}=trip;
     const pair=friend && exchange(actor.key,friend.key);
-    if(!pair) {
-      clearTimeout(timer);
-      timer=setTimeout(bubble.hide,650);
-      return;
-    }
+    // Stop the held follow-up. On an ordinary drop the current line stays
+    // visible through the journey home, even if the user lets go immediately.
+    clearTimeout(timer);
+    if(!pair) return;
     owner=null;
     const [first,,line,reply]=pair;
     const [a,b]=actor.key===first?[actor,friend]:[friend,actor];
     perform(scene,a,true);
-    say(a,line,2000,()=>{
+    say(a,line,()=>{
       perform(scene,b,true);
-      say(b,reply,3000,()=>greetIfHere(scene));
+      say(b,reply,()=>greetIfHere(scene));
     });
   }
 
   function back(trip) {
     if(owner!==trip) return;
     owner=null;
-    if(trip.actor.key==='hello' && visitors.complete && !greeted) thanks(trip.actor);
-    else say(trip.actor,voices[trip.actor.key].back,2700,()=>greetIfHere(trip.scene));
+    // A short trip can finish before the pickup line has had time to be read.
+    timer=setTimeout(()=>{
+      if(trip.actor.key==='hello' && visitors.complete && !greeted) thanks(trip.actor);
+      else say(trip.actor,voices[trip.actor.key].back,()=>greetIfHere(trip.scene));
+    },Math.max(0,readUntil-performance.now()));
   }
 
   function visit(scene) {

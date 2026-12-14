@@ -1,6 +1,6 @@
 import {homeRig} from './home.js?v=20261214-antenna';
-import {playground} from './playground.js?v=4';
-import {dialogue} from './dialogue.js';
+import {playground} from './playground.js?v=5';
+import {dialogue} from './dialogue.js?v=2';
 import {voices} from './lines.js';
 import {beat, ease, poseFor} from './drawing.js';
 import about from './about.js?v=3';
