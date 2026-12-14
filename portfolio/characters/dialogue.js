@@ -47,8 +47,8 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 
 // Leave time to find the speaker before reading the line, even during a run.
 export function readingTime(line) {
-  if(line===greeting) return 9000;
-  return clamp(3800+100*line.length,5000,7000);
+  if(line===greeting) return 4500;
+  return clamp(1900+50*line.length,2500,3500);
 }
 
 // A single speech balloon lives outside the clipped title and scrolling panel.

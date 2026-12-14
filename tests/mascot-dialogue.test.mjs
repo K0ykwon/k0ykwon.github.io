@@ -25,10 +25,12 @@ test('Each turn gets its own reading time, including the reply and final greetin
   const lines=Object.values(voices).flatMap(({name,...gestures})=>Object.values(gestures));
   for(const [,,first,reply] of duets) lines.push(first,reply);
   const times=lines.sort((a,b)=>a.length-b.length).map(readingTime);
-  assert.ok(times.every(ms=>ms>=5000 && ms<=7000));
+  assert.ok(times.every(ms=>ms>=2500 && ms<=3500));
   assert.deepEqual(times,times.slice().sort((a,b)=>a-b));
   assert.ok(times.at(-1)>times[0]);
-  assert.equal(readingTime(greeting),9000);
+  assert.equal(readingTime('Just one more pixel.'),2900);
+  assert.equal(readingTime('You called?'),2500);
+  assert.equal(readingTime(greeting),4500);
 });
 
 test('Every pair on the same illustration can meet in either direction',async()=>{

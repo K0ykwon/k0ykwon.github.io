@@ -1,5 +1,5 @@
 import {cast} from './cast.js?v=3';
-import {closestFriend} from './dialogue.js?v=2';
+import {closestFriend} from './dialogue.js?v=3';
 import {backdrops} from './backdrops.js?v=3';
 import {puppet,poseAway} from './puppet.js?v=3';
 import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=3';
