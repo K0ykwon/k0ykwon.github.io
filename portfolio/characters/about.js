@@ -1,19 +1,17 @@
-import {white,ink,path,line,limb,eyes,joint,turn,move,beat,sin} from './drawing.js';
+import {white,ink,path,line,oval,limb,eyes,joint,turn,move,beat,sin} from './drawing.js';
 
 const coral='#fc5e59', lemon='#ffda27', mint='#3dccbf';
 
-// Keep the crossed arms and the shoulder against the A stationary.
+// The shoulder, neck and crossed arms are one continuous printed outline.
+// Only cover the old facial features so looking around cannot split the neck.
 const lean = {
-  key:'lean', box:[384,124,143,192], en:'Nod hello', ko:'고개를 끄덕여 인사하기',
-  art:path('M383 215V118H541V196L524 208L509 227L490 216L431 214Z')+
-    joint('head',
-      path('M392 219 C409 171 444 123 490 132 C536 140 540 188 504 226 L483 224 Q449 210 392 219Z',coral)+
-      eyes(487.7,170.4,23.7,7.9,13.2,14)+
-      line('M472 190 Q477 204 492.5 194',ink,3.7))+
-    path('M394 217 C413 202 465 200 510 220 L501 231 L474 227 L443 229 Q427 212 407 220Z',coral),
-  pose({u,breath,active,x}) {
+  key:'lean', box:[374,124,157,296], en:'Nod hello', ko:'고개를 끄덕여 인사하기',
+  art:oval(486,177,33,29,coral)+
+    joint('head',eyes(487.7,170.4,23.7,7.9,13.2,14)+
+      line('M472 190 Q477 204 492.5 194',ink,3.7)),
+  pose({u,breath,active,x,y}) {
     const nod=beat(u,0,.22,.26,.53)+.54*beat(u,.52,.70,.74,1.06);
-    return {head:move(-3.3*active+1.2*x,4.8*nod+.75*breath)+' '+turn(6.3*nod-4*active+breath,452,217)};
+    return {head:move(2*x-2*active,5*nod+1.6*y+.75*breath)+' '+turn(6*nod-4*active+breath,486,181)};
   }
 };
 

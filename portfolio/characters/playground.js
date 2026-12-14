@@ -1,7 +1,7 @@
-import {cast} from './cast.js?v=2';
-import {backdrops} from './backdrops.js';
-import {puppet,poseAway} from './puppet.js?v=2';
-import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=2';
+import {cast} from './cast.js?v=3';
+import {backdrops} from './backdrops.js?v=3';
+import {puppet,poseAway} from './puppet.js?v=3';
+import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=3';
 
 const ns='http://www.w3.org/2000/svg';
 const svgNode=tag=>document.createElementNS(ns,tag);
@@ -64,10 +64,12 @@ export function playground({painter,enabled,rest}) {
     const target=svgNode('rect');
     target.classList.add('catch-mascot');
     const half=Math.max(24,state.size*(state.profile.pad||74)*.83);
+    const top=Math.max(half,(state.profile.top||0)*state.size);
+    const bottom=Math.max(half,(state.profile.base||0)*state.size);
     target.setAttribute('x',-half);
-    target.setAttribute('y',-half);
+    target.setAttribute('y',-top);
     target.setAttribute('width',half*2);
-    target.setAttribute('height',half*2);
+    target.setAttribute('height',top+bottom);
     target.setAttribute('rx',half*.62);
     svg.append(target);
     bindPointer(target,scene,actor,trip);
@@ -93,7 +95,7 @@ export function playground({painter,enabled,rest}) {
     // A second grab keeps the same SVG, pointer capture and empty letter.
     // Keep the grip point under the cursor instead of snapping to the centre.
     g.dx=returning ? previous.x-g.x : 0;
-    g.dy=g.touch ? -Math.max(53,state.size*63+22) : returning ? previous.y-g.y : keys?0:state.size*14;
+    g.dy=g.touch ? -Math.max(53,state.size*Math.max(63,state.base-5)+22) : returning ? previous.y-g.y : keys?0:state.size*14;
     if(returning) {
       state.dir=previous.dir;
       trip.patch.removeAttribute('opacity');
@@ -172,6 +174,9 @@ export function playground({painter,enabled,rest}) {
       state.liftOffset*=Math.max(0,1-distance/22);
     }
     pull(state,e.clientX+g.dx,e.clientY+g.dy,(e.timeStamp-g.last)/1000);
+    // Sync both the drawing and the catch target even if the next animation
+    // frame is delayed immediately after a long press.
+    paint(g.trip);
     g.last=e.timeStamp;
   }
 

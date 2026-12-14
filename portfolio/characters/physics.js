@@ -10,7 +10,7 @@ const {min,max,abs,sin,cos,PI} = Math;
 // All positions are viewport pixels. The bottom of the screen is only a
 // safety boundary. Each release creates its own small landing below the hand.
 export function lift(profile,home,width,height) {
-  const size=between(home.unit*profile.scale,.46,1.22);
+  const size=between(home.unit*profile.scale,.46,max(1.22,.92*profile.scale));
   const pad=min(width/3,size*(profile.pad||76));
   const base=profile.base||sole, bottom=height-10-base*size;
   return {
@@ -23,7 +23,7 @@ export function lift(profile,home,width,height) {
 
 export function pull(s,x,y,dt) {
   const nx=between(x,s.pad,s.width-s.pad);
-  const ny=between(y,80*s.size,s.bottom);
+  const ny=between(y,max(80,s.profile.top||0)*s.size,s.bottom);
   const delta=between(dt,.008,.1);
   s.vx=mix(s.vx,between((nx-s.x)/delta,-1600,1600),.42);
   s.vy=mix(s.vy,between((ny-s.y)/delta,-1250,1250),.42);
@@ -50,7 +50,7 @@ function startRun(s) {
   const dx=s.home.x-s.x;
   const gap=min(abs(dx)*.22,38*s.size);
   s.goal=between(s.home.x-Math.sign(dx)*gap,s.pad,s.width-s.pad);
-  s.goalY=between(s.home.y+40*s.size,70*s.size,s.bottom);
+  s.goalY=between(s.home.y+min(48,40*s.size),70*s.size,s.bottom);
   s.from=s.x;
   s.fromY=s.floor;
   const distance=Math.hypot(s.goal-s.x,s.goalY-s.y);
@@ -59,7 +59,7 @@ function startRun(s) {
   const room=s.from>s.width/2?-1:1;
   const bend=clamp(1-abs(dx)/(135*s.size));
   s.bend=room*bend*min(72*s.size,distance*.27);
-  const speed=s.profile.speed*.72*max(.65,s.size);
+  const speed=s.profile.speed*.72*between(s.size,.65,1.03);
   s.duration=between(distance/speed+.22,.79,3.15);
   const cadence=1.55+s.profile.speed/1300;
   s.steps=max(1,Math.round(s.duration*cadence));

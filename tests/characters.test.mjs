@@ -55,3 +55,14 @@ for (const page of scenes) {
     }
   });
 }
+
+test('The resting and waving crescent use a single arm from the shoulder to the fingers',async()=>{
+  const {default:{actors}}=await import('../portfolio/characters/research.js');
+  const moon=actors.find(actor=>actor.key==='moon');
+  const still=readFileSync(new URL('../portfolio/art/research.svg',import.meta.url),'utf8');
+  const arm=moon.art.match(/data-joint="hand"><path [^>]*d="([^"]+)"/)[1];
+  assert.ok(still.includes('d="'+arm+'"'));
+  const xs=arm.match(/-?\d+(?:\.\d+)?/g).filter((_,i)=>i%2===0).map(Number);
+  const [angle,pivot]=moon.pose({u:.2,active:1,breath:0,rhythm:1}).hand.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  assert.ok(angle>0 && Math.min(...xs)<1230 && Math.max(...xs)>=pivot && pivot>1310);
+});

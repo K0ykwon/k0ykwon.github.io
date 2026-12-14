@@ -1,11 +1,11 @@
 import {homeRig} from './home.js?v=20261214-antenna';
-import {playground} from './playground.js?v=2';
+import {playground} from './playground.js?v=3';
 import {beat, ease, poseFor} from './drawing.js';
-import about from './about.js';
-import research from './research.js?v=2';
+import about from './about.js?v=3';
+import research from './research.js?v=3';
 import software from './software.js';
-import writing from './writing.js';
-import contact from './contact.js';
+import writing from './writing.js?v=2';
+import contact from './contact.js?v=2';
 
 const html = document.documentElement;
 const root = document.querySelector('#ykr-sliding-portfolio');

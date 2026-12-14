@@ -1,6 +1,6 @@
 import {ink,white,path,line,oval,star,joint,turn,move,round,sin,cos,PI,clamp,ease} from './drawing.js';
-import {cast} from './cast.js?v=2';
-import {arms,legs,frontArm} from './stride.js';
+import {cast} from './cast.js?v=3';
+import {arms,legs,frontArm} from './stride.js?v=3';
 
 const scale=(x,y=x)=>' scale('+round(x)+' '+round(y)+')';
 const lids=line('M-15 0Q-10 -8 -5 0M5 0Q10 -8 15 0',ink,3.7);
@@ -13,12 +13,13 @@ const gaze={
   calm:flat,curious:normal,uneasy:normal+line('M-16 -10L-8 -14M16 -10L8 -14',ink,3),
   absorbed:normal
 };
+// One mouth, independent of blinking and of the held / travelling eye poses.
 const mouths={
-  delighted:path('M-7 8Q0 10 7 8Q6 18 0 18Q-6 18 -7 8Z'),
-  sour:line('M-6 12Q0 7 6 12',ink,3.4),
-  calm:line('M-4 10H4',ink,3),
-  shy:oval(0,12,3.8,4.7,ink),uneasy:oval(0,16,4.7,5.5,ink),
-  curious:line('M-5 13Q0 16 5 13',ink,3.2),absorbed:line('M-5 11Q0 15 6 11',ink,3)
+  delighted:'M-7 8Q0 10 7 8Q6 18 0 18Q-6 18 -7 8Z',
+  happy:'M-6 12Q0 13 6 12Q6 20 0 20Q-6 20 -6 12Z',
+  sour:'M-6 13Q0 7 6 13',calm:'M-4 12H4',
+  uneasy:'M-3.4 14A3.4 4.4 0 1 0 3.4 14A3.4 4.4 0 1 0 -3.4 14Z',
+  curious:'M-5 12Q0 16 5 12',absorbed:'M-5 12Q0 15 5 12',smile:'M-6 12Q0 18 6 12'
 };
 const reactions={
   delighted:star(58,-53,9)+star(-64,-32,6),
@@ -34,19 +35,21 @@ const stroke=(id,index,color,width)=>
 
 export function puppet(key) {
   const {body,color,face:[x,y,a],mood,arms,legs,mute,oneEye,front='',tail='',trim='',detail=''}=cast[key];
-  const thin=key==='moon'||key==='telescope';
-  const hands=i=>arms.map(n=>stroke('arm'+n,i,color,thin?10:12)).join('');
-  const feet=i=>legs===2 ? [0,1].map(n=>stroke('leg'+n,i,color,thin?10:12)).join('') : '';
-  const top=frontArm(key);
-  const joins=top?arms.map(n=>joint('join'+n,oval(0,0,10.7,10.7,color))).join(''):'';
+  const width=cast[key].limbWidth??(key==='moon'||key==='telescope'?10:12);
+  const cap=width/2+4.7;
+  const hands=(i,parts=arms)=>parts.map(n=>stroke('arm'+n,i,color,width)).join('');
+  const feet=i=>legs===2 ? [0,1].map(n=>stroke('leg'+n,i,color,width)).join('') : '';
+  const near=arms.filter(n=>frontArm(key,n)),far=arms.filter(n=>!frontArm(key,n));
+  const joins=near.map(n=>joint('join'+n,oval(0,0,cap,cap,color))).join('');
   const open=oneEye?pupil(0):normal;
-  const reaction=(oneEye ? open : gaze[mood])+(mute?'':mouths[mood]);
+  const reaction=oneEye ? open : gaze[mood];
+  const mouth=mute?'':'<path data-joint="mouth" stroke="'+ink+'"/>';
   const face='<g transform="'+move(x,y)+' rotate('+a+')">'+joint('face',
-    joint('eyes',open)+joint('reaction',reaction))+'</g>';
+    joint('blink',joint('eyes',open)+joint('reaction',reaction))+mouth)+'</g>';
   // The black under-stroke of the antenna sits behind the crown of the head.
   const head=key==='crawl'?joint('insect',trim+body+face):trim+body;
-  const behind=tail+feet(0)+(top?'':hands(0));
-  const limbs=feet(1)+(top?hands(0):'')+hands(1)+joins;
+  const behind=tail+feet(0)+hands(0,far);
+  const limbs=feet(1)+hands(0,near)+hands(1)+joins;
   const chest=joint('chest',behind+head+limbs+detail+(key==='crawl'?'':face)+front+joint('accent',reactions[mood]));
   const puff=[-1,1].map(d=>joint('dust'+d,line('M0 0L'+(d*12)+' -4M'+(d*18)+' -7l'+(d*2)+' -1',white,3.1))).join('');
   return joint('shadow',oval(0,0,37,4.6,'#888'))+joint('dust',puff)+
@@ -60,10 +63,18 @@ function expression(out,s,key,held,running,t) {
   const blink=t%3.42>3.3 || (s.land>.54);
   const read=key==='read',scan=key==='telescope';
   const gaze=held?(read?2.4*sin(2.5*t):scan?3*sin(2.3*t):1.3*sin(3*t)):running?1.7:0;
-  out.face=move(gaze,read?2:s.phase==='fall'?2:0)+scale(1,blink ? .14 : 1);
+  out.face=move(gaze,read?2:s.phase==='fall'?2:0);
+  out.blink=scale(1,blink ? .14 : 1);
+  if(!s.profile.mute) {
+    const expression=react||read ? mood : key==='deliver'?'happy':'smile';
+    const d=mouths[expression];
+    out['mouth:d']=d;
+    out['mouth:fill']=d.endsWith('Z')?ink:'none';
+    out['mouth:stroke-width']=d.endsWith('Z')?0:3.1;
+  }
   out['reaction:opacity']=+react;
   out['eyes:opacity']=+!react;
-  out.accent=move(key==='deliver'?-11:0,(['cheer','hello','dash','deliver','paper','chart'].includes(key)?-21:0)-4*sin(t*3.2))+scale(.96+.12*sin(4*t));
+  out.accent=move(key==='deliver'?-11:key==='lean'?14:0,(['cheer','hello','dash','deliver','paper','chart'].includes(key)?-21:0)-4*sin(t*3.2))+scale(.96+.12*sin(4*t));
   out['accent:opacity']=held ? round(.82+.18*cos(4*t)) : 0;
 }
 
@@ -87,7 +98,7 @@ function equipment(out,s,key,held,running,t,pose) {
       break;
     case 'underline': out.pencil=move(...pose.r)+turn(-20+(held?8*sin(t*5):6*swing),0,0);break;
     case 'paper':
-      out.tail=turn(running?12*sin(s.stride):12*sin(4*t),-16,28);
+      out.tail=turn(running?12*sin(s.stride):12*sin(4*t),-24,28);
       out.note=move(pose.r[0],pose.r[1]-25)+turn(12+9*f-4*swing,0,25);break;
     case 'deliver': out.envelope=move(pose.r[0],pose.r[1]-15)+turn(12+7*f,0,15);break;
     case 'crawl': {
@@ -98,7 +109,7 @@ function equipment(out,s,key,held,running,t,pose) {
         const k=3-i, p=(running?s.stride:t*4)-k*1.12, v=sin(p);
         // Let the tail hang from the head. On the floor a travelling wave
         // passes through all four segments and alternately plants their feet.
-        const x=14-13*k+(4+k)*v+(-9*k+2*cos(p)-(4+k)*v)*grounded;
+        const x=10-18*k+(4+k)*v+(-9*k+2*cos(p)-(4+k)*v)*grounded;
         const top=2+14*k+3*cos(p);
         const y=top+(40-6*Math.max(0,v)+s.bob*2-top)*grounded;
         out['ring'+i]=move(x,y);

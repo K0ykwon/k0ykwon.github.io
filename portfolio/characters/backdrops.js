@@ -1,6 +1,7 @@
 // Reconstruct the small pieces of lettering normally hidden behind each
 // character. Coordinates are in the same viewBox as the original title.
 import {path, line, white} from './drawing.js';
+import {mount,scope} from './research.js?v=3';
 
 const patch = (background, letters='') => path(background) + (letters ? path(letters,'#fff') : '');
 
@@ -17,8 +18,7 @@ export const backdrops = {
   cloud: patch('M1220 72H1508V263H1280V216H1220Z','M1217 193.4H1278V220H1217ZM1285 193.4H1510.6V267H1285Z'),
 
   // The tripod, telescope and stars stay on the R when its observer leaves.
-  telescope: patch('M385 81H480V122L515 125V137H531L543 151L528 199H499V241H385Z') +
-    line('M483 134L515 126',white,10) + line('M488 128L490 138','#000',3.6),
+  telescope: patch('M385 48H706V119L581 134H540V173H519V241H385Z') + mount + scope,
   chart: patch('M689 115H861V240H821V284H707V249H689Z',
     'M694 270Q707 243.5 735 243.5H818.7V287.5H705Z'),
   moon: patch('M1217 163H1380V401H1390V430H1250V407H1225V274H1217Z',

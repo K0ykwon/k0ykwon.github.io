@@ -85,7 +85,7 @@ test('Travelling characters keep the original limbs, antenna and face',()=>{
   const parts={
     peek:[0,0],hop:[0,2],lean:[2,2],cheer:[2,2],cloud:[1,2],
     telescope:[2,2],chart:[0,2],moon:[2,2],push:[1,2],climb:[2,2],
-    crawl:[0,4],underline:[1,2],paper:[2,0],read:[0,2],dash:[1,2],
+    crawl:[0,4],underline:[1,2],paper:[2,0],read:[0,2],dash:[2,2],
     deliver:[2,2],hello:[2,2]
   };
   for(const key of keys) {
@@ -155,5 +155,68 @@ test('Coloured limbs stay connected and each running foot has a separate track',
       const ankle=id=>Number(pose['leg'+id+'1:d'].split('Q')[1].split(' ')[2]);
       assert.ok(ankle(1)-ankle(0)>12,key+' legs crossed');
     }
+  }
+});
+
+test('The envelope keeps its bent front arm, raised fist and two long legs throughout a trip',()=>{
+  const s=lift(cast.dash,{x:165,y:208,unit:.81},1240,750);
+  pull(s,1040,465,.06);
+  const coords=d=>d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  for(let i=0;i<750 && s.phase!=='home';i++) {
+    if(i===135) drop(s);
+    const pose=poseAway('dash',s);
+    const [ax,ay,,,,,handX,handY]=coords(pose['arm01:d']);
+    const [bx,by,,,,,fistX,fistY]=coords(pose['arm11:d']);
+    const [lx,ly,,,footX,footY]=coords(pose['leg01:d']);
+    const [rx,ry,,,toeX,toeY]=coords(pose['leg11:d']);
+    assert.ok(lx<ax && ax<handX && handX<rx && ay>20 && handY>ay);
+    assert.ok(bx>rx && by<0 && fistX>bx && fistY<by);
+    assert.ok(footX<handX && handX<toeX && footY>ly+25 && toeY>ry+30);
+    assert.ok(Math.max(footY,toeY)>77);
+    advance(s,1/90);
+  }
+  assert.equal(s.phase,'home');
+});
+
+test('The manuscript arm emerges behind the ribbon and only the near elbow crosses its face',()=>{
+  const art=puppet('paper');
+  const loop=art.indexOf('fill-rule="evenodd"');
+  assert.ok(art.indexOf('data-joint="arm10"')<loop && loop<art.indexOf('data-joint="arm00"'));
+  assert.doesNotMatch(art,/data-joint="join1"/);
+});
+
+test('The empty telescope reuses the complete instrument without the blue hands',async()=>{
+  const {mount,scope}=await import('../portfolio/characters/research.js');
+  assert.ok(backdrops.telescope.includes(mount+scope));
+  assert.ok(!backdrops.telescope.includes(cast.telescope.color));
+});
+
+test('One mouth stays visible independently of blinking, landing and changing expression',()=>{
+  const mouthless=new Set(['peek','hop','chart','moon']);
+  for(const [key,actor] of Object.entries(cast)){
+    const count=mouthless.has(key)?0:1;
+    const art=puppet(key);
+    assert.equal((art.match(/data-joint="mouth"/g)||[]).length,count,key);
+    const s=lift(actor,{x:243,y:290,unit:.8},1320,820);
+    pull(s,1000,490,.05);
+    for(let i=0;i<800 && s.phase!=='home';i++){
+      if(i===320) drop(s);
+      const pose=poseAway(key,s);
+      if(count) {
+        assert.match(pose['mouth:d'],/^M/,key);
+        assert.ok(pose['mouth:fill']!=='none'||pose['mouth:stroke-width']>0,key);
+      }
+      assert.doesNotMatch(pose.face,/scale/,key+' collapsed mouth');
+      advance(s,1/90);
+    }
+  }
+});
+
+test('About keeps the height of the red figure when picked up',()=>{
+  for(const unit of [.29,.5,.71,.84]){
+    const s=lift(cast.lean,{x:145,y:199,unit},1150,755);
+    // The illustrated head begins at y=131 and the feet end at y=423.
+    const height=(81+s.base)*s.size;
+    assert.ok(Math.abs(height/(292*unit)-1)<.08);
   }
 });
