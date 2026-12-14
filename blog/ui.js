@@ -20,7 +20,8 @@ function highlightPython(code){
  for(const match of code.matchAll(pattern)){const token=match[0];const kind=token.startsWith('#')?'comment':/^["']/.test(token)?'string':/^\d/.test(token)?'number':'keyword';result+=escapeHTML(code.slice(offset,match.index))+`<span class="token-${kind}">${escapeHTML(token)}</span>`;offset=match.index+token.length;}
  return result+escapeHTML(code.slice(offset));
 }
-export function renderBlogIndex(){
+export function renderBlogIndex({resetCategory=false}={}){
+ if(resetCategory)selectedCategory='전체';
  return `<div class="blog-index"><div class="blog-tools"><label class="blog-search"><span>글 찾기</span><input type="search" data-blog-search placeholder="제목, 주제, 문제 번호" autocomplete="off"></label><div class="blog-categories"><div class="blog-category-list" role="group" aria-label="글 분류">${blogCategories().map(category=>`<button type="button" data-blog-category="${category}" aria-pressed="${category===selectedCategory}">${category}<span>${POSTS.filter(post=>matchesCategory(post,category)).length}</span></button>`).join('')}</div><div class="blog-filters" role="group" aria-label="알고리즘 소분류">${['전체','비트마스크','DP','수론'].map((tag,i)=>`<button type="button" data-blog-filter="${tag}" aria-pressed="${i===0}">${tag}</button>`).join('')}</div></div><div class="blog-list-meta"><span data-blog-count role="status">${POSTS.length}개의 글</span></div></div><ol class="blog-list">${POSTS.map((original,index)=>{const post=localizePost(original,getLanguage());return `<li data-post-card="${post.slug}"><a href="${link(post)}" data-section="blog" data-post="${post.slug}" class="blog-card"${post.contentLanguage?' lang="'+escapeHTML(post.contentLanguage)+'"':''}><span class="blog-card-number">${String(index+1).padStart(2,'0')}</span><div><div class="blog-card-meta"><time datetime="${post.published}">${date(post.published)}</time><span>${post.kind==='review'?escapeHTML(post.paper.venue):post.code?'Python':escapeHTML(english(post.category))}</span></div><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.summary)}</p><div class="blog-tags">${post.tags.map(tag=>`<span>${tag}</span>`).join('')}</div></div><span class="blog-card-arrow" aria-hidden="true">↗</span></a></li>`;}).join('')}</ol><p class="blog-no-results" data-blog-empty hidden>검색 결과가 없습니다.</p></div>`;
 }
 export function renderBlogArticle(original){
@@ -56,7 +57,6 @@ export function activateBlog(container,post){
   container.addEventListener('input',e=>{if(e.target.matches('[data-blog-search]'))refresh();},{signal});
   container.addEventListener('click',e=>{const categoryButton=e.target.closest('[data-blog-category]');if(categoryButton){category=categoryButton.dataset.blogCategory;selectedCategory=category;filter='전체';container.querySelectorAll('[data-blog-category]').forEach(b=>b.setAttribute('aria-pressed',String(b===categoryButton)));container.querySelector('.blog-filters').hidden=category!=='알고리즘';container.querySelectorAll('[data-blog-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.blogFilter==='전체')));refresh();return;}const button=e.target.closest('[data-blog-filter]');if(!button)return;filter=button.dataset.blogFilter;container.querySelectorAll('[data-blog-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));refresh();},{signal});
  }else{
-  selectedCategory=post.category;
   container.querySelectorAll('[data-demo]').forEach(root=>mountDemo(root,root.dataset.demo,signal));
   mountComments(container.querySelector('.article-comments'),post,signal);
   container.addEventListener('click',async e=>{

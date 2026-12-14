@@ -123,7 +123,7 @@ import {routeFor, sectionFor} from './routes.js';
     }
   }
 
-  async function showReader(path, scrollY, translating = false) {
+  async function showReader(path, scrollY, {translating=false, restore=false} = {}) {
     const version = ++readerVersion;
     const lang = html.lang;
     const ko = lang === 'ko';
@@ -137,11 +137,11 @@ import {routeFor, sectionFor} from './routes.js';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261214-writing'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;
-      const page = prepare(lang);
+      const page = prepare(lang,{resetCategory:!translating && !restore});
       if (!page) {
         history.replaceState(history.state,'','#' + current);
         render(current,previousEntry);
@@ -196,6 +196,8 @@ import {routeFor, sectionFor} from './routes.js';
     resetReader();
     root.dataset.page = name;
     root.classList.toggle('is-open',opened);
+    // Set the new document height before a click or keyboard focus can scroll it.
+    stage.style.transition = switching || reading ? 'none' : '';
     art.hidden = opened;
     art.setAttribute('aria-hidden', String(opened));
     art.classList.toggle('returning', !opened && !initial);
@@ -221,7 +223,7 @@ import {routeFor, sectionFor} from './routes.js';
     status.textContent = initial ? '' : viewName(name);
     const scrollY = restore ? (positions.get(entry) || 0) : 0;
     reader.classList.toggle('swap',reading && switching);
-    if (reading) showReader(path,scrollY);
+    if (reading) showReader(path,scrollY,{restore});
     positionPage(reading ? 0 : scrollY);
   }
 
@@ -288,7 +290,7 @@ import {routeFor, sectionFor} from './routes.js';
     if (current) {
       setTitle();
       status.textContent = viewName(current);
-      if (!reader.hidden) showReader(currentPath,window.scrollY,true);
+      if (!reader.hidden) showReader(currentPath,window.scrollY,{translating:true});
     }
   }
   langButtons.forEach(button => button.addEventListener('click', () => {
