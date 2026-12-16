@@ -30,12 +30,12 @@ export const homeRig = (() => {
       eyes('p',408.7,526,-8,10.55,6.6,10.45)+'</g></g>'+
       '<g fill="'+teal+'" stroke="#030303" stroke-width="3.65" stroke-linecap="round" stroke-linejoin="round">'+
       '<path id="pLeft" d="'+hand+'"/><path id="pRight" d="'+hand+'"/></g>',
-    hop:'<rect x="728" y="723" width="145" height="153" fill="#fdfdfd"/><ellipse cx="800.5" cy="799.55" rx="67.8" ry="72.8" fill="#000"/>'+
-      '<g fill="'+gold+'"><path id="yLeft"/><path id="yRight"/>'+
+    hop:'<rect x="728" y="723" width="145" height="153" fill="#fdfdfd"/><ellipse id="yWindow" cx="800.5" cy="799.55" rx="67.8" ry="72.8" fill="#000"/>'+
+      '<defs><clipPath id="yRim"><use href="#yWindow"/></clipPath></defs><g clip-path="url(#yRim)"><g id="yPair" fill="'+gold+'"><path id="yLeft"/><path id="yRight"/>'+
       '<g id="ySpine"><path id="yStemEdge" fill="none" stroke="#000" stroke-width="17.1" stroke-linecap="round"/>'+
       '<ellipse id="yBulbEdge" fill="#000" rx="11.7" ry="11.25"/><path id="yStem" fill="none" stroke="'+gold+'" stroke-width="9.5" stroke-linecap="round"/>'+
       '<ellipse id="yBulb" rx="7.9" ry="7.45"/><path id="yBody"/>'+
-      '<g id="yFace">'+eyes('y',795.2,774,12,10.3,6.4,10.1)+'</g></g></g>'
+      '<g id="yFace">'+eyes('y',795.2,774,12,10.3,6.4,10.1)+'</g></g></g></g>'
   };
   // The eyes close independently of the head. The catchlight stays on the pupil.
   function look(out,id,x,y,blink,smile) {
@@ -102,7 +102,7 @@ export const homeRig = (() => {
     look(out,'y',4.45*x,2.8*y+dip+Math.max(0,-2*x,-2.3*y)+1.5*air,idle*Math.max(blink(t,3.63,1.54),blink(t,7.9,5.48)),bump(action,.14,.21,.55,.62));
   }
   function pose(t,{p=9,h=9,px=0,py=0,hx=0,hy=0,pc=0,hc=0,idle=1}={}) {
-    const out={};
+    const out={yPair:'translate(0 0)',yWindow:'translate(0 0)'};
     peeker(out,t,p,px,py,pc,idle);
     jumper(out,t,h,hx,hy,hc,idle);
     return out;

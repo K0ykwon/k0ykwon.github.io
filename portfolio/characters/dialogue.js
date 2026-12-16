@@ -1,5 +1,5 @@
 import {cast} from './cast.js?v=3';
-import {voices,duets,greeting} from './lines.js';
+import {voices,duets,greeting} from './lines.js?v=visits';
 
 const known=key=>Object.hasOwn(voices,key);
 const storageKey='ykr-met-v1';
@@ -39,8 +39,8 @@ export function closestFriend(points,friends) {
   return found;
 }
 
-export function exchange(first,second) {
-  return duets.find(([a,b])=>(a===first && b===second)||(b===first && a===second));
+export function exchange(visitor,host) {
+  return duets.find(([a,b])=>a===visitor && b===host);
 }
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -64,23 +64,28 @@ function balloon(stateFor) {
   const words=document.createElement('span');
   const motion=document.querySelector('[data-motion]');
   const lastMenu=document.querySelector('.ykr-menu-item:last-child .ykr-menu-word');
-  let frame=0,actor,width,height,below;
+  let frame=0,actor,title,width,height,below;
+
+  function bounds(who) {
+    const s=stateFor(who);
+    if(s) {
+      return {x:s.x,left:s.x-s.pad,top:s.y-Math.max(67,s.profile.top||0)*s.size,
+        bottom:s.y+s.base*s.size};
+    }
+    const r=who.button.getBoundingClientRect();
+    const [boxLeft,,w]=who.box;
+    return {x:r.left+r.width*(cast[who.key].anchor[0]-boxLeft)/w,
+      left:r.left,top:r.top,bottom:r.bottom};
+  }
 
   function place() {
-    const s=stateFor(actor);
-    let x,top,bottom,left;
-    if(s) {
-      x=s.x;
-      left=s.x-s.pad;
-      top=s.y-Math.max(60,s.profile.top||0)*s.size;
-      bottom=s.y+s.base*s.size;
-    } else {
-      const r=actor.button.getBoundingClientRect();
-      const [boxLeft,,w]=actor.box;
-      x=r.left+r.width*(cast[actor.key].anchor[0]-boxLeft)/w;
-      left=r.left;
-      top=r.top;
-      bottom=r.bottom;
+    let {x,top,bottom,left}=bounds(actor);
+    // Keep the other face clear as well. The tail still points at the speaker.
+    if(actor.partner) {
+      const other=bounds(actor.partner);
+      top=Math.min(top,other.top);
+      bottom=Math.max(bottom,other.bottom);
+      left=Math.min(left,other.left);
     }
     const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
     if(bottom<0 || top>vh) {node.style.visibility='hidden';return;}
@@ -96,14 +101,23 @@ function balloon(stateFor) {
     const controls=motion.getBoundingClientRect();
     const overlaps=py<controls.bottom+12 && top>controls.top && px+width>controls.left-8;
     const side=Math.min(left-16,controls.left-10)-width;
-    const beside=overlaps && side>=10 && vw>620;
+    const beside=!actor.partner && overlaps && side>=10 && vw>620;
     if(beside) {
       px=side;
       py=top-height+20;
     } else if(overlaps) below=true;
-    if(vw<=620 && !s) {
+    if(vw<=620 && (actor.partner || !stateFor(actor))) {
       const menu=lastMenu.getBoundingClientRect();
-      if(py<menu.bottom+12 && top>menu.top && px<menu.right) below=true;
+      if(py<menu.bottom+20 && top>menu.top && (actor.partner || px<menu.right)) below=true;
+    }
+    if(title && actor.partner) {
+      // On narrow headers every word competes with the menu or a third
+      // character. Keep the pair's dialogue together below the whole title.
+      const low=title.getBoundingClientRect().bottom;
+      if((vw<=620 || below) && low+height+32<vh) {
+        below=true;
+        bottom=Math.max(bottom,low);
+      }
     }
     if(below && !beside) py=bottom+17;
     py=clamp(py,13,vh-height-13);
@@ -120,6 +134,7 @@ function balloon(stateFor) {
 
   function show(speaker,line) {
     actor=speaker;
+    title=actor.button.closest('.character-stage');
     below=false;
     node.dataset.speaker=speaker.key;
     node.style.setProperty('--voice',cast[speaker.key].color);
@@ -213,20 +228,27 @@ export function dialogue({stateFor,perform}) {
 
   function release(trip,friend) {
     if(owner!==trip) return;
-    const {actor,scene}=trip;
+    const {actor}=trip;
     const pair=friend && exchange(actor.key,friend.key);
     // Stop the held follow-up. On an ordinary drop the current line stays
     // visible through the journey home, even if the user lets go immediately.
     clearTimeout(timer);
     if(!pair) return;
-    owner=null;
-    const [first,,line,reply]=pair;
-    const [a,b]=actor.key===first?[actor,friend]:[friend,actor];
-    perform(scene,a,true);
-    say(a,line,()=>{
-      perform(scene,b,true);
-      say(b,reply,()=>greetIfHere(scene));
-    });
+    bubble.hide();
+    return pair;
+  }
+
+  // Visits use the animation clock, so a long press freezes both the
+  // acting and the dialogue. A stale visit can't speak after a second grab.
+  function turn(trip,speaker,line) {
+    if(owner!==trip) return;
+    if(!line) {bubble.hide();return;}
+    if(speaker!==trip.actor) perform(trip.scene,speaker,true);
+    bubble.show(speaker,line);
+  }
+
+  function part(trip) {
+    if(owner===trip) greetIfHere(trip.scene);
   }
 
   function back(trip) {
@@ -248,6 +270,6 @@ export function dialogue({stateFor,perform}) {
   document.addEventListener('pointerdown',e=>{
     if(!e.target.closest('[data-mascot],.catch-mascot,[data-lang]')) reset();
   },true);
-  return {tap,pickup,release,back,reset,visit,
+  return {tap,pickup,release,back,reset,visit,turn,part,owns:trip=>owner===trip,
     get visible(){return bubble.visible;}};
 }

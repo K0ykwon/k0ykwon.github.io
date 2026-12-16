@@ -1,8 +1,10 @@
 import {cast} from './cast.js?v=3';
-import {closestFriend} from './dialogue.js?v=3';
+import {closestFriend} from './dialogue.js?v=visits';
 import {backdrops} from './backdrops.js?v=3';
 import {puppet,poseAway} from './puppet.js?v=3';
-import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=3';
+import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=visits';
+import {beginVisit,advanceVisit,endVisit} from './visits.js';
+import {pipWindow} from './cover-visits.js';
 
 const ns='http://www.w3.org/2000/svg';
 const svgNode=tag=>document.createElementNS(ns,tag);
@@ -14,7 +16,7 @@ function origin(scene,profile) {
   return {
     x:r.left+(profile.anchor[0]-ox)*r.width/w,
     y:r.top+(profile.anchor[1]-oy)*r.height/h,
-    unit:r.width/w
+    unit:r.width/w,ax:profile.anchor[0],ay:profile.anchor[1]
   };
 }
 
@@ -23,9 +25,19 @@ export function playground({painter,enabled,rest,speech}) {
   const away=new Map(), dragged=new WeakSet();
   let grip=null;
 
+  function leave(trip,goHome=false) {
+    const v=trip.visit;
+    if(!v) return;
+    v.window?.remove();
+    endVisit(v,goHome);
+    delete trip.visit;
+    if(goHome) speech.part(trip);
+  }
+
   function putBack(actor) {
     const trip=away.get(actor);
     if(!trip) return;
+    leave(trip);
     trip.svg.remove();
     trip.patch.remove();
     actor.figure.removeAttribute('visibility');
@@ -39,8 +51,16 @@ export function playground({painter,enabled,rest,speech}) {
     const {actor,state,svg,draw}=trip;
     if(svg.dataset.phase!==state.phase) svg.dataset.phase=state.phase;
     const pose=poseAway(actor.key,state);
+    const v=trip.visit;
+    if(v) {
+      Object.assign(pose,v.pose);
+      if(v.squeeze) pose.body+=v.squeeze;
+      v.window?.paint(pose,v.rim);
+    }
     draw(pose);
-    trip.target.setAttribute('transform','translate('+state.x+' '+state.y+')');
+    // Keep Ping reachable beside Pip even on a very small touch screen.
+    const hitX=v?.rim?Math.min(state.x,v.host.x-trip.half):state.x;
+    trip.target.setAttribute('transform','translate('+hitX+' '+state.y+')');
     if(state.dock>0) {
       const opacity=pose['body:opacity'];
       trip.patch.setAttribute('opacity',opacity);
@@ -65,6 +85,7 @@ export function playground({painter,enabled,rest,speech}) {
     const target=svgNode('rect');
     target.classList.add('catch-mascot');
     const half=Math.max(24,state.size*(state.profile.pad||74)*.83);
+    trip.half=half;
     const top=Math.max(half,(state.profile.top||0)*state.size);
     const bottom=Math.max(half,(state.profile.base||0)*state.size);
     target.setAttribute('x',-half);
@@ -98,6 +119,7 @@ export function playground({painter,enabled,rest,speech}) {
     g.dx=returning ? previous.x-g.x : 0;
     g.dy=g.touch ? -Math.max(53,state.size*Math.max(63,state.base-5)+22) : returning ? previous.y-g.y : keys?0:state.size*14;
     if(returning) {
+      leave(trip);
       state.dir=previous.dir;
       trip.patch.removeAttribute('opacity');
       actor.figure.removeAttribute('opacity');
@@ -115,6 +137,9 @@ export function playground({painter,enabled,rest,speech}) {
     if(!keys) dragged.add(actor.button);
     html.classList.add('carrying-mascot');
     speech.pickup(trip);
+    // A new guest can be dropped on the same host before the next frame.
+    // Detach the earlier pair now so it cannot clear the new guest's link.
+    for(const other of away.values()) if(other!==trip && other.visit) leave(other,true);
   }
 
   function companion(trip,point) {
@@ -144,8 +169,13 @@ export function playground({painter,enabled,rest,speech}) {
       speech.reset();
       putBack(actor);
     } else {
-      speech.release(trip,companion(trip,point));
-      drop(trip.state);
+      const friend=companion(trip,point);
+      const pair=speech.release(trip,friend);
+      if(pair) {
+        const host=origin(trip.scene,cast[friend.key]);
+        trip.visit=beginVisit(trip,friend,host,pair);
+        if(actor.key==='peek') trip.visit.window=pipWindow(trip.svg);
+      } else drop(trip.state);
     }
   }
 
@@ -276,6 +306,19 @@ export function playground({painter,enabled,rest,speech}) {
       // Measure during the return so the jump still meets the letter after
       // scrolling or switching languages. The artwork may be mid-transition.
       if(s.phase!=='held') s.home=origin(trip.scene,s.profile);
+      const v=trip.visit;
+      if(v) {
+        if(speech.owns(trip) && !away.has(v.friend)) {
+          const host=origin(trip.scene,cast[v.friend.key]);
+          const cue=advanceVisit(v,dt,host);
+          if(cue) speech.turn(trip,...cue);
+          if(v.t<v.depart) {
+            paint(trip);
+            continue;
+          }
+        }
+        leave(trip,true);
+      }
       let remaining=dt;
       while(remaining>0 && s.phase!=='home') {
         const step=Math.min(remaining,1/90);

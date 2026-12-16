@@ -1,7 +1,7 @@
-import {homeRig} from './home.js?v=20261214-antenna';
-import {playground} from './playground.js?v=6';
-import {dialogue} from './dialogue.js?v=3';
-import {voices} from './lines.js';
+import {homeRig} from './home.js?v=visits';
+import {playground} from './playground.js?v=visits';
+import {dialogue} from './dialogue.js?v=visits';
+import {voices} from './lines.js?v=visits';
 import {beat, ease, poseFor} from './drawing.js';
 import about from './about.js?v=3';
 import research from './research.js?v=3';
@@ -56,7 +56,9 @@ function actorButton(scene,actor) {
   });
   let timer;
   button.addEventListener('pointerenter',event => {
-    if (event.pointerType === 'mouse') timer = setTimeout(() => perform(scene,actor,true),140);
+    if (event.pointerType === 'mouse') timer = setTimeout(() => {
+      if(!actor.partner) perform(scene,actor,true);
+    },140);
   });
   button.addEventListener('pointerleave',() => clearTimeout(timer));
   button.addEventListener('click',() => {
@@ -102,8 +104,9 @@ function coverScene() {
   draw(homeRig.pose(0,{idle:0}));
   scene.paint = () => {
     const [p,h] = actors;
-    draw(homeRig.pose(time,{p:time-p.start,h:time-h.start,
-      px:p.x,py:p.y,pc:p.close,hx:h.x,hy:h.y,hc:h.close}));
+    const pose=homeRig.pose(time,{p:time-p.start,h:time-h.start,
+      px:p.x,py:p.y,pc:p.close,hx:h.x,hy:h.y,hc:h.close});
+    draw(Object.assign(pose,p.hostPose,h.hostPose));
   };
   return scene;
 }
@@ -133,7 +136,8 @@ function titleScene(name,{crop,actors}) {
     actors.forEach((actor,i) => {
       const u = time-actor.start;
       const blink = beat((time+1.13+1.7*i)%(3.82+.53*i),0,.05,.10,.18);
-      actor.draw(poseFor(actor,{t:time,u,x:actor.x,y:actor.y,blink,active:beat(u,0,.22,.87,1.33)}));
+      const pose=poseFor(actor,{t:time,u,x:actor.x,y:actor.y,blink,active:beat(u,0,.22,.87,1.33)});
+      actor.draw(Object.assign(pose,actor.hostPose));
     });
   };
   return scene;
@@ -160,7 +164,7 @@ function reset(scene) {
 }
 
 function perform(scene,actor,manual=false) {
-  if (paused || scene!==active || travel.busy(actor) || time-actor.start<1.33) return;
+  if (paused || scene!==active || travel.busy(actor) || (!actor.partner && time-actor.start<1.33)) return;
   actor.start=time;
   actor.next=time+10.5+Math.random()*4;
   for (const other of scene.actors) {
@@ -179,7 +183,12 @@ function look(actor,i,dt,cursor) {
     x=(i?-1:1)*(ease((other+.04)/.25)-ease((other-.97)/.38));
     y=.77*x;
   }
-  if (cursor) {
+  const partner=actor.partner && travel.stateFor(actor.partner);
+  if(partner && Number.isFinite(partner.hostX)) {
+    x=Math.sign(partner.x-partner.hostX)*.94;
+    y=Math.max(-1,Math.min(1,(partner.y-partner.hostY)/(112*partner.size)));
+    close=.5;
+  } else if (cursor) {
     const dx=cursor.x-ox, dy=cursor.y-oy, radius=Math.hypot(dx,dy);
     x=dx/Math.max(130,radius);
     y=dy/Math.max(130,radius);
@@ -207,7 +216,7 @@ function render(now) {
     };
   }
   active.actors.forEach((actor,i) => {
-    if (time>=actor.next) perform(active,actor);
+    if (!actor.partner && time>=actor.next) perform(active,actor);
     look(actor,i,dt,cursor);
   });
   travel.update(dt);

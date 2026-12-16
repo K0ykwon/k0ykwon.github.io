@@ -128,26 +128,43 @@ export const voices={
 
 export const greeting='Oh, you’ve met everyone. Thanks for taking the time.';
 
-// Either character can be dropped beside the other. The joke sets the speaking order.
+// A visit has a direction. The last flag lets the host speak first.
 export const duets=[
-  ['peek','hop','Am I hidden?','I can see both mittens.'],
+  ['hop','peek','Am I hidden?','I can see both mittens.',true],
+  ['peek','hop','Room for two?','If we squish!'],
+
   ['cheer','lean','Want to fly?','…Don’t tell anyone.'],
-  ['cloud','lean','You can lean on me.','Just for a minute.'],
+  ['lean','cheer','Just one jump.','That was two.'],
+  ['lean','cloud','You can lean on me.','Just for a minute.',true],
+  ['cloud','lean','You look sleepy.','Just resting my eyes.'],
   ['cheer','cloud','I reached a cloud!','Five more minutes…'],
+  ['cloud','cheer','Indoor voice, please.','yay.'],
 
   ['telescope','chart','I found another one!','That’s the moon, Cosmo.'],
+  ['chart','telescope','Try the little star.','It just winked!'],
   ['moon','telescope','Can you see me?','You’re filling the whole sky!'],
+  ['telescope','moon','You look smaller up close.','You left your telescope.'],
   ['chart','moon','Stay still. I’m drawing you.','Can I wave with one hand?'],
+  ['moon','chart','Is this my good side?','You have two.'],
 
-  ['push','climb','Just one more pixel.','You called?'],
+  ['climb','push','Just one more pixel.','You called?',true],
+  ['push','climb','Can you move over a bit?','By one me?'],
   ['push','crawl','I found a bug.','Shh. I live here.'],
+  ['crawl','push','Can I help?','Push on four.'],
   ['climb','crawl','Need a step?','Four, actually.'],
+  ['crawl','climb','Your stairs tickle.','Those are my knees.'],
 
   ['paper','underline','How’s my first line?','Already underlined it.'],
+  ['underline','paper','I found a typo.','I call it a plot twist.'],
   ['underline','read','Which line did you like?','Do you have enough pencil?'],
-  ['paper','read','I wrote something new!','Finally!'],
+  ['read','underline','No spoilers.','I only marked the title.'],
+  ['read','paper','I wrote something new!','Finally!',true],
+  ['paper','read','How’s the ending?','I’m reading it again.'],
 
   ['dash','deliver','Ready to go?','You forgot the letter.'],
+  ['deliver','dash','Sign here, please.','Will a skid mark do?'],
   ['dash','hello','New record?','I blinked. Do it again.'],
-  ['deliver','hello','Is it too late to write?','You’re right on time.']
+  ['hello','dash','On your marks…','I was back by “on.”'],
+  ['deliver','hello','Is it too late to write?','You’re right on time.'],
+  ['hello','deliver','Who’s it for?','The one waving.']
 ];

@@ -46,7 +46,7 @@ export function drop(s) {
   s.air=0;
 }
 
-function startRun(s) {
+export function startRun(s) {
   const dx=s.home.x-s.x;
   const gap=min(abs(dx)*.22,38*s.size);
   s.goal=between(s.home.x-Math.sign(dx)*gap,s.pad,s.width-s.pad);
@@ -129,11 +129,19 @@ export function advance(s,dt) {
     s.land=ease((p-.88)/.12)*.55;
     if(p===1) {
       s.from=s.x;
+      s.turnHome=s.dir<0;
       s.duration=.45+.1*s.size;
       enter(s,'jump');
     }
   } else if(s.phase==='jump') {
     const p=clamp(s.t/s.duration);
+    // Turn while coiling for the last hop. A mirrored face must not
+    // dissolve into a second pair of eyes on the printed character.
+    if(s.turnHome) {
+      const face=ease(p/.4);
+      s.dir=face<.5?-1:1;
+      s.turn=1-.54*sin(PI*face);
+    }
     const h=max(0,s.floor-s.home.y);
     const rise=min(17*s.size,max(0,s.home.y-65*s.size));
     const arc=(Math.sqrt(h+rise)+Math.sqrt(rise))**2;

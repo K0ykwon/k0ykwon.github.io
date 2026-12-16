@@ -33,25 +33,42 @@ test('Each turn gets its own reading time, including the reply and final greetin
   assert.equal(readingTime(greeting),4500);
 });
 
-test('Every pair on the same illustration can meet in either direction',async()=>{
+test('Each visitor gets a distinct exchange with every other mascot on its illustration',async()=>{
   const groups=[['peek','hop']];
   for(const title of ['about','research','software','writing','contact']) {
     const scene=await import('../portfolio/characters/'+title+'.js');
     groups.push(scene.default.actors.map(a=>a.key));
   }
   const used=new Set();
-  for(const group of groups) for(const a of group) for(const b of group) {
-    if(a===b) continue;
-    const pair=exchange(a,b);
-    assert.ok(pair);
-    assert.equal(exchange(b,a),pair);
-    assert.ok(pair[2] && pair[3]);
+  for(const group of groups) for(const visitor of group) for(const host of ids) {
+    const pair=exchange(visitor,host);
+    if(visitor===host || !group.includes(host)) {
+      assert.equal(pair,undefined);
+      continue;
+    }
+    assert.ok(pair,`${visitor} visiting ${host}`);
+    assert.deepEqual(pair.slice(0,2),[visitor,host]);
+    const [,,first,reply,hostFirst=false]=pair;
+    assert.equal(typeof hostFirst,'boolean');
+    for(const line of [first,reply]) {
+      assert.match(line,/[a-z]/i);
+      assert.doesNotMatch(line,/[가-힣]/);
+    }
+    assert.notDeepEqual([first,reply],exchange(host,visitor)?.slice(2,4));
     used.add(pair);
   }
-  assert.equal(used.size,16);
-  assert.equal(used.size,duets.length);
-  assert.equal(exchange('push','moon'),undefined);
-  assert.equal(exchange('peek','peek'),undefined);
+  assert.equal(used.size,32);
+  assert.equal(duets.length,used.size);
+  assert.deepEqual([...used].sort(),[...duets].sort());
+});
+
+test('Pip starts both home conversations, with a different joke for each direction',()=>{
+  const [,,question,reply,hostFirst=false]=exchange('peek','hop');
+  assert.deepEqual([question,reply,hostFirst],['Room for two?','If we squish!',false]);
+  assert.deepEqual(exchange('hop','peek').slice(2),['Am I hidden?','I can see both mittens.',true]);
+});
+
+test('The original lines remain available in the matching directions',()=>{
   assert.equal(exchange('climb','push')[3],'You called?');
   assert.equal(exchange('read','paper')[3],'Finally!');
   assert.equal(exchange('telescope','chart')[3],'That’s the moon, Cosmo.');
