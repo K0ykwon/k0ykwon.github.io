@@ -9,7 +9,7 @@ html.home-entry .character-layer { visibility:hidden; }
 }
 #ykr-sliding-portfolio [data-mascot=hop] { border-radius:50%; }
 #ykr-sliding-portfolio .character-button:disabled { pointer-events:none; }
-#ykr-sliding-portfolio .character-button:focus-visible { outline:2px solid #ff243d; outline-offset:3px; }
+#ykr-sliding-portfolio .character-button:not([data-away]):focus-visible { outline:2px solid #ff243d; outline-offset:3px; }
 #ykr-sliding-portfolio [data-motion] {
   position:absolute; z-index:4; right:calc(var(--edge) + 102px); bottom:6px;
   display:grid; place-items:center; width:44px; height:44px;
@@ -32,7 +32,7 @@ html.home-entry #ykr-sliding-portfolio [data-motion] {visibility:hidden;}
 }
 @container (max-width:620px) {
   #ykr-sliding-portfolio .character-stage { margin-bottom:25px; }
-  #ykr-sliding-portfolio.is-open [data-motion] { right:106px; }
+  #ykr-sliding-portfolio.is-open [data-motion] { right:106px; top:6px; }
 }
 
 /* The travelling rig lives outside the clipped cover and the reading frame. */
@@ -43,11 +43,12 @@ html.home-entry #ykr-sliding-portfolio [data-motion] {visibility:hidden;}
 #ykr-sliding-portfolio .character-button {
   cursor:grab; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
 }
-#ykr-sliding-portfolio .character-button[data-away] {pointer-events:none;}
+#ykr-sliding-portfolio .character-button[data-away] {pointer-events:none; outline:none;}
 .mascot-trip .catch-mascot {
   fill:transparent; pointer-events:all; cursor:grab; touch-action:manipulation;
   -webkit-touch-callout:none; -webkit-user-select:none;
 }
+.mascot-trip[data-key-focus] .catch-mascot { stroke:#ff243d; stroke-width:2px; }
 .mascot-trip[data-arming] .catch-mascot {
   stroke:#fff; stroke-width:2px;
   animation:mascot-catch 300ms ease-out 80ms both;
@@ -67,8 +68,11 @@ html.carrying-mascot,html.carrying-mascot * {cursor:grabbing !important;user-sel
 
 /* Comic dialogue floats outside the artwork. It cannot intercept a second grab. */
 .mascots-paused .character-button:enabled { cursor:pointer !important; }
-.mascot-speech {
-  position:fixed; left:0; top:0; z-index:105; pointer-events:none;
+/* Keep the status region mounted for screen readers. Only a nonempty
+   region can paint a background, padding, tip or name tag. */
+.mascot-speech { position:fixed; left:0; top:0; z-index:105; pointer-events:none; }
+.mascot-speech:empty { width:0; height:0; overflow:hidden; }
+.mascot-speech:not(:empty) {
   box-sizing:border-box; width:max-content; min-width:100px;
   max-width:min(266px,calc(100vw - 24px)); padding:16px 16px 11px;
   background:white; border:2px solid #000; border-radius:21px; color:black;
@@ -76,15 +80,14 @@ html.carrying-mascot,html.carrying-mascot * {cursor:grabbing !important;user-sel
   letter-spacing:-.028em; text-align:center; text-wrap:balance; overflow-wrap:anywhere;
   -webkit-user-select:none; user-select:none;
 }
-.mascot-speech:empty {padding:0; border:none; width:0; min-width:0; height:0;}
 .mascot-speech:not(:empty)::after {
-  content:""; position:absolute; top:calc(100% - 5px); left:var(--tip);
+  content:""; position:absolute; top:calc(100% - 9px); left:var(--tip);
   width:14px; height:14px; background:white;
   border-right:2px solid #000; border-bottom:2px solid #000;
   transform:translateX(-50%) rotate(45deg) skew(10deg,10deg);
 }
 .mascot-speech:not(:empty).below::after {
-  top:auto; bottom:calc(100% - 5px); transform:translateX(-50%) rotate(225deg) skew(10deg,10deg);
+  top:auto; bottom:calc(100% - 9px); transform:translateX(-50%) rotate(225deg) skew(10deg,10deg);
 }
 .mascot-speech:not(:empty).beside::after {
   left:calc(100% - 9px); top:calc(100% - 20px); transform:rotate(-16deg) skew(12deg,12deg);
@@ -95,7 +98,7 @@ html.carrying-mascot,html.carrying-mascot * {cursor:grabbing !important;user-sel
   border-radius:5px; background:#000; color:var(--voice); transform:rotate(-3deg);
   box-shadow:0 0 0 1.5px white;
 }
-.mascot-speech.below { padding:11px 16px 16px; }
+.mascot-speech:not(:empty).below { padding:11px 16px 16px; }
 .mascot-speech.below strong { top:auto; bottom:-11px; }
 @media (prefers-reduced-motion:no-preference) {
   .mascot-speech:not(:empty) { animation:mascot-say 135ms ease-out; }

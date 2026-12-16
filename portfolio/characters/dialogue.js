@@ -63,7 +63,8 @@ function balloon(stateFor) {
   const name=document.createElement('strong');
   const words=document.createElement('span');
   const motion=document.querySelector('[data-motion]');
-  const lastMenu=document.querySelector('.ykr-menu-item:last-child .ykr-menu-word');
+  const menuBar=document.querySelector('.ykr-menu');
+  const topbar=document.querySelector('.ykr-topbar');
   let frame=0,actor,title,width,height,below;
 
   function bounds(who) {
@@ -88,10 +89,14 @@ function balloon(stateFor) {
       left=Math.min(left,other.left);
     }
     const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
-    if(bottom<0 || top>vh) {node.style.visibility='hidden';return;}
+    const header=title && vw<=620 ? topbar.getBoundingClientRect().bottom : 0;
+    if(bottom<header || top>vh || (header && !stateFor(actor) && (top+bottom)/2<header)) {
+      node.style.visibility='hidden';
+      return;
+    }
     node.style.visibility='';
     // A small dead band stops the tail flipping on every bounce.
-    const room=top-height-26;
+    const room=top-height-26-header;
     if(room<0) below=true;
     else if(room>24 || bottom+height+26>vh) below=false;
     let px=clamp(x-width/2,10,vw-width-10);
@@ -107,10 +112,10 @@ function balloon(stateFor) {
       py=top-height+20;
     } else if(overlaps) below=true;
     if(vw<=620 && (actor.partner || !stateFor(actor))) {
-      const menu=lastMenu.getBoundingClientRect();
+      const menu=menuBar.getBoundingClientRect();
       if(py<menu.bottom+20 && top>menu.top && (actor.partner || px<menu.right)) below=true;
     }
-    if(title && actor.partner) {
+    if(title && (actor.partner || !stateFor(actor))) {
       // On narrow headers every word competes with the menu or a third
       // character. Keep the pair's dialogue together below the whole title.
       const low=title.getBoundingClientRect().bottom;
@@ -120,7 +125,7 @@ function balloon(stateFor) {
       }
     }
     if(below && !beside) py=bottom+17;
-    py=clamp(py,13,vh-height-13);
+    py=clamp(py,header+13,vh-height-13);
     node.classList.toggle('below',below && !beside);
     node.classList.toggle('beside',beside);
     node.style.transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0)';
@@ -150,8 +155,11 @@ function balloon(stateFor) {
   function hide() {
     cancelAnimationFrame(frame);
     frame=0;
-    actor=null;
+    actor=title=null;
+    below=false;
     if(node.hasChildNodes()) node.replaceChildren();
+    node.classList.remove('below','beside');
+    node.removeAttribute('style');
     delete node.dataset.speaker;
   }
 
@@ -248,7 +256,9 @@ export function dialogue({stateFor,perform}) {
   }
 
   function part(trip) {
-    if(owner===trip) greetIfHere(trip.scene);
+    // If Tock was the last discovery, he can only say thanks once he docks.
+    if(owner!==trip || (pending && trip.actor.key==='hello')) return;
+    greetIfHere(trip.scene);
   }
 
   function back(trip) {

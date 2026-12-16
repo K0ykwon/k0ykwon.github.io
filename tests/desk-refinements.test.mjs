@@ -106,7 +106,8 @@ test('Published anchors and old bookmarks keep their corresponding menu selectio
   assert.equal(routeFor('#about/cv'),'about/profile');
   assert.equal(routeFor('#writing/pact'),'blog/pact');
   assert.equal(sectionFor(routeFor('#blog')),'writing');
-  const destinations = new Set(['blog','writing','about/profile',...POSTS.map(p=>'blog/'+p.slug),...publications.map(p=>'research/'+p.slug)]);
+  const destinations = new Set(['blog','writing','about/profile','software','research/pact','research/coast',
+    ...POSTS.map(p=>'blog/'+p.slug),...publications.flatMap(p=>['research/'+p.slug,'research/'+p.slug+'/demo'])]);
   for(const [,hash] of html.matchAll(/href="(#[^"]+)"/g)) assert.ok(destinations.has(routeFor(hash)),hash);
 });
 
@@ -130,4 +131,26 @@ test('Published research, profile and writing routes resolve to real articles an
   for (const lang of ['en','ko']) assert.match(profile(lang).body,/class="career-timeline"/);
   const missing=await preparePage('blog/not-found');
   assert.equal(missing('en'),null);
+});
+
+test('Research supports direct demo links and keeps ongoing work in its original section',async t => {
+  const doc = globalThis.document;
+  t.after(() => { if (doc) globalThis.document=doc; else delete globalThis.document; });
+  for (const {slug} of publications) {
+    const path = 'research/'+slug+'/demo';
+    assert.equal(routeFor('#'+path),path);
+    const render = await preparePage(path);
+    assert.match(render('en').body,/research-illustration/);
+  }
+  assert.equal(routeFor('#research/pact/demo/more'),'home');
+  for (const slug of ['pact','coast']) {
+    const research = await preparePage('research/'+slug);
+    const writing = await preparePage('blog/'+slug);
+    for (const lang of ['en','ko']) {
+      globalThis.document={documentElement:{lang}};
+      assert.equal(research(lang).title,writing(lang).title);
+      assert.equal(research(lang).section,'research');
+      assert.equal(sectionFor(writing(lang).section),'writing');
+    }
+  }
 });

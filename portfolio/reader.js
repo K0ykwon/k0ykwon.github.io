@@ -5,7 +5,8 @@ export async function preparePage(path) {
     const {default:about} = await import('../content/about/index.js?v=20261113-desk-documents');
     return lang => ({...about(lang), section});
   }
-  if (section === 'research') {
+  // These two articles also appear in Writing. Keep the originating section.
+  if (section === 'research' && !['pact','coast'].includes(slug)) {
     const [studies, {activateResearch}] = await Promise.all([
       import('../content/research/articles.js?v=20261113-dbpia'),
       import('../content/research/interactions.js?v=20261031-research-posts')
@@ -18,7 +19,7 @@ export async function preparePage(path) {
         body:studies.renderResearchArticle(study),
         mount(content,state) {
           const cleanup = activateResearch(content);
-          if (state) restoreControls(content,state);
+          restoreControls(content,state);
           return cleanup;
         }
       };
@@ -40,7 +41,16 @@ export async function preparePage(path) {
       mount(content, state) {
         if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
         const unmount = blog.activateBlog(content,post);
-        if (state) restoreControls(content,state);
+        if (section === 'research') {
+          content.querySelector('.post-meta a[href="#blog"]')?.remove();
+          const back = content.querySelector('.article-footer a[href="#blog"]');
+          if (back) {
+            back.href = '#research';
+            back.dataset.section = 'research';
+            back.textContent = lang === 'ko' ? '전체 연구 →' : 'All research →';
+          }
+        }
+        restoreControls(content,state);
         const translate = () => locale.translateDOM(content);
         translate();
         const observer = new MutationObserver(translate);
@@ -51,7 +61,7 @@ export async function preparePage(path) {
   };
 }
 
-const controls = '[data-demo] input, [data-demo] select, [data-blog-search]';
+const controls = ':is([data-demo],[data-research-demo]) :is(input,select), [data-blog-search]';
 export function captureState(content) {
   const anchor = [...content.querySelectorAll('.article-section, .article-demo, .article-code, .hbr-demo, .research-demo')]
     .find(el => el.getBoundingClientRect().bottom > 80 && el.getBoundingClientRect().top < innerHeight);
@@ -60,13 +70,21 @@ export function captureState(content) {
     comments:content.querySelector('.article-comments iframe')?.closest('.article-comments'),
     filter:content.querySelector('[data-blog-filter][aria-pressed="true"]')?.dataset.blogFilter,
     tocOpen:content.querySelector('.article-toc')?.open,
+    evidence:content.querySelector('[data-evidence-field][aria-pressed=true]')?.dataset.evidenceField,
+    step:content.querySelector('[data-cctv-step][aria-pressed=true]')?.dataset.cctvStep,
     controls:[...content.querySelectorAll(controls)].map(el => ({value:el.value,checked:el.checked}))
   };
 }
 
 function restoreControls(content,state) {
   const toc = content.querySelector('.article-toc');
-  if (toc && state.tocOpen !== undefined) toc.open = state.tocOpen;
+  if (toc) toc.open = state?.tocOpen ?? content.clientWidth > 540;
+  if (!state) return;
+  for (const [key, value] of [['evidenceField',state.evidence],['cctvStep',state.step]]) {
+    if (value == null) continue;
+    const selected = [...content.querySelectorAll('[data-research-demo] button')].find(el => el.dataset[key] === value);
+    if (selected?.getAttribute('aria-pressed') === 'false') selected.click();
+  }
   if (state.filter) {
     const selected = [...content.querySelectorAll('[data-blog-filter]')].find(el => el.dataset.blogFilter === state.filter);
     if (selected?.getAttribute('aria-pressed') === 'false') selected.click();

@@ -110,3 +110,15 @@ test('Storage restrictions still allow the hidden greeting in memory',()=>{
     assert.equal(visit.complete,true);
   }
 });
+
+test('An empty balloon cannot paint a white oval even if still positioned below a speaker', async()=>{
+  const {readFile} = await import('node:fs/promises');
+  const css = await readFile(new URL('../portfolio/characters/motion.css',import.meta.url),'utf8');
+  const rules = [...css.matchAll(/(\.mascot-speech[^{}]*)\{([^{}]*)\}/g)];
+  const boxes = rules.filter(([,selector])=>!selector.trim().includes(' '));
+  assert.ok(boxes.some(([s])=>s.includes(':not(:empty).below')));
+  for (const [,selector,style] of boxes) {
+    if (selector.includes(':not(:empty)')) continue;
+    assert.doesNotMatch(style,/\b(background|border|padding|min-width)\s*:/,selector);
+  }
+});

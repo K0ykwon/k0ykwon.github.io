@@ -1,9 +1,9 @@
 import {cast} from './cast.js?v=3';
-import {closestFriend} from './dialogue.js?v=visits';
-import {backdrops} from './backdrops.js?v=3';
+import {closestFriend} from './dialogue.js?v=polish';
+import {backdrops} from './backdrops.js?v=polish';
 import {puppet,poseAway} from './puppet.js?v=3';
 import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=visits';
-import {beginVisit,advanceVisit,endVisit} from './visits.js';
+import {beginVisit,advanceVisit,endVisit} from './visits.js?v=polish';
 import {pipWindow} from './cover-visits.js';
 
 const ns='http://www.w3.org/2000/svg';
@@ -23,6 +23,7 @@ function origin(scene,profile) {
 export function playground({painter,enabled,rest,speech}) {
   // There is one grip but several characters can be finding their way home.
   const away=new Map(), dragged=new WeakSet();
+  const topbar=document.querySelector('.ykr-topbar');
   let grip=null;
 
   function leave(trip,goHome=false) {
@@ -114,6 +115,7 @@ export function playground({painter,enabled,rest,speech}) {
     const trip=returning||makeTrip(scene,actor,state);
     const previous=trip.state;
     const keys=g.id==='keys';
+    trip.svg.toggleAttribute('data-key-focus',keys);
     // A second grab keeps the same SVG, pointer capture and empty letter.
     // Keep the grip point under the cursor instead of snapping to the centre.
     g.dx=returning ? previous.x-g.x : 0;
@@ -275,7 +277,10 @@ export function playground({painter,enabled,rest,speech}) {
     const b=actor.button;
     bindPointer(b,scene,actor);
     b.addEventListener('keydown',e=>keyboard(e,scene,actor));
-    b.addEventListener('blur',()=>{if(grip?.id==='keys' && grip.actor===actor) finish(true);});
+    b.addEventListener('blur',()=>{
+      away.get(actor)?.svg.removeAttribute('data-key-focus');
+      if(grip?.id==='keys' && grip.actor===actor) finish(true);
+    });
   }
 
   document.addEventListener('pointermove',move,{passive:true});
@@ -295,6 +300,12 @@ export function playground({painter,enabled,rest,speech}) {
   window.addEventListener('resize',reset);
   window.addEventListener('scroll',()=>{
     if(grip?.touch && !grip.trip) finish(true);
+    // A visitor is drawn above the scrolling page. Put it back before the
+    // illustrated heading slips under the pinned menu, unless still held.
+    if(!away.size || grip?.trip || html.clientWidth>620) return;
+    const {stage}=away.values().next().value.scene;
+    if(stage.classList.contains('character-stage') &&
+       stage.getBoundingClientRect().top<=topbar.getBoundingClientRect().bottom) reset();
   },{passive:true});
 
   function update(dt) {

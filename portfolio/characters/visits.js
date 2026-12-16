@@ -1,5 +1,5 @@
 import {beat,clamp,ease,step,move,sin,PI} from './drawing.js';
-import {readingTime} from './dialogue.js?v=visits';
+import {readingTime} from './dialogue.js?v=polish';
 import {startRun} from './physics.js?v=visits';
 import {titleVisit} from './title-visits.js';
 import {coverVisit} from './cover-visits.js';

@@ -66,3 +66,27 @@
 @container (max-width:420px) {
   .reader .blog-search { flex-direction:column; align-items:stretch; gap:4px; }
 }
+
+/* Limit line length without shrinking the illustrations and code samples. */
+.reader :is(#page-intro,.article-section > p,.article-section > ul,.article-section > ol) {
+  max-width:68ch; text-wrap:pretty;
+}
+.reader .article-section > h2 { text-wrap:balance; }
+.reader .article-section > p:lang(ko) { word-break:keep-all; }
+.reader .article-section pre { max-width:100%; overflow:auto; }
+.reader .article-toc { border:0; padding-top:0; }
+.reader .article-toc summary { line-height:44px; }
+.reader .article-toc nav { margin:4px 0; gap:2px 18px; }
+.reader .article-toc button { min-height:38px; line-height:1.45; }
+.reader .article-footer a, #reader-parent { min-height:44px; display:inline-flex; align-items:center; font-weight:700; }
+.reader .article-footer a:hover, #reader-parent:hover { text-decoration:underline; text-underline-offset:4px; }
+@container (max-width:540px) {
+  .reader .article-columns { gap:18px; padding-top:14px; }
+  .reader .article-aside { border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .reader .article-toc nav { grid-template-columns:1fr; }
+  .reader .article-toc button { min-height:44px; font-size:14px; }
+}
+@media (max-width:630px) {
+  .reader :is(.article-section,.article-demo,.article-code) { scroll-margin-top:72px; }
+}
+.reader .post-meta + .ongoing-manuscript { margin:16px 0 0; text-wrap:pretty; }

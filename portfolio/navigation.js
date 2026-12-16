@@ -1,4 +1,4 @@
-import {routeFor, sectionFor} from './routes.js';
+import {routeFor, sectionFor} from './routes.js?v=polish';
 
 {
   const html = document.documentElement;
@@ -13,6 +13,8 @@ import {routeFor, sectionFor} from './routes.js';
   }]));
   const translations = {home:'홈',about:'소개',research:'연구',software:'소프트웨어',writing:'글',contact:'연락처'};
   const home = select('.ykr-home-button');
+  const compactMenu = select('.ykr-compact');
+  const progress = select('.ykr-progress');
   const wordmark = select('.ykr-rail-art');
   const art = select('.ykr-home-art');
   const main = select('.ykr-content');
@@ -44,7 +46,7 @@ import {routeFor, sectionFor} from './routes.js';
       const styles = [
         'assets/vendor/katex/katex.min.css', 'blog/blog.css',
         'content/research/historical-battle-records/demo.css',
-        'content/research/articles.css', 'portfolio/reader.css?v=20261214-motion'
+        'content/research/articles.css', 'portfolio/reader.css?v=20261216-polish'
       ];
       styleReady = Promise.all(styles.map(href => new Promise(resolve => {
         const link = document.createElement('link');
@@ -142,7 +144,7 @@ import {routeFor, sectionFor} from './routes.js';
       px('menu-home-x',24);
       px('menu-home-y',homeY);
       px('menu-open-x',24);
-      px('menu-open-y',82);
+      px('menu-open-y',62);
       baseHeight = Math.max(viewport,homeY + 210);
     } else {
       // Keep the original cover scale. Only short windows need a height constraint.
@@ -174,13 +176,33 @@ import {routeFor, sectionFor} from './routes.js';
       compact ? 620 : wordmark.offsetTop + wordmark.offsetHeight + 370);
     const value = Math.ceil(height) + 'px';
     if (stage.style.height !== value) stage.style.height = value;
+    syncScroll();
   }
+  function syncScroll() {
+    const y = window.scrollY;
+    const show = routes.has(current) && root.clientWidth <= 620 && y > 96;
+    if (compactMenu.hidden !== !show) compactMenu.hidden = !show;
+    const reading = !reader.hidden && !reader.hasAttribute('aria-busy') && currentPath !== 'blog';
+    if (progress.hidden !== !reading) progress.hidden = !reading;
+    if (reading) {
+      const end = html.scrollHeight - html.clientHeight;
+      progress.style.transform = 'scaleX(' + (end > 0 ? Math.max(0,Math.min(1,y/end)) : 0) + ')';
+    }
+  }
+  compactMenu.addEventListener('click', () => {
+    focus(routes.get(current)?.link);
+    window.scrollTo({top:0,behavior:motion.matches ? 'instant' : 'smooth'});
+  });
+  window.addEventListener('scroll',syncScroll,{passive:true});
   let pending = 0;
   function queueMeasure() {
     if (!pending) pending=requestAnimationFrame(() => { pending=0; measure(); });
   }
   const setTitle = () => {
     document.title = current === 'home' ? homeTitle : viewName(current) + ' — Youngkwon Ko';
+    compactMenu.textContent = viewName(current) + ' ↑';
+    compactMenu.setAttribute('aria-label',html.lang === 'ko' ?
+      viewName(current) + ' · 메뉴로 이동' : viewName(current) + ' · Back to menu');
   };
   function resetCopy() {
     ++copyOrder;
@@ -202,6 +224,7 @@ import {routeFor, sectionFor} from './routes.js';
     if (y) root.classList.add('restoring');
     measure();
     window.scrollTo(0, y);
+    syncScroll();
     if (y) {
       stage.getBoundingClientRect();
       root.classList.remove('restoring');
@@ -223,7 +246,7 @@ import {routeFor, sectionFor} from './routes.js';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261214-motion'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261216-polish'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;
@@ -246,7 +269,16 @@ import {routeFor, sectionFor} from './routes.js';
       document.title = page.title + ' — Youngkwon Ko';
       status.textContent = page.title;
       positionPage(scrollY);
-      if (state?.anchor) library.restoreAnchor(state);
+      // Keep the menu and title still when the reader is already at the top.
+      if (state?.anchor && scrollY > 0) library.restoreAnchor(state);
+      if (!translating && path.endsWith('/demo') && !(restore && positions.has(previousEntry))) {
+        const example = content.querySelector('.research-illustration');
+        if (example) {
+          example.tabIndex = -1;
+          example.scrollIntoView({block:'start',behavior:'instant'});
+          focus(example);
+        }
+      }
       if (translating) fadeCopy(content);
     } catch (error) {
       if (version !== readerVersion) return;
@@ -319,9 +351,15 @@ import {routeFor, sectionFor} from './routes.js';
 
   function navigate(path) {
     if (path === currentPath) { window.scrollTo(0,0); return; }
+    // Only a reader opened from this exact overview can go back to it.
+    if (path === current && currentPath !== current && positions.has(history.state?.overview)) {
+      history.back();
+      return;
+    }
     const entry = ++serial;
     try {
-      history.pushState({ykrEntry:entry}, '', '#' + path);
+      const overview = currentPath === current && sectionFor(path) === current ? previousEntry : undefined;
+      history.pushState({ykrEntry:entry,overview}, '', '#' + path);
     } catch (error) {
       // Embedded HTML previews can navigate by fragment but reject pushState.
       if (error.name !== 'SecurityError') throw error;
@@ -425,7 +463,8 @@ import {routeFor, sectionFor} from './routes.js';
     if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
     const index = links.indexOf(event.target.closest('.ykr-menu-item'));
     if(index < 0) return;
-    const step = root.clientWidth<=620 && ['ArrowUp','ArrowDown'].includes(event.key) ? 2 : 1;
+    const columns = current === 'home' ? 2 : 3;
+    const step = root.clientWidth<=620 && ['ArrowUp','ArrowDown'].includes(event.key) ? columns : 1;
     const direction = ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1;
     event.preventDefault();
     links[(index + step*direction + links.length) % links.length].focus();

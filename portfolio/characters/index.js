@@ -1,6 +1,7 @@
 import {homeRig} from './home.js?v=visits';
-import {playground} from './playground.js?v=visits';
-import {dialogue} from './dialogue.js?v=visits';
+import {playground} from './playground.js?v=polish';
+import {dialogue} from './dialogue.js?v=polish';
+import {resetCues,titlePose,coverPose,attention} from './cues.js?v=polish';
 import {voices} from './lines.js?v=visits';
 import {beat, ease, poseFor} from './drawing.js';
 import about from './about.js?v=3';
@@ -82,7 +83,7 @@ function coverScene() {
   const scene = {panel,stage,crop:[0,0,1586,992],actors};
   panel.setAttribute('role','group');
   stage.removeAttribute('aria-hidden');
-  stage.querySelector('.ykr-greeting').setAttribute('aria-hidden','true');
+  stage.querySelectorAll('.ykr-greeting').forEach(el=>el.setAttribute('aria-hidden','true'));
   for (const actor of actors) {
     const band = stage.querySelector(actor.key==='peek' ? '.young' : '.kwon');
     const layer = document.createElement('span');
@@ -106,6 +107,7 @@ function coverScene() {
     const [p,h] = actors;
     const pose=homeRig.pose(time,{p:time-p.start,h:time-h.start,
       px:p.x,py:p.y,pc:p.close,hx:h.x,hy:h.y,hc:h.close});
+    coverPose(pose,p,h);
     draw(Object.assign(pose,p.hostPose,h.hostPose));
   };
   return scene;
@@ -136,7 +138,7 @@ function titleScene(name,{crop,actors}) {
     actors.forEach((actor,i) => {
       const u = time-actor.start;
       const blink = beat((time+1.13+1.7*i)%(3.82+.53*i),0,.05,.10,.18);
-      const pose=poseFor(actor,{t:time,u,x:actor.x,y:actor.y,blink,active:beat(u,0,.22,.87,1.33)});
+      const pose=titlePose(actor,{t:time,u,x:actor.x,y:actor.y,blink,active:beat(u,0,.22,.87,1.33)});
       actor.draw(Object.assign(pose,actor.hostPose));
     });
   };
@@ -154,17 +156,19 @@ const scenes = [home,...Object.entries({about,research,software,writing,contact}
   .map(([name,data]) => titleScene(name,data))];
 let active, frame=0, last=0, time=0, pointer=null, bounds=null, paused=preference.matches;
 
-function reset(scene) {
+function reset(scene,enter=false) {
   time=last=0;
   pointer=bounds=null;
   for (const actor of scene.actors) {
-    Object.assign(actor,{start:-10,next:actor.delay,x:0,y:0,close:0});
+    Object.assign(actor,{start:-10,x:0,y:0,close:0});
   }
+  resetCues(scene,enter && !paused);
   scene.paint();
 }
 
 function perform(scene,actor,manual=false) {
   if (paused || scene!==active || travel.busy(actor) || (!actor.partner && time-actor.start<1.33)) return;
+  actor.entry=0;
   actor.start=time;
   actor.next=time+10.5+Math.random()*4;
   for (const other of scene.actors) {
@@ -184,6 +188,7 @@ function look(actor,i,dt,cursor) {
     y=.77*x;
   }
   const partner=actor.partner && travel.stateFor(actor.partner);
+  cursor=actor.watch||cursor;
   if(partner && Number.isFinite(partner.hostX)) {
     x=Math.sign(partner.x-partner.hostX)*.94;
     y=Math.max(-1,Math.min(1,(partner.y-partner.hostY)/(112*partner.size)));
@@ -215,8 +220,10 @@ function render(now) {
       y:y+(pointer.y-bounds.top)*h/bounds.height
     };
   }
+  if(time>.5) active.seen=true;
+  attention(active,time,dt,travel,!cursor && !speech.visible);
   active.actors.forEach((actor,i) => {
-    if (!actor.partner && time>=actor.next) perform(active,actor);
+    if (!actor.partner && !actor.watch && time>=actor.next) perform(active,actor);
     look(actor,i,dt,cursor);
   });
   travel.update(dt);
@@ -252,14 +259,23 @@ function sync() {
     travel.reset();
     active=scene;
     control.hidden=!scene;
-    if (scene) reset(scene);
-    speech.visit(scene);
+    if (scene) {
+      reset(scene,true);
+      scene.entering=true;
+    }
   }
-  if (!active || paused || active.offscreen || document.hidden || html.classList.contains('home-entry')) {
+  const hidden=!active || active.offscreen || document.hidden || html.classList.contains('home-entry');
+  if (hidden || paused) {
     if (frame || document.hidden || active?.offscreen) travel.reset();
     cancelAnimationFrame(frame);
     last=frame=0;
   } else if (!frame) frame=requestAnimationFrame(render);
+  // Hidden panels remain offscreen until IntersectionObserver catches up.
+  // Arm the greeting only after the last visibility reset, even on a static page.
+  if (!hidden && active.entering && (!paused || preference.matches)) {
+    active.entering=false;
+    speech.visit(active);
+  }
 }
 
 function setPaused(value) {
