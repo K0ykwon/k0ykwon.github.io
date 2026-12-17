@@ -26,12 +26,11 @@
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
   <link rel="stylesheet" href="portfolio/review-sketches.css?v=polish">
-  <link rel="stylesheet" href="portfolio/writing.css?v=20261217-unified">
   <script type="importmap">
     {"imports":{"./i18n.js?v=20261031-content-folders":"./i18n.js?v=20261214-motion"}}
   </script>
-  <link rel="modulepreload" href="portfolio/routes.js?v=20261217-unified">
-  <script type="module" src="portfolio/navigation.js?v=20261217-unified"></script>
+  <link rel="modulepreload" href="portfolio/routes.js?v=20261217-archive">
+  <script type="module" src="portfolio/navigation.js?v=20261217-archive"></script>
   <script type="module" src="portfolio/characters/index.js?v=20261216-polish"></script>
   <script type="module" src="portfolio/atlas-preview.js?v=polish"></script>
   <script type="module" src="portfolio/review-sketches.js?v=polish"></script>
@@ -116,14 +115,7 @@
       </section>
       <section class="ykr-page" id="ykr-panel-writing" aria-labelledby="ykr-writing-title" hidden>
         <h1 id="ykr-writing-title" class="ykr-title-art ykr-title-writing"><span class="ykr-a11y">Writing</span></h1>
-        <div class="ykr-body wr">
-          <div data-writing-root><p role="status" data-ko="글 목록을 불러오는 중…">Loading writing…</p></div>
-          <details class="wr-preview"><summary data-ko="논문 인터랙티브 미리보기">Interactive paper previews</summary>
-            <div class="wr-preview-grid">
-              <div data-sketch="attention"></div><div data-sketch="calm"></div><div data-sketch="wsp"></div>
-            </div>
-          </details>
-        </div>
+        <div class="reader" id="writing-archive"><p role="status" data-ko="글 목록을 불러오는 중…">Loading posts…</p></div>
       </section>
       <section class="ykr-page" id="ykr-panel-contact" aria-labelledby="ykr-contact-title" hidden>
         <h1 id="ykr-contact-title" class="ykr-title-art ykr-title-contact"><span class="ykr-a11y">Contact</span></h1>

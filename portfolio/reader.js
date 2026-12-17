@@ -27,17 +27,17 @@ export async function preparePage(path) {
   }
 
   const [blog, {localizePost}, locale] = await Promise.all([
-    import('../blog/ui.js?v=20261217-unified'),
+    import('../blog/ui.js?v=20261214-writing'),
     import('../blog/localization.js?v=20261208-labs'),
     import('../i18n.js?v=20261031-content-folders')
   ]);
-  return lang => {
+  return (lang,options) => {
     if (lang !== locale.getLanguage()) locale.setLanguage(lang);
     const post = localizePost(blog.getBlogPost(slug), lang);
-    if (!post) return null;
+    if (slug && !post) return null;
     return {
-      section, contentLanguage:post.contentLanguage, title:post.title,
-      intro:post.summary, body:blog.renderBlogArticle(post, {showNext:section==='blog'}),
+      section, contentLanguage:post?.contentLanguage, title:post?.title || (lang === 'ko' ? '전체 글' : 'All writing'),
+      intro:post?.summary, body:post ? blog.renderBlogArticle(post) : blog.renderBlogIndex(options),
       mount(content, state) {
         if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
         const unmount = blog.activateBlog(content,post);

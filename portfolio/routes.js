@@ -7,7 +7,8 @@ export function routeFor(hash) {
   }
   if (path === 'blog') return 'writing';
   if (/^(research|blog)\/[a-z0-9_-]+$/.test(path)) return path;
-  if (/^(blog|writing)\/[a-z0-9_-]+\/section\/[a-z0-9_-]+$/.test(path)) return path.replace(/^writing\//, 'blog/');
+  const sectionLink = path.match(/^blog\/([a-z0-9_-]+)\/section\/[a-z0-9_-]+$/);
+  if (sectionLink) return 'blog/' + sectionLink[1];
   if (/^research\/[a-z0-9_-]+\/demo$/.test(path)) return path;
   if (/^writing\/[a-z0-9_-]+$/.test(path)) return path.replace('writing/', 'blog/');
   return sections.has(path) ? path : 'home';

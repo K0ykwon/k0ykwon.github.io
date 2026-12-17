@@ -1,4 +1,4 @@
-import {routeFor, sectionFor} from './routes.js?v=20261217-unified';
+import {routeFor, sectionFor} from './routes.js?v=20261217-archive';
 
 {
   const html = document.documentElement;
@@ -39,28 +39,39 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-unified';
   let disposeReader;
   let currentPath;
   let styleReady;
-  let writing, writingPromise;
-  const writingRoot = select('[data-writing-root]');
-  function ensureWriting() {
-    if (writing) return Promise.resolve(writing);
-    if (!writingPromise) {
-      writingRoot.setAttribute('aria-busy','true');
-      writingPromise = import('./writing.js?v=20261217-unified').then(module => {
-        writing = module.mountWriting(writingRoot,html.lang);
-        writingRoot.removeAttribute('aria-busy');
-        return writing;
-      }).catch(error => {
-        console.error(error);
-        writingRoot.removeAttribute('aria-busy');
-        writingPromise = undefined;
-        const retry = document.createElement('button');
-        retry.textContent = html.lang === 'ko' ? '글 목록 다시 불러오기' : 'Retry loading writing';
-        retry.onclick = () => location.reload();
-        writingRoot.replaceChildren(retry);
-        return null;
-      });
+  const archive = select('#writing-archive');
+  let archiveLanguage, archiveVersion=0, disposeArchive, archiveModule;
+
+  // Reuse the original Blog index and controls, directly below the Writing title.
+  async function showArchive(scrollY) {
+    const lang=html.lang;
+    if (archiveLanguage===lang) return;
+    const version=++archiveVersion;
+    archive.setAttribute('aria-busy','true');
+    try {
+      const [library] = await Promise.all([import('./reader.js?v=20261217-archive'),loadReaderStyles()]);
+      archiveModule ??= library.preparePage('blog');
+      const prepare = await archiveModule;
+      if (version!==archiveVersion || lang!==html.lang) return;
+      const state = archiveLanguage ? library.captureState(archive) : null;
+      const page=prepare(lang,{resetCategory:false});
+      disposeArchive?.();
+      archive.innerHTML=page.body;
+      disposeArchive=page.mount(archive,state);
+      archiveLanguage=lang;
+      archive.removeAttribute('aria-busy');
+      if (currentPath==='writing') positionPage(scrollY);
+    } catch (error) {
+      if (version!==archiveVersion) return;
+      console.error(error);
+      archive.removeAttribute('aria-busy');
+      archiveModule=undefined;
+      const retry=document.createElement('button');
+      retry.textContent=lang==='ko'?'글 목록 다시 불러오기':'Retry loading posts';
+      retry.onclick=()=>showArchive(window.scrollY);
+      archive.replaceChildren(retry);
+      measure();
     }
-    return writingPromise;
   }
 
   // The homepage and five section overviews do not depend on article code or fonts.
@@ -269,7 +280,7 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-unified';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261217-unified'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261217-archive'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;
@@ -294,15 +305,6 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-unified';
       positionPage(scrollY);
       // Keep the menu and title still when the reader is already at the top.
       if (state?.anchor && scrollY > 0) library.restoreAnchor(state);
-      const [,slug,kind,anchor] = path.split('/');
-      if (!translating && kind === 'section' && !(restore && positions.has(previousEntry))) {
-        const section = document.getElementById(slug + '-' + anchor);
-        if (section && content.contains(section)) {
-          section.tabIndex = -1;
-          section.scrollIntoView({block:'start',behavior:'instant'});
-          focus(section);
-        }
-      }
       if (!translating && path.endsWith('/demo') && !(restore && positions.has(previousEntry))) {
         const example = content.querySelector('.research-illustration');
         if (example) {
@@ -378,9 +380,7 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-unified';
     const scrollY = restore ? (positions.get(entry) || 0) : 0;
     reader.classList.toggle('swap',reading && switching);
     if (reading) showReader(path,scrollY,{restore});
-    if (path === 'writing' && !writing) ensureWriting().then(() => {
-      if (currentPath === 'writing' && previousEntry === entry) positionPage(scrollY);
-    });
+    if (path === 'writing') showArchive(scrollY);
     positionPage(reading ? 0 : scrollY);
   }
 
@@ -388,14 +388,13 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-unified';
     if (path === currentPath) { window.scrollTo(0,0); return; }
     // Only a reader opened from this exact overview can go back to it.
     if (path === current && currentPath !== current && positions.has(history.state?.overview)) {
-      history.go(-Math.max(1, history.state?.overviewDistance || 1));
+      history.back();
       return;
     }
     const entry = ++serial;
     try {
-      const overview = sectionFor(path) === current ? (currentPath === current ? previousEntry : history.state?.overview) : undefined;
-      const overviewDistance = overview === undefined ? undefined : (currentPath === current ? 1 : (history.state?.overviewDistance || 1) + 1);
-      history.pushState({ykrEntry:entry,overview,overviewDistance}, '', '#' + path);
+      const overview = currentPath === current && sectionFor(path) === current ? previousEntry : undefined;
+      history.pushState({ykrEntry:entry,overview}, '', '#' + path);
     } catch (error) {
       // Embedded HTML previews can navigate by fragment but reject pushState.
       if (error.name !== 'SecurityError') throw error;
@@ -453,13 +452,13 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-unified';
       });
     });
     labelMenu();
-    writing?.setLanguage(lang);
     measure();
     resetCopy();
     if (current) {
       setTitle();
       status.textContent = viewName(current);
       if (!reader.hidden) showReader(currentPath,window.scrollY,{translating:true});
+      else if (currentPath === 'writing') showArchive(window.scrollY);
       else if (routes.has(current)) fadeCopy(routes.get(current).panel.querySelector('.ykr-body'));
     }
   }
