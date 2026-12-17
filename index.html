@@ -23,7 +23,7 @@
   </script>
   <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg?v=20261215-sway" fetchpriority="high">
   <link rel="stylesheet" href="portfolio/portfolio.css?v=20261216-polish">
-  <link rel="stylesheet" href="portfolio/about.css?v=20261217-about">
+  <link rel="stylesheet" href="portfolio/about.css?v=20261217-copy">
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
   <link rel="stylesheet" href="portfolio/review-sketches.css?v=polish">
@@ -73,9 +73,9 @@
         <div class="ykr-body about-overview" data-content-localized>
           <div class="ykr-about-intro">
             <h2 data-ko="고영권">Youngkwon Ko</h2>
+            <p class="about-tagline" data-ko="미묘한 변화, 뚜렷이 다른 결과.">Subtle perturbations, distinct outcomes.</p>
             <p data-ko="정보를 얼마나 줄여도 중요한 단서가 남을까요? 초분광 영상 압축부터 양자 최적화까지, 이 질문을 작은 실험과 직접 조작할 수 있는 소프트웨어로 탐구합니다.">How much information can we leave out and still keep what matters? I explore that question through experiments in image compression and quantum optimization, and build tools that let others try the ideas.</p>
           </div>
-          <div class="ykr-action-row"><a class="ykr-red cursor-interaction" href="assets/cv/youngkwon-ko-cv.pdf" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF</a><button type="button" class="ykr-text-button cursor-interaction" data-go="contact" data-ko="연락하기">Get in touch</button></div>
           <section class="about-block" aria-labelledby="about-education-title">
             <h2 id="about-education-title" data-ko="학력">Education</h2>
             <ul class="about-records">
@@ -97,7 +97,7 @@
                 <div class="about-record-body">
                   <h3 data-ko="대한민국 해군">Republic of Korea Navy</h3>
                   <p class="about-role" data-ko="인공지능개발병">Artificial Intelligence Specialist</p>
-                  <p class="about-description" data-ko="응용 AI를 연구·개발하며, 임무 기반 초분광 영상 전송 연구에 참여했습니다.">Applied AI research and development, including mission-aware hyperspectral image transmission.</p>
+                  <p class="about-description" data-ko="응용 AI를 연구·개발합니다. 임무 기반 초분광 영상 전송 프레임워크를 개발했고, 국방과학연구소(ADD)와 초분광 위성 시스템 관련 연구 논의에 참여했습니다.">Applied AI research and development, including a framework for mission-aware hyperspectral image transmission and research discussions on hyperspectral satellite systems with the Agency for Defense Development (ADD).</p>
                 </div>
               </li>
               <li class="about-record" id="about-root-education">
@@ -121,7 +121,7 @@
                 <div class="about-record-body">
                   <h3 data-ko="연세대학교 Medisys Lab">Yonsei Medisys Lab</h3>
                   <p class="about-role" data-ko="연구 인턴">Research Intern</p>
-                  <p class="about-description" data-ko="사람이 품질을 평가한 CT 영상 11,200장으로 저선량 CT 영상의 품질 평가를 연구했습니다. 품질 평가 모델을 잡음 제거 미세조정에 활용하는 방법도 탐구했습니다.">Studied low-dose CT image quality on 11,200 human-rated images and explored using the assessment model to guide denoising fine-tuning.</p>
+                  <p class="about-description" data-ko="품질 평가가 달린 CT 영상 11,200장으로 EfficientNet, ViT, TinyViT, ManiQA를 비교했습니다. 품질 평가 모델을 저선량 CT 잡음 제거에 활용하는 방법도 연구했습니다.">Evaluated EfficientNet, ViT, TinyViT, and ManiQA on 11,200 human-rated CT images and explored using the assessment model to guide low-dose CT denoising.</p>
                 </div>
               </li>
               <li class="about-record" id="about-creaiit">
@@ -129,7 +129,7 @@
                 <div class="about-record-body">
                   <h3>Creai+it</h3>
                   <p class="about-role" data-ko="AI 창업학회 공동 운영">Co-leader · AI Startup Club</p>
-                  <p class="about-description" data-ko="AI 서사 개발 도구 Somni, 법률 문서 분석 도구 Miney 등 AI 제품 개발을 이끌고, Upstage와 Solar 기반 문서 처리 시스템을 개발했습니다.">Led AI product development, including the narrative tool Somni and the legal document tool Miney, and collaborated with Upstage on Solar-based document processing.</p>
+                  <p class="about-description" data-ko="AI 서사 개발 도구 Somni, 법률 문서 분석 도구 Miney 등 AI 제품 개발을 이끌고, Upstage와 Solar 기반 문서 처리 시스템을 개발하고 2025 AGI Agent Hackathon에 참가했습니다.">Led AI product development, including the narrative tool Somni and the legal document tool Miney, collaborated with Upstage on Solar-based document processing, and participated in the 2025 AGI Agent Hackathon.</p>
                 </div>
               </li>
             </ol>
@@ -160,6 +160,10 @@
             <a href="#software"><span data-ko="효율적인 AI">Efficient AI</span><strong data-ko="P2I 모델 구조 지도">P2I architecture map</strong></a>
             <a href="#research/pact"><span data-ko="양자 최적화">Quantum optimization</span><strong data-ko="PACT와 양자 재시작">Quantum restarts in PACT</strong></a>
           </section>
+          <section class="about-block" aria-labelledby="about-implementation-title">
+            <h2 id="about-implementation-title" data-ko="연구와 구현">Research &amp; implementation</h2>
+            <p class="about-method" data-ko="Python과 PyTorch로 모델을 실험하고, 모델 탐색과 문서 처리를 위한 웹 인터페이스를 만듭니다.">I use Python and PyTorch for model experiments and build web interfaces for exploring models and working with documents.</p>
+          </section>
           <section class="about-block" aria-labelledby="about-skills-title">
             <h2 id="about-skills-title" data-ko="사용 도구">Languages &amp; tools</h2>
             <dl class="about-skills">
@@ -168,6 +172,7 @@
               <div><dt data-ko="개발">Development</dt><dd>React, Next.js, Git, Linux</dd></div>
             </dl>
           </section>
+          <div class="ykr-action-row about-actions"><a class="ykr-red cursor-interaction" href="assets/cv/youngkwon-ko-cv.pdf" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF</a><button type="button" class="ykr-text-button cursor-interaction" data-go="contact" data-ko="연락하기">Get in touch</button></div>
         </div>
       </section>
       <section class="ykr-page" id="ykr-panel-research" aria-labelledby="ykr-research-title" hidden>
