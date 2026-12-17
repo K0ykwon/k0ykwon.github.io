@@ -23,7 +23,7 @@
   </script>
   <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg?v=20261215-sway" fetchpriority="high">
   <link rel="stylesheet" href="portfolio/portfolio.css?v=20261216-polish">
-  <link rel="stylesheet" href="portfolio/about.css?v=20261217-restore">
+  <link rel="stylesheet" href="portfolio/about.css?v=20261217-portrait">
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
   <link rel="stylesheet" href="portfolio/review-sketches.css?v=polish">
@@ -32,6 +32,7 @@
   </script>
   <link rel="modulepreload" href="portfolio/routes.js?v=20261217-about">
   <script type="module" src="portfolio/navigation.js?v=20261217-about"></script>
+  <script type="module" src="portfolio/portrait-toggle.js?v=20261217-portrait"></script>
   <script type="module" src="portfolio/characters/index.js?v=20261216-polish"></script>
   <script type="module" src="portfolio/atlas-preview.js?v=polish"></script>
   <script type="module" src="portfolio/review-sketches.js?v=polish"></script>
@@ -73,7 +74,16 @@
         <div class="ykr-body about-overview" data-content-localized>
           <div class="ykr-about-intro">
             <div class="about-identity">
-              <img class="about-portrait" src="assets/youngkwon-ko.jpg" alt="Portrait of Youngkwon Ko" width="1536" height="1536" loading="lazy" decoding="async">
+              <div class="about-portrait-stack" data-portrait-toggle>
+                <div class="about-portrait-frame" id="about-portrait-frame">
+                  <img class="about-portrait" src="assets/youngkwon-ko.jpg" alt="Portrait of Youngkwon Ko" width="1536" height="1536" loading="lazy" decoding="async" data-portrait-image="photo">
+                  <img class="about-portrait" src="portfolio/art/about-portrait.svg" alt="Illustrated portrait of Youngkwon Ko" width="292" height="292" loading="lazy" decoding="async" data-portrait-image="character" hidden>
+                </div>
+                <div class="about-portrait-switch" role="group" aria-label="Photo or illustration" hidden>
+                  <button type="button" data-portrait-mode="photo" aria-controls="about-portrait-frame" aria-pressed="true" data-ko="사진">Photo</button>
+                  <button type="button" data-portrait-mode="character" aria-controls="about-portrait-frame" aria-pressed="false" data-ko="캐릭터">Character</button>
+                </div>
+              </div>
               <div>
                 <h2 data-ko="고영권">Youngkwon Ko</h2>
                 <p class="about-tagline" data-ko="미묘한 변화, 뚜렷이 다른 결과.">Subtle perturbations, distinct outcomes.</p>
