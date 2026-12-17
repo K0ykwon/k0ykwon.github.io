@@ -3,7 +3,7 @@ const sections = new Set(['about', 'research', 'software', 'writing', 'contact']
 export function routeFor(hash) {
   const path = hash.replace(/^#/, '').replace(/\/+$/, '').toLowerCase();
   if (path === 'experience' || path === 'about/cv' || path === 'about/profile') {
-    return 'about/profile';
+    return 'about';
   }
   if (path === 'blog') return 'writing';
   if (/^(research|blog)\/[a-z0-9_-]+$/.test(path)) return path;

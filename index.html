@@ -23,14 +23,15 @@
   </script>
   <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg?v=20261215-sway" fetchpriority="high">
   <link rel="stylesheet" href="portfolio/portfolio.css?v=20261216-polish">
+  <link rel="stylesheet" href="portfolio/about.css?v=20261217-about">
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
   <link rel="stylesheet" href="portfolio/review-sketches.css?v=polish">
   <script type="importmap">
     {"imports":{"./i18n.js?v=20261031-content-folders":"./i18n.js?v=20261214-motion"}}
   </script>
-  <link rel="modulepreload" href="portfolio/routes.js?v=20261217-archive">
-  <script type="module" src="portfolio/navigation.js?v=20261217-archive"></script>
+  <link rel="modulepreload" href="portfolio/routes.js?v=20261217-about">
+  <script type="module" src="portfolio/navigation.js?v=20261217-about"></script>
   <script type="module" src="portfolio/characters/index.js?v=20261216-polish"></script>
   <script type="module" src="portfolio/atlas-preview.js?v=polish"></script>
   <script type="module" src="portfolio/review-sketches.js?v=polish"></script>
@@ -69,23 +70,104 @@
     <main class="ykr-content" aria-hidden="true" inert>
       <section class="ykr-page" id="ykr-panel-about" aria-labelledby="ykr-about-title" hidden>
         <h1 id="ykr-about-title" class="ykr-title-art ykr-title-about"><span class="ykr-a11y">About</span></h1>
-        <div class="ykr-body" data-content-localized>
+        <div class="ykr-body about-overview" data-content-localized>
           <div class="ykr-about-intro">
             <h2 data-ko="고영권">Youngkwon Ko</h2>
             <p data-ko="정보를 얼마나 줄여도 중요한 단서가 남을까요? 초분광 영상 압축부터 양자 최적화까지, 이 질문을 작은 실험과 직접 조작할 수 있는 소프트웨어로 탐구합니다.">How much information can we leave out and still keep what matters? I explore that question through experiments in image compression and quantum optimization, and build tools that let others try the ideas.</p>
           </div>
-          <div class="ykr-facts">
-            <div><h3 data-ko="학력">Education</h3><strong data-ko="연세대학교">Yonsei University</strong><p data-ko="인공지능학과 학사과정|2023 — 현재">B.S. in Artificial Intelligence<br>2023 — Present</p></div>
-            <div><h3 data-ko="경력">Experience</h3><strong data-ko="대한민국 해군">Republic of Korea Navy</strong><p data-ko="인공지능개발병">AI Specialist</p></div>
-          </div>
-          <div class="ykr-interest">
-            <h3 data-ko="연구 분야와 관련 작업">Research interests &amp; related work</h3>
+          <div class="ykr-action-row"><a class="ykr-red cursor-interaction" href="assets/cv/youngkwon-ko-cv.pdf" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF</a><button type="button" class="ykr-text-button cursor-interaction" data-go="contact" data-ko="연락하기">Get in touch</button></div>
+          <section class="about-block" aria-labelledby="about-education-title">
+            <h2 id="about-education-title" data-ko="학력">Education</h2>
+            <ul class="about-records">
+              <li class="about-record">
+                <p class="about-date" data-ko="2023.03 – 현재">Mar 2023 – Present</p>
+                <div class="about-record-body">
+                  <h3 data-ko="연세대학교">Yonsei University</h3>
+                  <p class="about-role" data-ko="인공지능학과 학사과정">B.S. in Artificial Intelligence</p>
+                  <p class="about-description" data-ko="서울 · 현재 휴학 중">Seoul · On leave</p>
+                </div>
+              </li>
+            </ul>
+          </section>
+          <section id="about-experience" class="about-block" aria-labelledby="about-experience-title">
+            <h2 id="about-experience-title" data-ko="경력">Experience</h2>
+            <ol class="about-records">
+              <li class="about-record" id="about-rok-navy">
+                <p class="about-date" data-ko="2025.12 – 현재">Dec 2025 – Present</p>
+                <div class="about-record-body">
+                  <h3 data-ko="대한민국 해군">Republic of Korea Navy</h3>
+                  <p class="about-role" data-ko="인공지능개발병">Artificial Intelligence Specialist</p>
+                  <p class="about-description" data-ko="응용 AI를 연구·개발하며, 임무 기반 초분광 영상 전송 연구에 참여했습니다.">Applied AI research and development, including mission-aware hyperspectral image transmission.</p>
+                </div>
+              </li>
+              <li class="about-record" id="about-root-education">
+                <p class="about-date" data-ko="2025.09 – 2025.12">Sep – Dec 2025</p>
+                <div class="about-record-body">
+                  <h3>Root Education</h3>
+                  <p class="about-role" data-ko="공동 창업자">Co-founder</p>
+                  <p class="about-description" data-ko="입시 콘텐츠를 구조화하는 AI 교육 플랫폼을 공동 창업하고, 학습 기능과 프런트엔드를 Next.js와 TypeScript로 개발했습니다.">Co-founded an AI platform for organizing admissions content, and developed learning features and the frontend with Next.js and TypeScript.</p>
+                </div>
+              </li>
+              <li class="about-record" id="about-little-samo">
+                <p class="about-date" data-ko="2025.09 – 2025.10">Sep – Oct 2025</p>
+                <div class="about-record-body">
+                  <h3>Little Samo</h3>
+                  <p class="about-role" data-ko="계약직 소프트웨어 개발자">Contract Software Developer</p>
+                  <p class="about-description" data-ko="인스타그램 인플루언서 탐색 도구 SamoAI-InstagramTracker를 개발하고, SamoAI 엔진과 CLI를 유지보수했습니다.">Built SamoAI-InstagramTracker for influencer discovery and helped maintain the SamoAI engine and CLI.</p>
+                </div>
+              </li>
+              <li class="about-record" id="about-yonsei-medisys-lab">
+                <p class="about-date" data-ko="2025.01 – 2025.06">Jan – Jun 2025</p>
+                <div class="about-record-body">
+                  <h3 data-ko="연세대학교 Medisys Lab">Yonsei Medisys Lab</h3>
+                  <p class="about-role" data-ko="연구 인턴">Research Intern</p>
+                  <p class="about-description" data-ko="사람이 품질을 평가한 CT 영상 11,200장으로 저선량 CT 영상의 품질 평가를 연구했습니다. 품질 평가 모델을 잡음 제거 미세조정에 활용하는 방법도 탐구했습니다.">Studied low-dose CT image quality on 11,200 human-rated images and explored using the assessment model to guide denoising fine-tuning.</p>
+                </div>
+              </li>
+              <li class="about-record" id="about-creaiit">
+                <p class="about-date" data-ko="2024.09 – 2025.12">Sep 2024 – Dec 2025</p>
+                <div class="about-record-body">
+                  <h3>Creai+it</h3>
+                  <p class="about-role" data-ko="AI 창업학회 공동 운영">Co-leader · AI Startup Club</p>
+                  <p class="about-description" data-ko="AI 서사 개발 도구 Somni, 법률 문서 분석 도구 Miney 등 AI 제품 개발을 이끌고, Upstage와 Solar 기반 문서 처리 시스템을 개발했습니다.">Led AI product development, including the narrative tool Somni and the legal document tool Miney, and collaborated with Upstage on Solar-based document processing.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section id="about-awards" class="about-block" aria-labelledby="about-awards-title">
+            <h2 id="about-awards-title" data-ko="수상">Awards</h2>
+            <ol class="about-records">
+              <li class="about-record" id="about-navy-marine-ai-2026">
+                <p class="about-date">2026</p>
+                <div class="about-record-body">
+                  <h3 data-ko="해군·해병대 인공지능 경진대회">Navy &amp; Marine Corps Artificial Intelligence Competition</h3>
+                  <p class="about-role" data-ko="1위">1st Place</p>
+                </div>
+              </li>
+              <li class="about-record" id="about-red-s-design-2025">
+                <p class="about-date" data-ko="2025.06">Jun 2025</p>
+                <div class="about-record-body">
+                  <h3>RED S Design Award</h3>
+                  <p class="about-role" data-ko="1등 · 연세대학교 인터랙티브 미디어 디자인">1st Prize · Interactive Media Design, Yonsei University</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section class="about-block ykr-interest" aria-labelledby="about-interests">
+            <h2 id="about-interests" data-ko="연구 분야와 관련 작업">Research interests &amp; related work</h2>
             <a href="#research/mission-aware-hyperspectral"><span data-ko="컴퓨터 비전">Computer vision</span><strong data-ko="초분광 영상 압축">Hyperspectral compression</strong></a>
             <a href="#blog/calm-continuous-autoregressive-language-models"><span data-ko="표현 학습">Representation learning</span><strong data-ko="연속 표현과 CALM">Continuous representations in CALM</strong></a>
             <a href="#software"><span data-ko="효율적인 AI">Efficient AI</span><strong data-ko="P2I 모델 구조 지도">P2I architecture map</strong></a>
             <a href="#research/pact"><span data-ko="양자 최적화">Quantum optimization</span><strong data-ko="PACT와 양자 재시작">Quantum restarts in PACT</strong></a>
-          </div>
-          <div class="ykr-action-row"><a class="ykr-red cursor-interaction" href="assets/cv/youngkwon-ko-cv.pdf" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF</a><button type="button" class="ykr-text-button cursor-interaction" data-go="contact" data-ko="연락하기">Get in touch</button><a href="#about/profile" data-ko="경력과 수상 내역">Experience &amp; awards</a></div>
+          </section>
+          <section class="about-block" aria-labelledby="about-skills-title">
+            <h2 id="about-skills-title" data-ko="사용 도구">Languages &amp; tools</h2>
+            <dl class="about-skills">
+              <div><dt data-ko="프로그래밍">Programming</dt><dd>Python, TypeScript, C++, JavaScript</dd></div>
+              <div><dt data-ko="머신러닝">Machine learning</dt><dd>PyTorch, TensorFlow, OpenCV</dd></div>
+              <div><dt data-ko="개발">Development</dt><dd>React, Next.js, Git, Linux</dd></div>
+            </dl>
+          </section>
         </div>
       </section>
       <section class="ykr-page" id="ykr-panel-research" aria-labelledby="ykr-research-title" hidden>

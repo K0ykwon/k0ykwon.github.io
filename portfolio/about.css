@@ -1,0 +1,19 @@
+/* About is one continuous page: dates align, and each role fits a quick scan. */
+#ykr-sliding-portfolio .about-overview .about-block{margin-top:clamp(36px,5.3cqw,72px);}
+#ykr-sliding-portfolio .about-overview .about-block>h2{font-size:clamp(25px,3.2cqw,39px);margin:0 0 15px;color:var(--ykr-fg);}
+#ykr-sliding-portfolio .about-overview>.ykr-action-row{margin-top:18px;}
+.about-records{display:block;list-style:none;padding:0;margin:0;border-bottom:1px solid var(--ykr-line);}
+.about-record{display:grid;grid-template-columns:minmax(7.5rem,25%) minmax(0,1fr);column-gap:clamp(12px,2.7cqw,32px);border-top:1px solid var(--ykr-line);padding:clamp(13px,2.1cqw,23px) 0;align-items:start;}
+#ykr-sliding-portfolio .about-overview .about-date{margin:3px 0 0;color:var(--ykr-muted);font-size:clamp(12px,1.35cqw,15px);line-height:1.4;font-variant-numeric:tabular-nums;}
+#ykr-sliding-portfolio .about-record h3{margin:0;color:var(--ykr-fg);font-size:clamp(17px,2.3cqw,25px);font-weight:750;line-height:1.19;letter-spacing:-.025em;text-transform:none;overflow-wrap:anywhere;}
+#ykr-sliding-portfolio .about-record .about-role{margin:5px 0 0;font-size:clamp(13px,1.55cqw,16px);line-height:1.4;font-weight:650;color:#e7e7e7;}
+#ykr-sliding-portfolio .about-record .about-description{margin:7px 0 0;color:var(--ykr-muted);font-size:clamp(13px,1.48cqw,15px);line-height:1.55;max-width:59ch;text-wrap:pretty;}
+.about-skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;margin:0;border-top:1px solid var(--ykr-line);padding-top:15px;}
+.about-skills dt{font-weight:700;}
+.about-skills dd{margin:4px 0 0;color:var(--ykr-muted);overflow-wrap:anywhere;}
+#ykr-sliding-portfolio .about-overview .ykr-interest{margin-bottom:0;}
+@container (max-width:620px){
+  .about-record{grid-template-columns:minmax(0,1fr);row-gap:5px;}
+  #ykr-sliding-portfolio .about-overview .about-date{margin:0;}
+  .about-skills{grid-template-columns:minmax(0,1fr);}
+}

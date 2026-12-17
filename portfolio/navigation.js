@@ -1,4 +1,4 @@
-import {routeFor, sectionFor} from './routes.js?v=20261217-archive';
+import {routeFor, sectionFor} from './routes.js?v=20261217-about';
 
 {
   const html = document.documentElement;

@@ -102,8 +102,9 @@ test('The cover, compact wordmark and five illustrated titles scale as vector pa
 
 test('Published anchors and old bookmarks keep their corresponding menu selection', () => {
   for(const key of ['', '#', '#home', '#unknown', '#blog/../../bad']) assert.equal(routeFor(key),'home');
-  assert.equal(routeFor('#experience'),'about/profile');
-  assert.equal(routeFor('#about/cv'),'about/profile');
+  assert.equal(routeFor('#experience'),'about');
+  assert.equal(routeFor('#about/cv'),'about');
+  assert.equal(routeFor('#about/profile'),'about');
   assert.equal(routeFor('#writing/pact'),'blog/pact');
   assert.equal(sectionFor(routeFor('#blog')),'writing');
   const destinations = new Set(['blog','writing','about/profile','software','research/pact','research/coast',
