@@ -1,25 +1,31 @@
 import voices from './cast-labels.js'
 const names=Object.keys(voices)
+const options=[...names,'random']
 const key='pip.companion.v1'
-function random(except){
-  const choices=names.filter(name=>name!==except)
+function random(...except){
+  const choices=names.filter(name=>!except.includes(name))
   return choices[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*choices.length)]
 }
 function initial(){
   try{
     const name=sessionStorage.getItem(key)
-    if(names.includes(name))return name
+    if(options.includes(name))return name
   }catch{}
   return random()
 }
 export let companion=initial()
 export const validName=name=>names.includes(name)?name:'Pip'
-export const portrait=name=>'/avatars/'+validName(name)+'.svg'
+export const portrait=name=>'/avatars/'+(name==='random'?'random':validName(name))+'.svg'
+// Keep the picker stable. Only an actual character goes into the transcript and model request.
+export function speakerForTurn(previous,replaced){
+  return companion==='random'?random(previous,replaced):companion
+}
 const by=id=>document.getElementById(id)
 const txt=(en,ko)=>document.documentElement.lang==='ko'?ko:en
+export const selectionLabel=()=>companion==='random'?txt('Random','랜덤'):companion
 const dialog=by('cast-dialog'),list=by('cast-list')
 export function choose(name){
-  companion=names.includes(name)?name:random(companion)
+  companion=options.includes(name)?name:random(companion)
   try{sessionStorage.setItem(key,companion)}catch{}
   updateCast()
   if(dialog.open)dialog.close()
@@ -35,26 +41,24 @@ export function updateCast(){
   by('cast-title').textContent=label
   by('close-cast').setAttribute('aria-label',txt('Close','닫기'))
   for(const el of [by('pick-home'),by('pick-chat')]){
-    el.title=label+' · '+companion
+    el.title=label+' · '+selectionLabel()
     el.setAttribute('aria-label',el.title)
     el.querySelector('img').src=portrait(companion)
     el.onclick=openPicker
   }
-  by('current-name').textContent=companion
+  by('current-name').textContent=selectionLabel()
   list.replaceChildren()
-  for(const name of [...names,'']){
+  for(const name of options){
     const el=document.createElement('button')
     el.type='button'
     const img=document.createElement('img')
-    if(name){
-      img.alt='';img.src=portrait(name);el.append(img)
-      el.setAttribute('aria-pressed',String(name===companion))
-    }else el.append(by('shuffle-svg').content.cloneNode(true))
+    img.alt='';img.src=portrait(name);el.append(img)
+    el.setAttribute('aria-pressed',String(name===companion))
     const detail=document.createElement('span')
     const title=document.createElement('b')
-    title.textContent=name||txt('Random','랜덤')
+    title.textContent=name==='random'?txt('Random','랜덤'):name
     const subtitle=document.createElement('small')
-    subtitle.textContent=name?txt(...voices[name]):txt('Surprise me','무작위로 선택')
+    subtitle.textContent=name==='random'?txt('Changes each reply','답변마다 변경'):txt(...voices[name])
     detail.append(title,subtitle);el.append(detail)
     el.onclick=()=>choose(name)
     list.append(el)

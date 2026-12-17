@@ -1,4 +1,4 @@
-import {companion,choose,updateCast,validName,portrait} from './companions.js'
+import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js'
 import {syncPane,currentReading,clearPane,linkMode} from './reading-pane.js'
 import {accept,prepareFiles} from './attachments.js'
 import {renderAnswer} from './markdown.js'
@@ -76,7 +76,11 @@ function status(){
   resume.textContent=active?en('View response →','답변 보기 →'):en('Continue chat →','이어서 대화하기 →')
   by('chat-empty').hidden=!!turns.length
   by('attach').disabled=!!active||preparing
-  input.placeholder=preparing?en('Reading files…','파일 읽는 중…'):files.length?en('Ask or send to summarize','질문하거나 바로 보내 요약하기'):turns.length?en('Message '+companion+'…',companion+'에게 메시지…'):en('Ask '+companion+'…',companion+'에게 질문…')
+  if(preparing)input.placeholder=en('Reading files…','파일 읽는 중…')
+  else if(files.length)input.placeholder=en('Ask or send to summarize','질문하거나 바로 보내 요약하기')
+  else if(companion==='random')input.placeholder=en('Ask anything…','무엇이든 물어보세요…')
+  else if(turns.length)input.placeholder=en('Message '+companion+'…',companion+'에게 메시지…')
+  else input.placeholder=en('Ask '+companion+'…',companion+'에게 질문…')
   by('tab-note').textContent=!canStore?en('Tab storage unavailable. Reloading clears this chat.','저장 공간을 사용할 수 없어 새로고침하면 대화가 사라져요.'):
     files.length?en('Attached files are sent with each message until removed. Reloading removes them.','첨부한 파일은 메시지마다 함께 전송돼요. 새로고침하면 원본이 사라져요.'):
     detached?en('Chat restored. Reattach files to read the originals again.','대화를 복원했어요. 원문을 다시 확인하려면 파일을 첨부해 주세요.'):
@@ -211,14 +215,14 @@ function route(){
   if(chat&&form.parentNode!==by('dock')){
     html.classList.remove('home-entry','section-entry')
     by('dock').append(form)
-    document.title=companion+' · Youngkwon Ko'
+    document.title=selectionLabel()+' · Youngkwon Ko'
     stick=true;requestAnimationFrame(bottom)
   }else if(!chat){
     by('ask').prepend(form)
     if(!location.hash||location.hash==='#home')document.title='Youngkwon Ko — AI/ML Researcher & Software Developer'
   }
   syncPane();toggleMenu(false)
-  if(chat&&!location.hash)document.title=companion+' · Youngkwon Ko'
+  if(chat&&!location.hash)document.title=selectionLabel()+' · Youngkwon Ko'
   status()
 }
 function go(chat){
@@ -269,9 +273,10 @@ async function send(text,retry=false){
   let message=text.trim()
   if(!message&&files.length)message=en('Summarize the attached files and highlight the key findings.','첨부한 파일을 요약하고 핵심 내용을 정리해 줘.')
   if(!message)return
-  if(retry)turns.pop()
+  const replaced=retry?turns.pop()?.companion:undefined
+  const speaker=speakerForTurn(turns.at(-1)?.companion,replaced)
   const history=context(turns,message)
-  const turn={message,companion,files:files.map(f=>f.name),mode,answer:'',sources:[]}
+  const turn={message,companion:speaker,files:files.map(f=>f.name),mode,answer:'',sources:[]}
   const job={turn,controller:new AbortController(),text:''}
   active=job
   turns.push(turn)
@@ -304,11 +309,21 @@ document.addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target!==input&&!document.querySelector('dialog[open]')&&(isChat()||root.dataset.page==='home')){e.preventDefault();input.focus()}
 })
 const dialog=by('reset-dialog')
+function syncCharacter(){
+  if(isChat()&&!location.hash)document.title=selectionLabel()+' · Youngkwon Ko'
+  by('chat-empty').querySelector('img').src=portrait(companion)
+  const random=companion==='random'
+  label(input,random?en('Message a random character','랜덤 캐릭터에게 메시지 보내기'):en('Message '+companion,companion+'에게 메시지 보내기'))
+  dialog.querySelector('p').textContent=random
+    ?en('This clears the conversation and attachments. Random stays on.','이 탭의 대화와 첨부 파일을 지워요. 랜덤 선택은 유지돼요.')
+    :en('This clears the conversation and attachments and picks a new character.','이 탭의 대화와 첨부 파일을 지우고 새 캐릭터를 무작위로 골라요.')
+}
 function reset(){
   sequence++;preparing=false
   if(active){active.controller.abort();active=null}
   mode='auto';detached=false;raw=[];files=[];turns.length=0
-  clearPane();choose()
+  clearPane()
+  if(companion!=='random')choose()
   input.value='';by('files').value='';warn('');paintFiles();modeUI();persist();showTurns();status();input.focus()
 }
 by('new-chat').onclick=()=>{
@@ -319,8 +334,7 @@ dialog.onclose=()=>{if(dialog.returnValue==='clear')reset()}
 by('chat-lang').onclick=()=>root.querySelector('[data-lang="'+en('ko','en')+'"]').click()
 function localize(){
   updateCast()
-  by('chat-empty').querySelector('img').src=portrait(companion)
-  label(input,en('Message '+companion,companion+'에게 메시지 보내기'))
+  syncCharacter()
   syncPane()
   label(by('attach'),en('Attach files · up to 3, 12 MiB total','파일 첨부 · 최대 3개, 총 12MiB'))
   label(by('back-home'),en('Home','홈으로'))
@@ -337,10 +351,8 @@ function localize(){
     ['web',en('Search the web','웹 검색'),'']
   ])button(by('starters'),title,()=>{mode=id;modeUI();input.value=question;status();input.focus()})
   dialog.querySelector('h2').textContent=en('Start a new chat?','새 대화를 시작할까요?')
-  dialog.querySelector('p').textContent=en('This clears the conversation and attachments and picks a new character.','이 탭의 대화와 첨부 파일을 지우고 새 캐릭터를 무작위로 골라요.')
   dialog.querySelector('[value=cancel]').textContent=en('Cancel','취소')
   dialog.querySelector('[value=clear]').textContent=fresh
-  if(isChat())document.title=companion+' · Youngkwon Ko'
   modeUI();paintFiles();showTurns();status()
 }
 const layouts=[...document.querySelectorAll('[data-layout-view]')]
@@ -355,11 +367,6 @@ layouts.forEach(b=>b.onclick=()=>{
   history.replaceState(history.state,'',url)
 })
 if(restored?.lang==='ko'&&isChat())root.querySelector('[data-lang=ko]').click()
-document.addEventListener('companion-change',()=>{
-  if(isChat()&&!location.hash)document.title=companion+' · Youngkwon Ko'
-  by('chat-empty').querySelector('img').src=portrait(companion)
-  label(input,en('Message '+companion,companion+'에게 메시지 보내기'))
-  status()
-})
+document.addEventListener('companion-change',()=>{syncCharacter();status()})
 new MutationObserver(()=>{localize();persist()}).observe(html,{attributes:true,attributeFilter:['lang']})
 layout(html.dataset.layout);route();localize()
