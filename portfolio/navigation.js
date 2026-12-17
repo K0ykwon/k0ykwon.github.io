@@ -167,43 +167,54 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
     const style = root.style;
     const px = (name, number) => style.setProperty('--ykr-' + name, number + 'px');
     px('home-edge',Math.round(.04 * width - inset));
-    let baseHeight;
-    if (compact) {
-      const natural = Math.max(420, Math.ceil(width * .61) + 87);
-      const extra = Math.max(0, Math.min(width * .22, (viewport - natural - 210) * .35));
-      const homeY = natural + Math.floor(extra);
-      px('mobile-top',Math.round(65 + extra * .6));
-      px('cover-x',0);
-      px('cover-width',width);
-      px('menu-home-x',24);
-      px('menu-home-y',homeY);
+    const guide=select('#ask');
+    const stacked=compact || html.dataset.layout==='stack';
+    // Position against the visible lettering, excluding the transparent margins in the SVG.
+    const sheetWidth=compact? width*1.29 : Math.min(frame*(stacked?1.14:1),stacked?1220:1280,
+      Math.max(766,(viewport-(stacked?261:205))/.44));
+    const rowHeight=compact?54:64;
+    const gap=compact?Math.max(18,Math.min(37,viewport*.036)):Math.max(18, Math.min(42,.03*sheetWidth));
+    const menuGap=compact?26:42;
+    const inkHeight=sheetWidth*.438;
+    const blockHeight=inkHeight+gap+rowHeight+(stacked ? menuGap+(compact?132:48) : 0);
+    const inkTop=Math.max(compact?80:74,Math.floor((viewport-blockHeight)/2)-(compact?0:3));
+    const askY=Math.round(inkTop+inkHeight+gap);
+    let coverX=0;
+    if(compact) {
       px('menu-open-x',24);
       px('menu-open-y',62);
-      baseHeight = Math.max(viewport,homeY + 210);
     } else {
-      // Keep the original cover scale. Only short windows need a height constraint.
-      baseHeight = Math.max(490,viewport);
-      const sheetWidth = Math.min(frame,baseHeight * 2.09);
-      // Center the visible artwork and the widest label together, ignoring the
-      // empty ends of the button hit areas. Both languages share the same grid.
-      const labelEnd = Math.max(...links.map(link => {
-        const word = link.querySelector('.ykr-menu-word');
-        return word.offsetLeft + word.offsetWidth;
-      }));
-      const extraGap = Math.min(128, (width - sheetWidth) * .14);
-      const menuOffset = sheetWidth * .792 + extraGap;
-      const firstInk = sheetWidth * 16 / 1586;
-      const start = Math.round(Math.max(-inset, (frame - menuOffset - labelEnd - firstInk) / 2));
-      px('cover-x',start);
-      px('cover-width',sheetWidth * .78);
-      px('menu-home-x',Math.round(start + menuOffset));
-      style.setProperty('--ykr-menu-home-y','calc(' + Math.round(baseHeight / 2 + sheetWidth * .026) + 'px - 50%)');
-
       const sectionHeight = Math.min(Math.max(580,frame * .65),Math.max(frame * .46 + 62,viewport));
       const belowMark = wordmark.offsetTop + wordmark.offsetHeight + 32;
       px('menu-open-x',Math.round(frame * .035));
       px('menu-open-y',Math.round(Math.max(belowMark, sectionHeight - frame * .361)));
+      if(stacked) coverX=Math.round((frame-sheetWidth*.804)/2);
+      else {
+        const labelEnd=Math.max(...links.map(link => {
+          const word=link.querySelector('.ykr-menu-word');
+          return word.offsetLeft+word.offsetWidth;
+        }));
+        const menuOffset=sheetWidth*.795+Math.min(128,(width-sheetWidth)*.14);
+        coverX=Math.round(Math.max(-inset,(frame-menuOffset-labelEnd-sheetWidth*.01)/2));
+        px('menu-home-x',Math.round(coverX+menuOffset));
+        style.setProperty('--ykr-menu-home-y','calc('+Math.round(inkTop+inkHeight*.55)+'px - 50%)');
+      }
     }
+    px('cover-x',coverX);
+    px('cover-width',compact?width:sheetWidth*.78);
+    px('sheet-top',Math.round(inkTop-sheetWidth*.155));
+    px('guide-top',askY);
+    px('guide-x',compact?24:Math.round(coverX+sheetWidth*.042));
+    const guideWidth=compact?width-48:Math.round(sheetWidth*.722);
+    px('guide-width',guideWidth);
+    px('guide-line',rowHeight);
+    px('row-type',Math.min(25,Math.max(16,guideWidth*.028)));
+    const guideHeight=guide.offsetHeight || rowHeight;
+    if(stacked) {
+      px('menu-home-x',compact?24:Math.round(coverX+sheetWidth*.042));
+      px('menu-home-y',askY+guideHeight+menuGap);
+    }
+    const baseHeight=Math.ceil(Math.max(viewport,askY+guideHeight+(stacked?menuGap+(compact?132:48):0)+78));
     px('scene-base',baseHeight);
     const top = parseFloat(getComputedStyle(main).top) || 0;
     const height = current === 'home' ? baseHeight : Math.max(viewport,top + main.getBoundingClientRect().height + 64,
@@ -377,7 +388,7 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
     }
     setTitle();
     status.textContent = initial ? '' : viewName(name);
-    const scrollY = restore ? (positions.get(entry) || 0) : 0;
+    const scrollY = location.pathname==="/chat" ? (history.state?.pipOffset || 0) : restore ? (positions.get(entry) || 0) : 0;
     reader.classList.toggle('swap',reading && switching);
     if (reading) showReader(path,scrollY,{restore});
     if (path === 'writing') showArchive(scrollY);
@@ -401,6 +412,7 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
       location.hash = path;
     }
     render(path,entry);
+    if (location.pathname==='/chat') window.dispatchEvent(new Event('pip-section'));
   }
 
   function readHistory(initial=false) {
@@ -422,11 +434,12 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
     navigate(path);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && current !== 'home' && !event.defaultPrevented) {
+    if (event.key === 'Escape' && location.pathname!=='/chat' && current !== 'home' && !event.defaultPrevented) {
       event.preventDefault();
       navigate('home');
     }
   });
+  window.addEventListener('pip-route', () => readHistory());
   window.addEventListener('popstate', () => readHistory());
   window.addEventListener('hashchange', () => readHistory());
   window.addEventListener('pageshow', event => { if (event.persisted) readHistory(); });
@@ -499,6 +512,11 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
     if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
     const index = links.indexOf(event.target.closest('.ykr-menu-item'));
     if(index < 0) return;
+    if (current==='home' && root.clientWidth>620 && html.dataset.layout==='stack' && ['ArrowUp','ArrowDown'].includes(event.key)) {
+      event.preventDefault();
+      select('#question').focus();
+      return;
+    }
     const columns = current === 'home' ? 2 : 3;
     const step = root.clientWidth<=620 && ['ArrowUp','ArrowDown'].includes(event.key) ? columns : 1;
     const direction = ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1;
@@ -521,8 +539,10 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
       if (entry.contentRect.width !== width) { width = entry.contentRect.width; queueMeasure(); }
     }).observe(root);
     new ResizeObserver(queueMeasure).observe(main);
+    new ResizeObserver(queueMeasure).observe(select('#ask'));
   }
   window.addEventListener('resize',queueMeasure);
+  root.addEventListener('guide-layout',measure);
   root.querySelectorAll('details').forEach(item => item.addEventListener('toggle',queueMeasure));
   syncMotion();
   // English starts every document. The current choice follows in-page navigation.
