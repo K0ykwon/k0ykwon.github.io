@@ -5,7 +5,9 @@ export function routeFor(hash) {
   if (path === 'experience' || path === 'about/cv' || path === 'about/profile') {
     return 'about/profile';
   }
-  if (path === 'blog' || /^(research|blog)\/[a-z0-9_-]+$/.test(path)) return path;
+  if (path === 'blog') return 'writing';
+  if (/^(research|blog)\/[a-z0-9_-]+$/.test(path)) return path;
+  if (/^(blog|writing)\/[a-z0-9_-]+\/section\/[a-z0-9_-]+$/.test(path)) return path.replace(/^writing\//, 'blog/');
   if (/^research\/[a-z0-9_-]+\/demo$/.test(path)) return path;
   if (/^writing\/[a-z0-9_-]+$/.test(path)) return path.replace('writing/', 'blog/');
   return sections.has(path) ? path : 'home';
