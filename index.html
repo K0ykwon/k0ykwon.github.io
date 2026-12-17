@@ -23,7 +23,7 @@
   </script>
   <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg?v=20261215-sway" fetchpriority="high">
   <link rel="stylesheet" href="portfolio/portfolio.css?v=20261216-polish">
-  <link rel="stylesheet" href="portfolio/about.css?v=20261217-copy">
+  <link rel="stylesheet" href="portfolio/about.css?v=20261217-restore">
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
   <link rel="stylesheet" href="portfolio/review-sketches.css?v=polish">
@@ -72,8 +72,14 @@
         <h1 id="ykr-about-title" class="ykr-title-art ykr-title-about"><span class="ykr-a11y">About</span></h1>
         <div class="ykr-body about-overview" data-content-localized>
           <div class="ykr-about-intro">
-            <h2 data-ko="고영권">Youngkwon Ko</h2>
-            <p class="about-tagline" data-ko="미묘한 변화, 뚜렷이 다른 결과.">Subtle perturbations, distinct outcomes.</p>
+            <div class="about-identity">
+              <img class="about-portrait" src="assets/youngkwon-ko.jpg" alt="Portrait of Youngkwon Ko" width="1536" height="1536" loading="lazy" decoding="async">
+              <div>
+                <h2 data-ko="고영권">Youngkwon Ko</h2>
+                <p class="about-tagline" data-ko="미묘한 변화, 뚜렷이 다른 결과.">Subtle perturbations, distinct outcomes.</p>
+                <p class="about-identity-role" data-ko="AI·ML 연구 및 소프트웨어 개발">AI / ML research &amp; software development</p>
+              </div>
+            </div>
             <p data-ko="정보를 얼마나 줄여도 중요한 단서가 남을까요? 초분광 영상 압축부터 양자 최적화까지, 이 질문을 작은 실험과 직접 조작할 수 있는 소프트웨어로 탐구합니다.">How much information can we leave out and still keep what matters? I explore that question through experiments in image compression and quantum optimization, and build tools that let others try the ideas.</p>
           </div>
           <section class="about-block" aria-labelledby="about-education-title">
@@ -97,7 +103,9 @@
                 <div class="about-record-body">
                   <h3 data-ko="대한민국 해군">Republic of Korea Navy</h3>
                   <p class="about-role" data-ko="인공지능개발병">Artificial Intelligence Specialist</p>
-                  <p class="about-description" data-ko="응용 AI를 연구·개발합니다. 임무 기반 초분광 영상 전송 프레임워크를 개발했고, 국방과학연구소(ADD)와 초분광 위성 시스템 관련 연구 논의에 참여했습니다.">Applied AI research and development, including a framework for mission-aware hyperspectral image transmission and research discussions on hyperspectral satellite systems with the Agency for Defense Development (ADD).</p>
+                  <p class="about-description" data-ko="AI 개발병으로 응용 AI를 연구·개발하고 있습니다. 오토인코더 압축과 스펙트럼 패치 우선순위 선정을 이용한 임무 기반 초분광 영상 전송 프레임워크를 개발했습니다.">Applied AI research and development as an AI-specialized enlisted service member, including a mission-aware hyperspectral image transmission framework using autoencoder compression and spectral patch prioritization.</p>
+                  <p class="about-description" data-ko="국방과학연구소(ADD)와 협력해 초분광 위성 시스템 관련 기술 연구와 논의에 참여하고 있습니다.">Participating in technical research and discussions on hyperspectral satellite systems in collaboration with the Agency for Defense Development (ADD).</p>
+                  <p class="about-description" data-ko="전역 예정: 2027년 8월.">Expected service completion: August 2027.</p>
                 </div>
               </li>
               <li class="about-record" id="about-root-education">
@@ -105,7 +113,8 @@
                 <div class="about-record-body">
                   <h3>Root Education</h3>
                   <p class="about-role" data-ko="공동 창업자">Co-founder</p>
-                  <p class="about-description" data-ko="입시 콘텐츠를 구조화하는 AI 교육 플랫폼을 공동 창업하고, 학습 기능과 프런트엔드를 Next.js와 TypeScript로 개발했습니다.">Co-founded an AI platform for organizing admissions content, and developed learning features and the frontend with Next.js and TypeScript.</p>
+                  <p class="about-description" data-ko="입시 분야 인플루언서 콘텐츠를 체계적인 학습 환경으로 구성하는 AI 교육 플랫폼을 공동 창업했습니다.">Co-founded an AI-powered education platform organizing admissions-focused influencer content into a structured learning environment.</p>
+                  <p class="about-description" data-ko="AI 학습 지원 기능을 개발하고, Next.js 및 TypeScript를 사용한 제품 설계와 프런트엔드 개발에 참여했습니다.">Developed AI-assisted learning features and contributed to product design and frontend development with Next.js and TypeScript.</p>
                 </div>
               </li>
               <li class="about-record" id="about-little-samo">
@@ -113,7 +122,8 @@
                 <div class="about-record-body">
                   <h3>Little Samo</h3>
                   <p class="about-role" data-ko="계약직 소프트웨어 개발자">Contract Software Developer</p>
-                  <p class="about-description" data-ko="인스타그램 인플루언서 탐색 도구 SamoAI-InstagramTracker를 개발하고, SamoAI 엔진과 CLI를 유지보수했습니다.">Built SamoAI-InstagramTracker for influencer discovery and helped maintain the SamoAI engine and CLI.</p>
+                  <p class="about-description" data-ko="SamoAI 멀티에이전트 프레임워크를 기반으로 인스타그램 인플루언서 탐색 및 데이터 수집 도구 SamoAI-InstagramTracker를 개발했습니다.">Developed SamoAI-InstagramTracker, an AI-powered Instagram influencer discovery and data collection application built on the SamoAI multi-agent framework.</p>
+                  <p class="about-description" data-ko="SamoAI 엔진과 CLI 기반 에이전트 채팅 인터페이스 유지보수에 참여했습니다.">Contributed to maintenance of the SamoAI engine and its CLI-based agent chat interface.</p>
                 </div>
               </li>
               <li class="about-record" id="about-yonsei-medisys-lab">
@@ -121,7 +131,8 @@
                 <div class="about-record-body">
                   <h3 data-ko="연세대학교 Medisys Lab">Yonsei Medisys Lab</h3>
                   <p class="about-role" data-ko="연구 인턴">Research Intern</p>
-                  <p class="about-description" data-ko="품질 평가가 달린 CT 영상 11,200장으로 EfficientNet, ViT, TinyViT, ManiQA를 비교했습니다. 품질 평가 모델을 저선량 CT 잡음 제거에 활용하는 방법도 연구했습니다.">Evaluated EfficientNet, ViT, TinyViT, and ManiQA on 11,200 human-rated CT images and explored using the assessment model to guide low-dose CT denoising.</p>
+                  <p class="about-description" data-ko="MOS 품질 주석이 있는 CT 이미지 11,200장으로 저선량 CT 영상 품질 평가를 연구하고, EfficientNet, ViT, TinyViT, ManiQA를 학습·평가했습니다.">Researched low-dose CT image quality assessment with 11,200 MOS-annotated images, training and evaluating EfficientNet, ViT, TinyViT, and ManiQA.</p>
+                  <p class="about-description" data-ko="영상 품질 평가 모델을 보상 신호로 사용하는 CT 잡음 제거 미세조정 방법을 연구했습니다.">Investigated CT denoising fine-tuning with an image quality assessment model as a reward signal.</p>
                 </div>
               </li>
               <li class="about-record" id="about-creaiit">
@@ -129,7 +140,8 @@
                 <div class="about-record-body">
                   <h3>Creai+it</h3>
                   <p class="about-role" data-ko="AI 창업학회 공동 운영">Co-leader · AI Startup Club</p>
-                  <p class="about-description" data-ko="AI 서사 개발 도구 Somni, 법률 문서 분석 도구 Miney 등 AI 제품 개발을 이끌고, Upstage와 Solar 기반 문서 처리 시스템을 개발하고 2025 AGI Agent Hackathon에 참가했습니다.">Led AI product development, including the narrative tool Somni and the legal document tool Miney, collaborated with Upstage on Solar-based document processing, and participated in the 2025 AGI Agent Hackathon.</p>
+                  <p class="about-description" data-ko="문서 지능, 법률 AI, 보조공학, 생성형 AI 분야의 제품 개발을 이끌었습니다. AI 서사 개발 시스템 Somni와 법률 문서 분석·판례 검색 시스템 Miney 등을 개발했습니다.">Led AI product development across document intelligence, legal AI, assistive technology, and generative AI. Projects included Somni, an AI-assisted narrative development system, and Miney, a legal document analysis and case-retrieval system.</p>
+                  <p class="about-description" data-ko="Upstage와 Solar 기반 지능형 문서 처리 시스템을 개발하고 2025 AGI Agent Hackathon에 참가했습니다.">Collaborated with Upstage on a Solar-based intelligent document processing system and participated in the 2025 AGI Agent Hackathon.</p>
                 </div>
               </li>
             </ol>
@@ -172,6 +184,12 @@
               <div><dt data-ko="개발">Development</dt><dd>React, Next.js, Git, Linux</dd></div>
             </dl>
           </section>
+          <div class="about-profiles" role="group" aria-label="Personal profiles">
+            <a class="cursor-interaction" href="mailto:yko081524@yonsei.ac.kr" data-ko="이메일">Email</a>
+            <a class="cursor-interaction" href="https://github.com/K0ykwon" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="cursor-interaction" href="https://www.linkedin.com/in/youngkwon-ko-355984390/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a class="cursor-interaction" href="https://orcid.org/0009-0002-2721-1329" target="_blank" rel="noopener noreferrer">ORCID</a>
+          </div>
           <div class="ykr-action-row about-actions"><a class="ykr-red cursor-interaction" href="assets/cv/youngkwon-ko-cv.pdf" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF</a><button type="button" class="ykr-text-button cursor-interaction" data-go="contact" data-ko="연락하기">Get in touch</button></div>
         </div>
       </section>
