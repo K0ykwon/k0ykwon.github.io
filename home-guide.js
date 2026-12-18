@@ -1,4 +1,4 @@
-import {companion,choose,rotateHome,finishPreview,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-rotate'
+import {companion,choose,redrawHome,finishPreview,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-reload'
 import {syncPane,currentReading,clearPane,linkMode,previewQuestionPage,rememberReadingPosition} from './reading-pane.js?v=20261218-ask'
 import {askedPage,routeFor} from './portfolio/routes.js?v=20261218-ask'
 import {accept,prepareFiles} from './attachments.js'
@@ -464,28 +464,7 @@ layouts.forEach(b=>b.onclick=()=>{
 if(restored?.lang==='ko'&&isChat())root.querySelector('[data-lang=ko]').click()
 document.addEventListener('companion-change',()=>{syncCharacter();status()})
 new MutationObserver(()=>{localize();persist()}).observe(html,{attributes:true,attributeFilter:['lang']})
-layout(html.dataset.layout);route();localize()
-
-
-// Rotate only while the home composer is idle. Keep the visible speaker while typing.
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-let rotationTimer
-function syncHomeRotation(){
-  clearInterval(rotationTimer)
-  if(isChat() || root.dataset.page!=='home'){
-    finishPreview()
-    return
-  }
-  if(document.hidden || reducedMotion.matches || root.classList.contains('mascots-paused'))return
-  rotationTimer=setInterval(()=>{
-    if(active || preparing || files.length || input.value || form.matches(':focus-within') ||
-       form.matches(':hover') || document.querySelector('dialog[open]'))return
-    rotateHome()
-  },5000)
+if(!isChat() && routeFor(location.hash)==='home' && performance.getEntriesByType('navigation')[0]?.type==='reload'){
+  redrawHome(turns.length>0)
 }
-new MutationObserver(syncHomeRotation).observe(root,{attributes:true,attributeFilter:['data-page','class']})
-document.addEventListener('visibilitychange',syncHomeRotation)
-reducedMotion.addEventListener('change',syncHomeRotation)
-window.addEventListener('pip-route',syncHomeRotation)
-window.addEventListener('popstate',syncHomeRotation)
-syncHomeRotation()
+layout(html.dataset.layout);route();localize()

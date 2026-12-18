@@ -19,16 +19,16 @@ function initial(){
   return saveSelection(random())
 }
 export let companion=initial()
-let pinned=false
-try{ pinned=sessionStorage.getItem(key+'.pinned')===companion }catch{}
 let beforePreview=null
 
-// Browsing the home page must not change the speaker of a resumed chat.
-export function rotateHome(){
-  if(pinned || companion==='random' || dialog.open)return
-  beforePreview ??= companion
-  companion=random(companion)
-  refresh()
+// A home reload can offer someone new without replacing an ongoing conversation.
+export function redrawHome(hasConversation){
+  let last
+  try{last=sessionStorage.getItem(key+'.home')}catch{}
+  beforePreview=hasConversation?companion:null
+  companion=random(companion,last)
+  if(!hasConversation)saveSelection(companion)
+  try{sessionStorage.setItem(key+'.home',companion)}catch{}
 }
 export function finishPreview(sent=false){
   if(!beforePreview)return
@@ -49,12 +49,7 @@ export const selectionLabel=()=>companion==='random'?txt('Random','랜덤'):comp
 const dialog=by('cast-dialog'),list=by('cast-list')
 export function choose(name){
   beforePreview=null
-  pinned=options.includes(name)
-  companion=saveSelection(pinned?name:random(companion))
-  try{
-    if(pinned)sessionStorage.setItem(key+'.pinned',companion)
-    else sessionStorage.removeItem(key+'.pinned')
-  }catch{}
+  companion=saveSelection(options.includes(name)?name:random(companion))
   if(dialog.open)dialog.close()
   refresh()
 }
