@@ -1,26 +1,23 @@
 const key='portfolio.about.portrait';
-const modes=new Set(['photo','character']);
 
-export function mountPortraitToggle(root,storage) {
-  const buttons=[...root.querySelectorAll('[data-portrait-mode]')];
-  const images=[...root.querySelectorAll('[data-portrait-image]')];
-  const controls=root.querySelector('.about-portrait-switch');
-  if (!controls || buttons.length!==2 || images.length!==2) return;
-  function select(mode) {
-    if (!modes.has(mode)) return;
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.portraitMode===mode));
-    for (const image of images) image.hidden=image.dataset.portraitImage!==mode;
+export function mountPortraitToggle(button,storage) {
+  const photo=button.querySelector('[data-portrait-image="photo"]');
+  const character=button.querySelector('[data-portrait-image="character"]');
+  if (!photo || !character) return;
+
+  function showCharacter(visible) {
+    photo.hidden=visible;
+    character.hidden=!visible;
+    button.setAttribute('aria-pressed',String(visible));
   }
-  let initial='photo';
-  try { initial=storage?.getItem(key)||initial; } catch {}
-  select(modes.has(initial)?initial:'photo');
-  controls.hidden=false;
-  controls.addEventListener('click',event=>{
-    const button=event.target.closest('button[data-portrait-mode]');
-    if (!button || !buttons.includes(button)) return;
-    const mode=button.dataset.portraitMode;
-    select(mode);
-    try { storage?.setItem(key,mode); } catch {}
+
+  let saved;
+  try { saved=storage?.getItem(key); } catch {}
+  showCharacter(saved==='character');
+  button.addEventListener('click',()=>{
+    const next=character.hidden;
+    showCharacter(next);
+    try { storage?.setItem(key,next?'character':'photo'); } catch {}
   });
 }
 

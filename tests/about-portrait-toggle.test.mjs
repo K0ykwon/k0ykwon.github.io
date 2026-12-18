@@ -4,31 +4,45 @@ import {readFileSync} from 'node:fs';
 import {mountPortraitToggle} from '../portfolio/portrait-toggle.js';
 
 function instantiate(storage) {
- const buttons=['photo','character'].map(p=>({dataset:{portraitMode:p},attrs:{},setAttribute(n,v){this.attrs[n]=v;}}));
- const images=['photo','character'].map(p=>({dataset:{portraitImage:p},hidden:undefined}));
- const controls={hidden:true,addEventListener(_,handler){this.click=handler;}};
- mountPortraitToggle({querySelectorAll(q){return q==='[data-portrait-mode]'?buttons:images;},querySelector(){return controls;}},storage);
- return {buttons,images,controls,click(i){controls.click({target:{closest(){return buttons[i];}}});}};
+ const photo={}, character={};
+ const button={
+  querySelector(q){return {'[data-portrait-image="photo"]':photo,'[data-portrait-image="character"]':character}[q];},
+  setAttribute(k,v){this[k]=v;},
+  addEventListener(k,listener){this[k]=listener;}
+ };
+ mountPortraitToggle(button,storage);
+ return {button,check(illustrated){
+  assert.equal(photo.hidden,illustrated);
+  assert.equal(character.hidden,!illustrated);
+  assert.equal(button['aria-pressed'],String(illustrated));
+ }};
 }
-test('Photo is the default, either mode toggles in place, and the choice persists',()=>{
+
+test('Activating the same portrait toggles both ways and restores the last choice',()=>{
  const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
  const a=instantiate(storage);
- assert.equal(a.controls.hidden,false);
- assert.deepEqual(a.images.map(x=>x.hidden),[false,true]);
- a.click(1);
- assert.deepEqual(a.buttons.map(x=>x.attrs['aria-pressed']),['false','true']);
- assert.deepEqual(a.images.map(x=>x.hidden),[true,false]);
+ a.check(false);
+ a.button.click();
+ a.check(true);
+ assert.equal(data.get('portfolio.about.portrait'),'character');
  const b=instantiate(storage);
- assert.deepEqual(b.images.map(x=>x.hidden),[true,false]);
- b.click(0);
- assert.deepEqual(b.buttons.map(x=>x.attrs['aria-pressed']),['true','false']);
- assert.deepEqual(b.images.map(x=>x.hidden),[false,true]);
+ b.check(true);
+ b.button.click();
+ b.check(false);
+ assert.equal(data.get('portfolio.about.portrait'),'photo');
 });
-test('A blocked preference store does not stop image switching',()=>{
- const a=instantiate({getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}});
- a.click(1);
- assert.deepEqual(a.images.map(x=>x.hidden),[true,false]);
+
+test('The portrait still works with missing, invalid or blocked storage',()=>{
+ for (const storage of [undefined,{getItem:()=>'unknown'},{getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}}]){
+  const view=instantiate(storage);
+  view.check(false);
+  for(let i=0;i<10;i++){
+   view.button.click();
+   view.check(i%2===0);
+  }
+ }
 });
+
 test('The illustrated avatar uses the existing portrait paths, not a new character',()=>{
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const home=read('portfolio/art/home.svg'),portrait=read('portfolio/art/about-portrait.svg'),html=read('index.html');
@@ -39,6 +53,9 @@ test('The illustrated avatar uses the existing portrait paths, not a new charact
  }
  assert.doesNotMatch(portrait,/<style|<script|<image|id="role"/);
  assert.match(html,/data-portrait-image="character" hidden/);
- assert.match(html,/data-portrait-mode="photo"[^>]*aria-pressed="true"/);
- assert.match(html,/data-portrait-mode="character"[^>]*aria-pressed="false"/);
+ const button=html.match(/<button type="button"[^>]*data-portrait-toggle[^>]*>[\s\S]*?<\/button>/)[0];
+ assert.match(button,/aria-pressed="false"/);
+ assert.equal(button.match(/<img /g).length,2);
+ assert.doesNotMatch(button,/\btitle=|<svg/);
+ assert.doesNotMatch(html,/data-portrait-mode|about-portrait-switch|about-portrait-stack/);
 });
