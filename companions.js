@@ -12,20 +12,13 @@ function random(...except){
 
 // A page visit previews a local speaker without changing the open conversation.
 export function pagePicker(){
-  const previous=new Map()
-  let current
-  return (path,section,cast)=>{
-    if(!cast.length){current=null;return null}
+  let current, speaker
+  return (path,cast)=>{
     if(current!==path){
-      const storageKey=key+'.page.'+section
-      let last=previous.get(section)
-      try{last=sessionStorage.getItem(storageKey) || last}catch{}
-      const choices=cast.filter(name=>name!==last)
-      previous.set(section,draw(choices.length?choices:cast))
-      try{sessionStorage.setItem(storageKey,previous.get(section))}catch{}
       current=path
+      speaker=cast.length?draw(cast):null
     }
-    return previous.get(section)
+    return speaker
   }
 }
 function saveSelection(name){

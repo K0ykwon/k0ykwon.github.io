@@ -1,4 +1,4 @@
-import {companion,choose,pagePicker,redrawHome,finishPreview,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-pagecast'
+import {companion,choose,pagePicker,redrawHome,finishPreview,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-localcast'
 import {syncPane,currentReading,clearPane,linkMode,previewQuestionPage,rememberReadingPosition} from './reading-pane.js?v=20261218-ask'
 import {voices as mascots} from './portfolio/characters/lines.js?v=visits'
 import {askedPage,routeFor,sectionFor} from './portfolio/routes.js?v=20261218-ask'
@@ -263,7 +263,7 @@ function syncPageSpeaker(){
   const panel=by('ykr-panel-'+section)
   const cast=panel ? [...panel.querySelectorAll('.character-button[data-mascot]')]
     .map(button=>mascots[button.dataset.mascot]?.name).filter(Boolean) : []
-  const name=pickPageSpeaker(path,section,cast)
+  const name=pickPageSpeaker(path,cast)
   pageChat.hidden=!name
   if(name){
     pageChat.querySelector('img').src=portrait(name)
