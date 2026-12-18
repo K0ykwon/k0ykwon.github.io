@@ -53,7 +53,7 @@ function layout(key,flow,t) {
   const control=(id,label)=>`<button type="button" data-action="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`;
   return `<div class="tm-frame" data-content-localized>
     <div class="tm-tools">
-      <b>${flow.title}</b><span data-progress></span>
+      <b>${flow.title}</b><span class="tm-hint">${t('노드를 선택해 연결을 살펴보세요','Select a node to trace its connections')}</span><span data-progress></span>
       ${control('prev',t('이전 단계','Previous step'))}${control('play',t('순서대로 재생','Play steps'))}${control('next',t('다음 단계','Next step'))}
       ${control('expand',t('크게 보기','Expand diagram'))}
     </div>
@@ -82,7 +82,7 @@ function layout(key,flow,t) {
 export function wirePath(a,b,type,width,height) {
   if(type==='loop'||type==='reuse') {
     const y=height-13;
-    if(b.x>a.x) {
+    if(type==='reuse' && a.y>b.y) {
       const x=width-10;
       return [`M${a.x} ${a.bottom} V${y-7} q0 7 7 7 H${x-7} q7 0 7 -7 V${b.y+7} q0 -7 -7 -7 H${b.right+2}`,'left'];
     }
@@ -130,6 +130,7 @@ export function mountTraining(container,language,saved) {
   const html=layout(key,flow,t);
   root.removeAttribute('tabindex');
   root.className='training-map';
+  root.id=diagrams[key]+'-flow';
   root.setAttribute('role','group');
   root.setAttribute('aria-label',flow.title+' · '+t('학습 순서','Training sequence'));
   root.innerHTML=html;
@@ -166,7 +167,6 @@ export function mountTraining(container,language,saved) {
       $('[data-verdict]').textContent=state.match?t('A = A  ·  SFT 데이터에 포함','A = A  ·  Keep for SFT'):t('B ≠ A  ·  이번 학습에서 제외','B ≠ A  ·  Discard this round');
       badge('decision',value?'B':'A');
       badge('check',value?'B ≠ A':'A = A');
-
     } else {
       all('[data-input=bit]').forEach(b=>{
         const hit=!!(value & +b.dataset.value);
@@ -249,10 +249,12 @@ export function mountTraining(container,language,saved) {
   }
   function collapse(){
     root.insertBefore(frame,dialog);
+    root.style.removeProperty('min-height');
     setIcon(expand,'expand',t('크게 보기','Expand diagram'));
     expand.focus({preventScroll:true});
   }
   on(dialog,'close',collapse);
+  on(dialog,'keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
   on(root,'click',event=>{
     const b=event.target.closest('button');
     if(!b) return;
@@ -263,6 +265,7 @@ export function mountTraining(container,language,saved) {
     if(b===expand){
       if(dialog.open) dialog.close();
       else {
+        root.style.minHeight=frame.offsetHeight+'px';
         dialog.append(frame);
         setIcon(expand,'close',t('닫기','Close'));
         dialog.showModal();

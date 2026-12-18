@@ -49,7 +49,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     const version=++archiveVersion;
     archive.setAttribute('aria-busy','true');
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261218-flow'),loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261218-map2'),loadReaderStyles()]);
       archiveModule ??= library.preparePage('blog');
       const prepare = await archiveModule;
       if (version!==archiveVersion || lang!==html.lang) return;
@@ -81,7 +81,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
         'assets/vendor/katex/katex.min.css', 'blog/blog.css',
         'content/research/historical-battle-records/demo.css',
         'content/research/articles.css', 'portfolio/reader.css?v=20261218-sort',
-        'blog/training-flow.css?v=20261218-flow'
+        'blog/training-flow.css?v=20261218-map2'
       ];
       styleReady = Promise.all(styles.map(href => new Promise(resolve => {
         const link = document.createElement('link');
@@ -278,6 +278,15 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     }
   }
 
+  function revealTrainingDiagram() {
+    if (location.hash !== '#' + currentPath + '/section/training') return;
+    const diagram = content.querySelector('[data-training]');
+    if (!diagram) return;
+    const box = diagram.getBoundingClientRect();
+    const offset = Math.max(root.clientWidth <= 630 ? 68 : 16, (innerHeight - box.height) / 2);
+    window.scrollBy({top:box.top - offset,behavior:'instant'});
+  }
+
   async function showReader(path, scrollY, {translating=false, restore=false} = {}) {
     const version = ++readerVersion;
     const lang = html.lang;
@@ -293,7 +302,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261218-flow'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261218-map2'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;
@@ -326,6 +335,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
           focus(example);
         }
       }
+      if (!translating && !scrollY) revealTrainingDiagram();
       if (translating) fadeCopy(content);
     } catch (error) {
       if (version !== readerVersion) return;
@@ -422,7 +432,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     serial = Math.max(serial,entry);
     // Keep the existing reader mounted while asking about it.
     const path = askedPage(location) || routeFor(location.hash);
-    if (!initial && path === currentPath) return;
+    if (!initial && path === currentPath) { revealTrainingDiagram(); return; }
     render(path,entry,{restore:!initial, initial});
   }
 

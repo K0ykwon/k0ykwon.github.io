@@ -30,7 +30,7 @@ export async function preparePage(path) {
     import('../blog/ui.js?v=20261218-sort'),
     import('../blog/localization.js?v=20261218-read'),
     import('../i18n.js?v=20261031-content-folders'),
-    /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-flow') : null
+    /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-map2') : null
   ]);
   return (lang,options) => {
     if (lang !== locale.getLanguage()) locale.setLanguage(lang);
@@ -65,8 +65,10 @@ export async function preparePage(path) {
 
 const controls = ':is([data-demo],[data-research-demo]) :is(input,select), [data-blog-search]';
 export function captureState(content) {
-  const flow = content.querySelector('[data-training]')?.dataset;
-  const anchor = [...content.querySelectorAll('.article-section, .article-demo, .article-code, .hbr-demo, .research-demo')]
+  const diagram = content.querySelector('[data-training]');
+  const flow = diagram?.dataset;
+  const box = diagram?.getBoundingClientRect();
+  const anchor = box && box.top < innerHeight * .65 && box.bottom > 100 ? diagram : [...content.querySelectorAll('.article-section, .article-demo, .article-code, .hbr-demo, .research-demo')]
     .find(el => el.getBoundingClientRect().bottom > 80 && el.getBoundingClientRect().top < innerHeight);
   return {
     training:flow && {key:flow.training,current:flow.current,value:Number(flow.value)},

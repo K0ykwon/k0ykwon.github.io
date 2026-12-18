@@ -34,8 +34,10 @@
   padding:5px clamp(8px,2.4cqw,20px);
 }
 .training-map .tm-tools { border-bottom:1px solid var(--tm-rule); }
-.training-map .tm-tools b { font-size:17px; letter-spacing:-.035em; margin-right:auto; }
+.training-map .tm-tools b { font-size:17px; letter-spacing:-.035em; }
+.training-map .tm-hint { color:var(--tm-muted); font-size:13px; margin-left:10px; }
 .training-map [data-progress] {
+  margin-left:auto;
   color:var(--tm-muted);
   font:12px ui-monospace,monospace;
   margin-right:6px;
@@ -219,6 +221,7 @@
 }
 @container (max-width:624px) {
   .training-map .tm-tools { gap:1px; }
+  .training-map .tm-hint { display:none; }
   .training-map .tm-tools b { font-size:16px; }
   .training-map .tm-wide { display:none; }
   .training-map .tm-short { display:inline; }
@@ -234,11 +237,12 @@
 }
 @container (max-width:385px) {
   .training-map [data-progress] { display:none; }
-  .training-map .tm-tools b { font-size:14px; }
+  .training-map .tm-tools b { font-size:14px; margin-right:auto; }
   .training-map .tm-tools [data-action] { width:36px; height:36px; }
   .training-map [data-action=expand] { margin-left:2px; }
   .training-map .tm-stage-label,.training-map .tm-node { font-size:12px; }
   .training-map .tm-map { column-gap:20px; padding-inline:19px; }
+  .training-map .tm-node > span { max-width:100%; }
   .training-map .tm-node small { font-size:11px; }
   .training-map .tm-odds > div:first-child { font-size:12px; }
   .training-map .tm-odds [data-odds] { font-size:11.5px; }

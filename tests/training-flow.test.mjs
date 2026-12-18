@@ -80,3 +80,18 @@ test('The actual reader exposes each training figure at its original location',a
     assert.doesNotMatch(html,/<pre\b|data-demo=|\.pdf" download/);
   }
 });
+
+test('Reused weights enter the correct node without crossing downstream model boxes',()=>{
+  const base={left:30, x:130, y:90, bottom:120};
+  const student={x:405, y:280, right:505, bottom:310};
+  const [path,side]=wirePath(base,student,'reuse',820,345);
+  assert.equal(side,'up');
+  assert.ok(path.startsWith('M30 90 H'));
+  assert.ok(path.endsWith('V312'));
+  const sft={...base, y:280, bottom:310};
+  const policy={...student,y:90,right:790};
+  const [reuse,dir]=wirePath(sft,policy,'reuse',820,345);
+  assert.equal(dir,'left');
+  assert.ok(reuse.startsWith('M130 310 V'));
+  assert.ok(reuse.endsWith('H792'));
+});
