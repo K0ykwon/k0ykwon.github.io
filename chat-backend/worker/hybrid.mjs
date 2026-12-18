@@ -214,6 +214,31 @@ function prioritizePage(index,records,reading,scores,lang){
   return [{title:opened.title,url:reading,text},...records.filter(d=>d.url!==reading)].slice(0,7)
 }
 
+// Limit both rankers before their top-seven cutoff for single-post recommendations.
+// Otherwise many weak newsletter matches can crowd every post out of the candidate set.
+const blogViews=new WeakMap()
+function candidateView(index,query){
+  if(!/(?:게시글|블로그|포스트|포스팅|글을|글이|글 한|글 추천|\b(?:articles?|posts?|blog)\b)/i.test(query)
+    || !/추천|찾아|다룬|한 편|소개|읽을|\b(?:find|suggest|recommend|relevant|read|which)\b/i.test(query)
+    || /뉴스|소식지|논문|목록|전체|archive|all posts|newsletter|paper|latest|recent|최신|최근/i.test(query))return index
+  if(!blogViews.has(index.corpus)){
+    const positions=[],corpus=[],chunks=[],ids=new Set()
+    index.corpus.forEach((doc,i)=>{
+      if(!doc.href.startsWith('#blog/'))return
+      corpus.push(doc)
+      ids.add(doc.id)
+      positions.push(i)
+    })
+    index.chunks.forEach((part,i)=>{
+      if(!ids.has(part.id))return
+      chunks.push(part)
+      positions.push(index.corpus.length+i)
+    })
+    blogViews.set(index.corpus,corpus.length?{corpus,chunks,positions}:null)
+  }
+  return blogViews.get(index.corpus)??index
+}
+
 export function createSearch(fallback,retrieve,fuse){
   let cached
   return async function search(env,query,prior,reading,lang,context){
@@ -225,17 +250,14 @@ export function createSearch(fallback,retrieve,fuse){
         index=cached
       }catch(error){diagnostic('cache',error);index=cached||fallback}
     }
-    const lexical=retrieve(index.corpus,index.chunks,query,prior)
+    const view=candidateView(index,query)
+    const lexical=retrieve(view.corpus,view.chunks,query,prior)
     let scores
     if(env.DB&&index===cached){
       try{scores=await dense(index,env,query,context)}catch(error){diagnostic('query',error)}
     }
-    let merged=scores?fuse(index.corpus,index.chunks,lexical,scores,query):lexical
-    // Keep the archive for browsing, but cite the individual article when recommending a post.
-    const wantsPost=/(게시글|블로그|포스트|포스팅|글을|글이|글 한|글 추천|\b(?:articles?|posts?|blog)\b)/i.test(query)
-    if(wantsPost && !/목록|전체|archive|all posts|latest|recent|최신|최근/i.test(query) && merged.some(hit=>hit.url.startsWith('#blog/'))){
-      merged=merged.filter(hit=>hit.url!=='#writing')
-    }
+    const rankedScores=scores&&view.positions ? view.positions.map(i=>scores[i]) : scores
+    const merged=scores?fuse(view.corpus,view.chunks,lexical,rankedScores,query):lexical
     const records=prioritizePage(index,merged,reading,scores,lang)
     const coverage=index.rows?.filter(r=>r.values).length||0
     const headers={

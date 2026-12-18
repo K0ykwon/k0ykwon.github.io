@@ -122,3 +122,25 @@ test('Recommend a direct post instead of citing the writing archive, while retai
   }
   assert.ok((await search(h.env,'전체 게시글 목록')).records.some(r=>r.url==='#writing'))
 })
+
+test('Post recommendations rank within posts before either top-k cutoff and keep vector offsets',async t=>{
+  const other=Array.from({length:10},(_,i)=>({id:'news-'+i,title:'Preferences',text:'Preferences and comparisons',href:'https://k0ykwon.github.io/apps/newsletter/'+i+'/'}))
+  const h=setup(t,{...docs,corpus:[...other,...docs.corpus],chunks:[{id:'news-0',title:'Ratings',text:'Two ratings'},...docs.chunks]})
+  const run=build()
+  const {records}=await run(h.env,'Recommend an article on preferences and comparisons')
+  assert.deepEqual(records.map(r=>r.url),['#blog/one'])
+  const news=await run(h.env,'Recommend a newsletter article on preferences')
+  assert.ok(news.records.some(r=>r.url.includes('/newsletter/')))
+  const second=await run(h.env,'Trees: suggest a blog post')
+  assert.equal(second.records[0].url,'#blog/two')
+})
+
+test('A Korean paraphrase still retrieves the relevant blogs if semantic search is down',async t=>{
+  const read=name=>JSON.parse(readFileSync(new URL('../worker/'+name+'.json',import.meta.url)))
+  const corpus=[...read('corpus'),...read('newsletter')], chunks=read('chunks')
+  const h=setup(t,{schema:1,corpus,chunks})
+  h.fail=true
+  const result=await build()(h.env,'이유를 글로 직접 쓰며 두 대답 중 승자를 가리는 방법을 다룬 게시글을 한 편만 링크와 함께 추천해줘. 두 문장으로.')
+  assert.ok(result.records.some(r=>r.url==='#blog/reward-model-02'))
+  assert.ok(result.records.every(r=>r.url.startsWith('#blog/')))
+})
