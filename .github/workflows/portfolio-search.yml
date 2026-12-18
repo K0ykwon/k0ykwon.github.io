@@ -1,0 +1,61 @@
+name: Refresh portfolio search
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - 'content/**'
+      - 'portfolio/**'
+      - 'blog/**'
+      - 'apps/newsletter/**'
+      - 'apps/p2imap/catalog.json'
+      - 'chat-backend/scripts/**'
+      - 'chat-backend/tests/*index.test.mjs'
+      - '.github/workflows/portfolio-search.yml'
+  workflow_dispatch:
+  schedule:
+    # Also catch publications made by workflows that do not trigger push events.
+    - cron: '23 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: portfolio-search
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build public documents
+        run: |
+          node --test --test-name-pattern='Generated records|Every published issue' chat-backend/tests/*index.test.mjs
+          node chat-backend/scripts/export-index.mjs "$RUNNER_TEMP/index.json"
+      - name: Publish only a changed index to the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config credential.https://github.com.helper '!gh auth git-credential'
+          ref=refs/heads/portfolio-search
+          parents=()
+          if [[ -n "$(git ls-remote origin "$ref")" ]]; then
+            git fetch --depth=1 origin "$ref"
+            parents=(-p FETCH_HEAD)
+          fi
+          blob=$(git hash-object -w "$RUNNER_TEMP/index.json")
+          tree=$(printf '100644 blob %s\tindex.json\n' "$blob" | git mktree)
+          if [[ ${#parents[@]} -gt 0 && "$tree" == "$(git rev-parse FETCH_HEAD^{tree})" ]]; then
+            echo "Public text unchanged"
+            exit 0
+          fi
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Index $(git rev-parse HEAD)")
+          git push origin "$commit:$ref"
