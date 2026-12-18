@@ -22,7 +22,7 @@ const labels=Object.fromEntries(Object.entries(voices).map(([name,[en,ko]])=>{
   return [name,[en,ko]]
 }))
 assets['/cast-labels.js']=['text/javascript',0,Buffer.from('export default '+JSON.stringify(labels)).toString('base64')]
-const server='const voices='+JSON.stringify(voices)+';\nconst assets='+JSON.stringify(assets)+';\nconst corpus='+JSON.stringify([...data('corpus'),...data('newsletter')])+';\nconst chunks='+src('chunks.json')+';\n'+bundle('papers.mjs','searchPapers')+bundle('retrieve.mjs','retrieve')+src('handler.mjs')
+const server='const voices='+JSON.stringify(voices)+';\nconst assets='+JSON.stringify(assets)+';\nconst corpus='+JSON.stringify([...data('corpus'),...data('newsletter')])+';\nconst chunks='+src('chunks.json')+';\n'+bundle('papers.mjs','searchPapers')+bundle('retrieve.mjs','retrieve')+bundle('conversation.mjs','conversation')+src('handler.mjs')
 mkdirSync('dist/server',{recursive:true})
 
 writeFileSync('dist/server/index.js',server)

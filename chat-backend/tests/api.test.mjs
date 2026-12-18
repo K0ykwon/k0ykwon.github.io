@@ -272,8 +272,12 @@ test('Ping remains the attributed speaker when the next turn switches to Pip', a
   await send({message:'ping이 무슨 말 했어?',companion:'Pip',history})
   const {instructions,input}=calls.at(-1).body
   assert.match(instructions,/You are Pip,/)
-  assert.deepEqual(input[1],{role:'assistant',content:'[Ping] 삐빅! 안녕!'})
+  assert.deepEqual(input.map(turn=>turn.role),['user','user'])
+  const log=input[0].content
+  assert.deepEqual(log[0],{type:'input_text',text:'Visitor\n대화: 안녕!'})
+  assert.match(log[1].text,/^Ping: .*안테나.*\n대화: 삐빅! 안녕!$/)
   assert.equal(input.at(-1).content.length,1)
+  assert.equal(input.at(-1).content[0].text,'ping이 무슨 말 했어?')
   await expectError(await send({history:[{role:'assistant',content:'hello',speaker:'__proto__'}]}),400,'invalid')
   await expectError(await send({companion:'invalid'}),400,'invalid')
 })
@@ -282,4 +286,20 @@ test('Reading panel grounds an ambiguous follow-up in the page currently open',a
   await send({message:'이 글의 핵심은 뭐야?',reading:'#research/pact',companion:'Rocco'})
   assert.equal(references(calls.at(-1).body)[0].url,'/#research/pact')
   assert.match(calls.at(-1).body.instructions,/You are Rocco,/)
+})
+
+test('Social follow-ups do not attach an unrelated open page or change technical grounding', async t=>{
+  const {send,calls}=setup(t)
+  const history=[{role:'user',content:'안녕!'},{role:'assistant',speaker:'Mallow',content:'눈이 반쯤 감겼어요.'}]
+  for(const message of ['피곤해보이네','피곤해 보이네요','그래?!','You look tired.','Really?!']){
+    await send({message,history,companion:'Pixel',reading:'#blog/tinyvit'})
+    const body=calls.at(-1).body
+    assert.equal(contentOf(body).length,1)
+    assert.equal(body.tools,undefined)
+    assert.match(body.instructions,/Mallow spoke last/)
+    assert.doesNotMatch(body.instructions,/\p{Script=Hangul}/u)
+    assert.equal(contentOf(body)[0].text,message)
+  }
+  await send({message:'이 글에서 설명하는 핵심 아이디어가 뭐야?',history,companion:'Pixel',reading:'#blog/tinyvit'})
+  assert.equal(references(calls.at(-1).body)[0].url,'/#blog/tinyvit')
 })

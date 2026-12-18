@@ -20,6 +20,7 @@ const server = [
   'const chunks='+src('chunks.json')+';',
   bundle('papers.mjs','searchPapers'),
   bundle('retrieve.mjs','retrieve'),
+  bundle('conversation.mjs','conversation'),
   bundle('quota.mjs','claimQuota'),
   parts[0],
   src('api.mjs')
