@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-18-ai",
+      "category": "AI",
+      "date": "2026-12-18",
+      "title": "카메라가 돌아왔을 때 같은 방이 보일까"
+    },
+    {
+      "slug": "2026-12-18-dev",
+      "category": "DEV",
+      "date": "2026-12-18",
+      "title": "린터가 5배 빨라졌는데 무엇을 놓치지 않았을까"
+    },
+    {
+      "slug": "2026-12-18-qpu",
+      "category": "QPU",
+      "date": "2026-12-18",
+      "title": "큐비트를 제대로 읽었는데 왜 계산이 틀릴까"
+    },
+    {
       "slug": "2026-12-17-ai",
       "category": "AI",
       "date": "2026-12-17",
