@@ -26,6 +26,13 @@
 .reader .article-prose { width:100%; max-width:none; }
 .reader .article-prose p,.reader .article-prose li { line-height:1.8; font-size:16px; }
 .reader .article-prose h2, .reader .blog-card h3 { font-weight:750; line-height:1.24; letter-spacing:-.03em; }
+.reader .blog-list-meta { align-items:center; margin-top:14px; gap:8px; flex-wrap:wrap; font-size:13px; }
+.reader .blog-order { display:flex; align-items:center; gap:10px; }
+.reader .blog-order span { color:#777; }
+.reader .blog-order button { padding:0; min-height:44px; font-size:14px; font-weight:600; color:var(--muted); }
+.reader .blog-order button:is(:hover,[aria-pressed=true]) { color:var(--accent); }
+.reader .blog-order button[aria-pressed=true] { text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+.reader .blog-order button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 .reader .blog-card-number { font:600 12px/1.4 Arial, sans-serif; }
 .reader .blog-card-arrow { font-size:0; }
 .reader .blog-card-arrow::after { content:"→"; font-size:20px; }

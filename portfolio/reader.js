@@ -27,7 +27,7 @@ export async function preparePage(path) {
   }
 
   const [blog, {localizePost}, locale] = await Promise.all([
-    import('../blog/ui.js?v=20261218-read'),
+    import('../blog/ui.js?v=20261218-sort'),
     import('../blog/localization.js?v=20261218-read'),
     import('../i18n.js?v=20261031-content-folders')
   ]);
