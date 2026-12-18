@@ -1,4 +1,4 @@
-import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-random'
+import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-cast'
 import {syncPane,currentReading,clearPane,linkMode,previewQuestionPage,rememberReadingPosition} from './reading-pane.js?v=20261218-ask'
 import {askedPage,routeFor} from './portfolio/routes.js?v=20261218-ask'
 import {accept,prepareFiles} from './attachments.js'

@@ -59,7 +59,7 @@ export function updateCast(){
     const title=document.createElement('b')
     title.textContent=name==='random'?txt('Random','랜덤'):name
     const subtitle=document.createElement('small')
-    subtitle.textContent=name==='random'?txt('Changes each reply','답변마다 변경'):txt(...voices[name])
+    subtitle.textContent=name==='random'?txt('Surprising me','깜짝 등장'):txt(...voices[name])
     detail.append(title,subtitle);el.append(detail)
     el.onclick=()=>choose(name)
     list.append(el)

@@ -40,6 +40,7 @@ test('Random stays selected while successive replies use different real characte
   const options = by('cast-list').children
   assert.equal(options.length,Object.keys(cast).length+1)
   assert.equal(options.at(-1).attributes['aria-pressed'],'true')
+  assert.equal(options.at(-1).children[1].children[1].textContent,'Surprising me')
   assert.equal(options.filter(button => button.attributes['aria-pressed']==='true').length,1)
   let previous = 'Ping'
   for (let i=0;i<100;i++) {
@@ -66,6 +67,7 @@ test('An explicit choice survives reload until returning to Random', async () =>
   document.documentElement.lang='ko'
   restored.choose('random')
   assert.equal(by('current-name').textContent,'랜덤')
+  assert.equal(by('cast-list').children.at(-1).children[1].children[1].textContent,'깜짝 등장')
   assert.equal(restored.companion,'random')
   assert.equal((await import('../../companions.js?newChat')).companion,'random')
 })

@@ -126,3 +126,16 @@ test('The system prompt stays in English for every character, even in a Korean c
     }
   }
 })
+
+test('Character profiles and portfolio excerpts leave out the position of the mascots in the lettering',()=>{
+  const layout = /(?:square|rectangular|round|circular) O\b|among the letters|@ sign|(?:push(?:ing)?|climb) (?:the|a giant) [SF]\b|네모난 O|커다란 S|계단을 하나씩/i
+  for (const name of Object.keys(voices)) {
+    const result=conversation(voices,name,[],'친구들에게 자기소개 해줘')
+    assert.doesNotMatch(result.instructions,layout)
+    assert.doesNotMatch(voices[name][5],layout)
+  }
+  for (const file of ['corpus','chunks']) {
+    const entries=JSON.parse(readFileSync(new URL('../worker/'+file+'.json',import.meta.url)))
+    for (const entry of entries) assert.doesNotMatch(entry.text,layout)
+  }
+})
