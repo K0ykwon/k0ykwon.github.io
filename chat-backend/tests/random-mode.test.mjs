@@ -31,8 +31,9 @@ function tab() {
 test('Random stays selected while successive replies use different real characters', async () => {
   const by = tab()
   const picker = await import('../../companions.js?fresh')
-  assert.ok(Object.hasOwn(cast,picker.companion))
-  picker.choose('random')
+  assert.equal(picker.companion,'random')
+  picker.updateCast()
+  assert.equal(by('current-name').textContent,'Random')
   const icon = picker.portrait('random')
   assert.ok(icon && Object.keys(cast).every(name => picker.portrait(name) !== icon))
   for (const id of ['pick-home','pick-chat']) assert.equal(by(id).querySelector('img').src,icon)
@@ -55,18 +56,39 @@ test('Random stays selected while successive replies use different real characte
   assert.notEqual(restored.speakerForTurn(previous),previous)
 })
 
-test('A fixed choice stops rerolls and a new chat gets a concrete default', async () => {
-  tab()
+test('An explicit choice survives reload until returning to Random', async () => {
+  const by = tab()
   const picker = await import('../../companions.js?fixed')
-  picker.choose('random')
   picker.choose('Pip')
   for (const previous of [undefined,'Ping','Pip']) assert.equal(picker.speakerForTurn(previous),'Pip')
   const restored = await import('../../companions.js?fixedRestored')
   assert.equal(restored.companion,'Pip')
+  document.documentElement.lang='ko'
   restored.choose('random')
-  restored.choose()
-  const name = restored.companion
-  assert.ok(Object.hasOwn(cast,name))
-  assert.equal(restored.speakerForTurn(name),name)
-  assert.equal((await import('../../companions.js?newChat')).companion,name)
+  assert.equal(by('current-name').textContent,'랜덤')
+  assert.equal(restored.companion,'random')
+  assert.equal((await import('../../companions.js?newChat')).companion,'random')
+})
+
+test('Legacy auto-picks and unknown selections cannot silently pin a character', async () => {
+  tab()
+  sessionStorage.setItem('pip.companion.v1','Ping')
+  const picker = await import('../../companions.js?legacy')
+  assert.equal(picker.companion,'random')
+  picker.choose('Mallow')
+  picker.choose()
+  assert.equal(picker.companion,'random')
+  sessionStorage.setItem('pip.companion.v2','unknown')
+  assert.equal((await import('../../companions.js?invalid')).companion,'random')
+})
+
+test('Random works without tab storage', async () => {
+  tab()
+  globalThis.sessionStorage = undefined
+  const picker = await import('../../companions.js?noStorage')
+  assert.equal(picker.companion,'random')
+  picker.choose('Pip')
+  assert.equal(picker.speakerForTurn(),'Pip')
+  picker.choose('random')
+  assert.notEqual(picker.speakerForTurn('Pip'),'Pip')
 })

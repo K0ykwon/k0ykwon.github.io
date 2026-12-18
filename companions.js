@@ -1,7 +1,8 @@
 import voices from './cast-labels.js'
 const names=Object.keys(voices)
 const options=[...names,'random']
-const key='pip.companion.v1'
+// v1 also stored automatic draws, so only restore explicit choices made under v2.
+const key='pip.companion.v2'
 function random(...except){
   const choices=names.filter(name=>!except.includes(name))
   return choices[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*choices.length)]
@@ -11,7 +12,7 @@ function initial(){
     const name=sessionStorage.getItem(key)
     if(options.includes(name))return name
   }catch{}
-  return random()
+  return 'random'
 }
 export let companion=initial()
 export const validName=name=>names.includes(name)?name:'Pip'
@@ -25,7 +26,7 @@ const txt=(en,ko)=>document.documentElement.lang==='ko'?ko:en
 export const selectionLabel=()=>companion==='random'?txt('Random','랜덤'):companion
 const dialog=by('cast-dialog'),list=by('cast-list')
 export function choose(name){
-  companion=options.includes(name)?name:random(companion)
+  companion=options.includes(name)?name:'random'
   try{sessionStorage.setItem(key,companion)}catch{}
   updateCast()
   if(dialog.open)dialog.close()
@@ -69,4 +70,3 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect()
   if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
 })
-try{sessionStorage.setItem(key,companion)}catch{}

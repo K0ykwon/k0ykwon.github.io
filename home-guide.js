@@ -1,4 +1,4 @@
-import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js'
+import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-random'
 import {syncPane,currentReading,clearPane,linkMode,previewQuestionPage,rememberReadingPosition} from './reading-pane.js?v=20261218-ask'
 import {askedPage,routeFor} from './portfolio/routes.js?v=20261218-ask'
 import {accept,prepareFiles} from './attachments.js'
@@ -151,7 +151,7 @@ document.addEventListener('drop',e=>{
 const errors={
   interrupted:['The connection was interrupted. Send again to continue.','연결이 끊겼어요. 다시 전송해 주세요.'],
   unavailable:['Could not reach the model. Try again shortly.','모델에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'],
-  model:['This API project does not have access to GPT-6 Luna.','이 API 프로젝트에서 GPT-6 Luna를 사용할 수 없어요.'],
+  model:['The server does not have access to the selected model.','서버에 선택한 모델을 사용할 권한이 없어요.'],
   quota:['The API project has reached its usage limit.','API 프로젝트의 사용 한도에 도달했어요.'],
   key:['The API key could not be verified.','API 키를 인증하지 못했어요.'],
   limit_minute:['You’ve sent 10 messages in the last 60 seconds. Try again shortly.','최근 60초 동안 10번 전송했어요. 잠시 후 다시 시도해 주세요.'],
@@ -402,14 +402,14 @@ function syncCharacter(){
   label(input,random?en('Message a random character','랜덤 캐릭터에게 메시지 보내기'):en('Message '+companion,companion+'에게 메시지 보내기'))
   dialog.querySelector('p').textContent=random
     ?en('This clears the conversation and attachments. Random stays on.','이 탭의 대화와 첨부 파일을 지워요. 랜덤 선택은 유지돼요.')
-    :en('This clears the conversation and attachments and picks a new character.','이 탭의 대화와 첨부 파일을 지우고 새 캐릭터를 무작위로 골라요.')
+    :en('This clears the conversation and attachments and resets the character to Random.','이 탭의 대화와 첨부 파일을 지우고 캐릭터 선택을 랜덤으로 되돌려요.')
 }
 function reset(){
   sequence++;preparing=false
   if(active){active.controller.abort();active=null}
   mode='auto';detached=false;raw=[];files=[];turns.length=0
   clearPane()
-  if(companion!=='random')choose()
+  if(companion!=='random')choose('random')
   input.value='';by('files').value='';warn('');paintFiles();modeUI();persist();showTurns();status();input.focus()
 }
 by('new-chat').onclick=()=>{
