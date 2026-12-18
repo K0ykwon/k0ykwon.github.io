@@ -26,11 +26,12 @@ export async function preparePage(path) {
     };
   }
 
-  const [blog, {localizePost}, locale, training] = await Promise.all([
-    import('../blog/ui.js?v=20261218-sort'),
-    import('../blog/localization.js?v=20261218-read'),
+  const [blog, {localizePost}, locale, training, qubit] = await Promise.all([
+    import('../blog/ui.js?v=20261218-qubit'),
+    import('../blog/localization.js?v=20261218-qubit'),
     import('../i18n.js?v=20261031-content-folders'),
-    /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-map2') : null
+    /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-map2') : null,
+    slug==='quantum-computing-01' ? import('../content/posts/quantum-computing-01/qubit.js?v=20261218-qubit') : null
   ]);
   return (lang,options) => {
     if (lang !== locale.getLanguage()) locale.setLanguage(lang);
@@ -42,6 +43,7 @@ export async function preparePage(path) {
       mount(content, state) {
         if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
         const unmount = blog.activateBlog(content,post);
+        const disposeQubit = qubit?.mountQubitFigures(content,lang,state?.qubits);
         const disposeTraining = training?.mountTraining(content,lang,state?.training);
         if (section === 'research') {
           content.querySelector('.post-meta a[href="#blog"]')?.remove();
@@ -57,7 +59,7 @@ export async function preparePage(path) {
         translate();
         const observer = new MutationObserver(translate);
         observer.observe(content,{subtree:true,childList:true,characterData:true});
-        return () => { observer.disconnect(); disposeTraining?.(); unmount(); };
+        return () => { observer.disconnect(); disposeQubit?.(); disposeTraining?.(); unmount(); };
       }
     };
   };
@@ -65,12 +67,17 @@ export async function preparePage(path) {
 
 const controls = ':is([data-demo],[data-research-demo]) :is(input,select), [data-blog-search]';
 export function captureState(content) {
-  const diagram = content.querySelector('[data-training]');
-  const flow = diagram?.dataset;
-  const box = diagram?.getBoundingClientRect();
-  const anchor = box && box.top < innerHeight * .65 && box.bottom > 100 ? diagram : [...content.querySelectorAll('.article-section, .article-demo, .article-code, .hbr-demo, .research-demo')]
+  const flow = content.querySelector('[data-training]')?.dataset;
+  const figures = [...content.querySelectorAll('[data-q-state]')];
+  const qubits = Object.fromEntries(figures.map(f=>[f.dataset.qubit,JSON.parse(f.dataset.qState)]));
+  const diagram = [...content.querySelectorAll('[data-training],[data-q-state]')].find(el=>{
+    const box=el.getBoundingClientRect();
+    return box.top < innerHeight * .65 && box.bottom > 100;
+  });
+  const anchor = diagram ?? [...content.querySelectorAll('.article-section, .article-demo, .article-code, .hbr-demo, .research-demo')]
     .find(el => el.getBoundingClientRect().bottom > 80 && el.getBoundingClientRect().top < innerHeight);
   return {
+    qubits,
     training:flow && {key:flow.training,current:flow.current,value:Number(flow.value)},
     anchor:anchor?.id, top:anchor?.getBoundingClientRect().top,
     comments:content.querySelector('.article-comments iframe')?.closest('.article-comments'),

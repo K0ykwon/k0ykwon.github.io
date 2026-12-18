@@ -49,7 +49,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     const version=++archiveVersion;
     archive.setAttribute('aria-busy','true');
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261218-map2'),loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261218-qubit'),loadReaderStyles()]);
       archiveModule ??= library.preparePage('blog');
       const prepare = await archiveModule;
       if (version!==archiveVersion || lang!==html.lang) return;
@@ -81,7 +81,8 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
         'assets/vendor/katex/katex.min.css', 'blog/blog.css',
         'content/research/historical-battle-records/demo.css',
         'content/research/articles.css', 'portfolio/reader.css?v=20261218-sort',
-        'blog/training-flow.css?v=20261218-map2'
+        'blog/training-flow.css?v=20261218-map2',
+        'content/posts/quantum-computing-01/qubit.css?v=20261218-qubit'
       ];
       styleReady = Promise.all(styles.map(href => new Promise(resolve => {
         const link = document.createElement('link');
@@ -278,9 +279,12 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     }
   }
 
-  function revealTrainingDiagram() {
-    if (location.hash !== '#' + currentPath + '/section/training') return;
-    const diagram = content.querySelector('[data-training]');
+  function revealArticleDiagram() {
+    const prefix = '#' + currentPath + '/section/';
+    if (!location.hash.startsWith(prefix)) return;
+    const section = location.hash.slice(prefix.length);
+    const diagram = section === 'training' ? content.querySelector('[data-training]') :
+      [...content.querySelectorAll('[data-qubit]')].find(el=>el.dataset.qubit===section);
     if (!diagram) return;
     const box = diagram.getBoundingClientRect();
     const offset = Math.max(root.clientWidth <= 630 ? 68 : 16, (innerHeight - box.height) / 2);
@@ -302,7 +306,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261218-map2'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261218-qubit'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;
@@ -335,7 +339,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
           focus(example);
         }
       }
-      if (!translating && !scrollY) revealTrainingDiagram();
+      if (!translating && !scrollY) revealArticleDiagram();
       if (translating) fadeCopy(content);
     } catch (error) {
       if (version !== readerVersion) return;
@@ -432,7 +436,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     serial = Math.max(serial,entry);
     // Keep the existing reader mounted while asking about it.
     const path = askedPage(location) || routeFor(location.hash);
-    if (!initial && path === currentPath) { revealTrainingDiagram(); return; }
+    if (!initial && path === currentPath) { revealArticleDiagram(); return; }
     render(path,entry,{restore:!initial, initial});
   }
 

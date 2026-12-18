@@ -1,3 +1,4 @@
+import quantum1, {en as quantumEn1} from './quantum-computing-01/index.js?v=20261218-qubit';
 import reward1, {en as rewardEn1} from './reward-model-01/index.js?v=20261218-read';
 import reward2, {en as rewardEn2} from './reward-model-02/index.js?v=20261218-read';
 import reward3, {en as rewardEn3} from './reward-model-03/index.js?v=20261218-read';
@@ -26,8 +27,9 @@ import {en as en6} from './boj-python-2392-polygon-partition/index.js?v=20261031
 import {en as en7} from './boj-python-1126-equal-towers/index.js?v=20261113-content-review';
 import {en as en8} from './boj-python-1799-bishops/index.js?v=20261113-content-review';
 import {en as en9} from './boj-python-9663-n-queens/index.js?v=20261031-content-folders';
-export const POSTS=[reward1,reward2,reward3,reward4,pact,coast,geo,wsp,post0,post1,post2,post3,post4,post5,post6,post7,post8,post9];
+export const POSTS=[quantum1,reward1,reward2,reward3,reward4,pact,coast,geo,wsp,post0,post1,post2,post3,post4,post5,post6,post7,post8,post9];
 export const ENGLISH_POSTS={
+ [quantum1.slug]:quantumEn1,
  [reward1.slug]:rewardEn1,
  [reward2.slug]:rewardEn2,
  [reward3.slug]:rewardEn3,

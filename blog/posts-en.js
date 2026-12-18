@@ -1,1 +1,1 @@
-export {ENGLISH_POSTS} from '../content/posts/index.js?v=20261218-read';
+export {ENGLISH_POSTS} from '../content/posts/index.js?v=20261218-qubit';

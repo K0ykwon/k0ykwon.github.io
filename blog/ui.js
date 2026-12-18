@@ -1,7 +1,7 @@
 import {getLanguage,t,english} from '../i18n.js?v=20261031-content-folders';
-import {localizePost} from './localization.js?v=20261218-read';
+import {localizePost} from './localization.js?v=20261218-qubit';
 import {mountComments} from './comments.js?v=20261218-giscus';
-import {POSTS} from './posts.js?v=20261218-read';
+import {POSTS} from './posts.js?v=20261218-qubit';
 import {mountDemo} from './demos.js?v=20261208-labs';
 import {renderMath} from './math.js?v=20261031-content-folders';
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -46,6 +46,7 @@ function seriesNavigation(post) {
  const parts=POSTS.filter(item=>item.series===post.series)
   .sort((a,b)=>a.part-b.part)
   .map(item=>localizePost(item,post.language));
+ if (parts.length<2) return {top:'',bottom:''};
  const current=parts.findIndex(item=>item.slug===post.slug);
  const number=item=>String(item.part).padStart(2,'0');
  const top=`<nav class="post-series" data-content-localized aria-label="${escapeHTML(post.series)} ${ko?'시리즈':'series'}">${parts.map(item=>
