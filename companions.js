@@ -1,18 +1,22 @@
 import voices from './cast-labels.js'
 const names=Object.keys(voices)
 const options=[...names,'random']
-// v1 also stored automatic draws, so only restore explicit choices made under v2.
+// Store the selection per tab. A drawn name stays fixed until the next chat.
 const key='pip.companion.v2'
 function random(...except){
   const choices=names.filter(name=>!except.includes(name))
   return choices[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*choices.length)]
+}
+function saveSelection(name){
+  try{sessionStorage.setItem(key,name)}catch{}
+  return name
 }
 function initial(){
   try{
     const name=sessionStorage.getItem(key)
     if(options.includes(name))return name
   }catch{}
-  return 'random'
+  return saveSelection(random())
 }
 export let companion=initial()
 export const validName=name=>names.includes(name)?name:'Pip'
@@ -26,8 +30,7 @@ const txt=(en,ko)=>document.documentElement.lang==='ko'?ko:en
 export const selectionLabel=()=>companion==='random'?txt('Random','랜덤'):companion
 const dialog=by('cast-dialog'),list=by('cast-list')
 export function choose(name){
-  companion=options.includes(name)?name:'random'
-  try{sessionStorage.setItem(key,companion)}catch{}
+  companion=saveSelection(options.includes(name)?name:random(companion))
   updateCast()
   if(dialog.open)dialog.close()
   document.dispatchEvent(new Event('companion-change'))

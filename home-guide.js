@@ -1,4 +1,4 @@
-import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-cast'
+import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-single'
 import {syncPane,currentReading,clearPane,linkMode,previewQuestionPage,rememberReadingPosition} from './reading-pane.js?v=20261218-ask'
 import {askedPage,routeFor} from './portfolio/routes.js?v=20261218-ask'
 import {accept,prepareFiles} from './attachments.js'
@@ -402,14 +402,14 @@ function syncCharacter(){
   label(input,random?en('Message a random character','랜덤 캐릭터에게 메시지 보내기'):en('Message '+companion,companion+'에게 메시지 보내기'))
   dialog.querySelector('p').textContent=random
     ?en('This clears the conversation and attachments. Random stays on.','이 탭의 대화와 첨부 파일을 지워요. 랜덤 선택은 유지돼요.')
-    :en('This clears the conversation and attachments and resets the character to Random.','이 탭의 대화와 첨부 파일을 지우고 캐릭터 선택을 랜덤으로 되돌려요.')
+    :en('This clears the conversation and attachments and picks a different character for the new chat.','이 탭의 대화와 첨부 파일을 지우고 다른 캐릭터 한 명과 새 대화를 시작해요.')
 }
 function reset(){
   sequence++;preparing=false
   if(active){active.controller.abort();active=null}
   mode='auto';detached=false;raw=[];files=[];turns.length=0
   clearPane()
-  if(companion!=='random')choose('random')
+  if(companion!=='random')choose()
   input.value='';by('files').value='';warn('');paintFiles();modeUI();persist();showTurns();status();input.focus()
 }
 by('new-chat').onclick=()=>{
