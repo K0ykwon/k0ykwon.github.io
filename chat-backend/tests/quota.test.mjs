@@ -1,40 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DatabaseSync } from 'node:sqlite'
-import { readFileSync } from 'node:fs'
+import {database} from './quota-db.mjs'
 import { claimQuota } from '../worker/quota.mjs'
 
-const migration = readFileSync(new URL('../drizzle/0000_daily_quota.sql', import.meta.url), 'utf8')
 const midnight = Date.parse('2026-12-18T00:00:00+09:00')
 
-function database(t) {
-  const sqlite = new DatabaseSync(':memory:')
-  t.after(() => sqlite.close())
-  sqlite.exec(migration)
-  const DB = {
-    prepare(sql) {
-      const statement = sqlite.prepare(sql)
-      return {bind: (...args) => () => /^SELECT/i.test(sql.trim())
-        ? {success: true, results: statement.all(...args)}
-        : {success: true, meta: statement.run(...args)}}
-    },
-    async batch(queries) {
-      sqlite.exec('BEGIN')
-      try {
-        const results = queries.map(query => query())
-        sqlite.exec('COMMIT')
-        return results
-      } catch (error) {
-        sqlite.exec('ROLLBACK')
-        throw error
-      }
-    }
-  }
-  return {
-    env: { DB, QUOTA_SALT: 'unit-test-placeholder' },
-    rows: () => sqlite.prepare('SELECT * FROM chat_daily_quota').all()
-  }
-}
 const request = (ip, user, browser) => new Request('https://example.org/api/chat', {
   headers: {
     ...(browser ? {'X-Chat-Visitor':browser} : {}),
@@ -48,18 +18,22 @@ const browserA = 'a1b2'.repeat(8)
 const browserB = 'c3d4'.repeat(8)
 const sameIP = '192.0.2.2'
 
-test('100 concurrent requests per browser, no minute limit or shared cap', async t => {
+test('concurrent browsers on a single IP each get 10 per rolling minute and 100 per day', async t => {
   const {env, rows} = database(t)
-  const permit = (id, ms = 0, ip = sameIP) => claimQuota(request(ip, null, id), {...env}, midnight + ms)
-  const results = await attempts(260, i => permit(i % 2 ? browserA : browserB))
-  for (const parity of [0, 1]) {
-    const perBrowser = results.filter((_, i) => i % 2 === parity)
-    assert.equal(perBrowser.filter(s => s === 'ok').length, 100)
-    assert.equal(perBrowser.filter(s => s === 'day').length, 30)
+  const permit = (id, ms, ip = sameIP) => claimQuota(request(ip, null, id), {...env}, midnight + ms)
+  for (let burst = 0; burst < 10; burst++) {
+    const ms = burst * 60_000
+    const results = await attempts(32, i => permit(i % 2 ? browserA : browserB, ms))
+    for (const parity of [0, 1]) {
+      const perBrowser = results.filter((_, i) => i % 2 === parity)
+      assert.equal(perBrowser.filter(s => s === 'ok').length, 10)
+      assert.equal(perBrowser.filter(s => s === (burst === 9 ? 'day' : 'minute')).length, 6)
+    }
+    assert.equal(rows().length, 2)
+    for (const row of rows()) assert.equal(row.attempts, 10 * (burst + 1))
   }
-  assert.equal(await permit(browserA.toUpperCase(), 5_000, '192.0.2.3'), 'day')
+  assert.equal(await permit(browserA.toUpperCase(), 600_000, '192.0.2.3'), 'day')
   assert.equal(await permit(browserB, 86_399_999), 'day')
-  assert.equal(rows().length, 2)
   for (const row of rows()) {
     assert.equal(row.attempts, 100)
     assert.equal(row.expires_at_ms, midnight + 86_400_000)
@@ -69,13 +43,32 @@ test('100 concurrent requests per browser, no minute limit or shared cap', async
   assert.equal(JSON.stringify(rows()).includes(browserA), false)
 })
 
-test('KST midnight resets immediately, expires old rows and rotates pseudonyms', async t => {
+test('each slot reopens at exactly 60 seconds and rejections consume neither quota', async t => {
+  const {env, rows} = database(t)
+  const permit = ms => claimQuota(request(sameIP, null, browserA), env, midnight + 30_000 + ms)
+  assert.equal(await permit(0), 'ok')
+  assert.ok((await attempts(9, () => permit(1_000))).every(s => s === 'ok'))
+  assert.equal(await permit(1_001), 'minute')
+  assert.equal(await permit(59_999), 'minute')
+  assert.equal(rows()[0].attempts, 10)
+  assert.equal(await permit(60_000), 'ok')
+  assert.equal(await permit(60_999), 'minute')
+  assert.ok((await attempts(9, () => permit(61_000))).every(s => s === 'ok'))
+  assert.equal(await permit(61_000), 'minute')
+  assert.equal(rows()[0].attempts, 20)
+})
+
+test('KST midnight resets daily counters and rotates hashes while preserving the last 60 seconds', async t => {
   const {env, rows} = database(t)
   const permit = ms => claimQuota(request(sameIP, null, browserA), env, midnight + ms)
-  assert.ok((await attempts(100, () => permit(-1))).every(s => s === 'ok'))
+  for (let burst = 9; burst >= 0; burst--) {
+    assert.ok((await attempts(10, () => permit(-1 - burst * 60_000))).every(s => s === 'ok'))
+  }
   assert.equal(await permit(-1), 'day')
   const oldTag = rows()[0].visitor_hash
-  assert.equal(await permit(0), 'ok')
+  assert.equal(await permit(0), 'minute')
+  assert.equal(await permit(59_998), 'minute')
+  assert.equal(await permit(59_999), 'ok')
   assert.equal(rows().length, 1)
   assert.equal(rows()[0].attempts, 1)
   assert.notEqual(rows()[0].visitor_hash, oldTag)

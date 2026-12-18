@@ -151,6 +151,7 @@ const errors={
   model:['This API project does not have access to GPT-6 Luna.','이 API 프로젝트에서 GPT-6 Luna를 사용할 수 없어요.'],
   quota:['The API project has reached its usage limit.','API 프로젝트의 사용 한도에 도달했어요.'],
   key:['The API key could not be verified.','API 키를 인증하지 못했어요.'],
+  limit_minute:['You’ve sent 10 messages in the last 60 seconds. Try again shortly.','최근 60초 동안 10번 전송했어요. 잠시 후 다시 시도해 주세요.'],
   limit_day:['You’ve used all 100 messages for today. Try again at midnight in Korea.','오늘 100회를 모두 사용했어요. 한국 시간 자정부터 다시 이용할 수 있어요.'],
   rate:['Too many requests. Please try again shortly.','요청이 많아요. 잠시 후 다시 시도해 주세요.'],
   setup:['The model connection is not configured on this server.','이 서버에 모델 연결이 설정되지 않았어요.'],

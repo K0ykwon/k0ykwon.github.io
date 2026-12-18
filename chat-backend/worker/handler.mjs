@@ -132,6 +132,7 @@ async function chat(request,env,access){
   }catch{return fail('invalid')}
   if(access){
     const quota=await access.claimQuota(request,env)
+    if(quota==='minute')return fail('limit_minute',429)
     if(quota==='day')return fail('limit_day',429)
     if(quota!=='ok')return fail('unavailable',503)
   }
