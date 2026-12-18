@@ -1,6 +1,7 @@
-import {companion,choose,redrawHome,finishPreview,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-reload'
+import {companion,choose,pagePicker,redrawHome,finishPreview,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js?v=20261218-pagecast'
 import {syncPane,currentReading,clearPane,linkMode,previewQuestionPage,rememberReadingPosition} from './reading-pane.js?v=20261218-ask'
-import {askedPage,routeFor} from './portfolio/routes.js?v=20261218-ask'
+import {voices as mascots} from './portfolio/characters/lines.js?v=visits'
+import {askedPage,routeFor,sectionFor} from './portfolio/routes.js?v=20261218-ask'
 import {accept,prepareFiles} from './attachments.js'
 import {renderAnswer} from './markdown.js'
 import {restore,remember,context} from './session.js'
@@ -255,9 +256,29 @@ function sourceUI(){
   if(starter)starter.textContent=page?en('Summarize this page','이 페이지 요약'):en('Explore the portfolio','포트폴리오 살펴보기')
 }
 new MutationObserver(sourceUI).observe(by('reader'),{attributes:true,attributeFilter:['aria-busy']})
+const pickPageSpeaker=pagePicker()
+function syncPageSpeaker(){
+  const path=isChat()?'home':routeFor(location.hash)
+  const section=sectionFor(path)
+  const panel=by('ykr-panel-'+section)
+  const cast=panel ? [...panel.querySelectorAll('.character-button[data-mascot]')]
+    .map(button=>mascots[button.dataset.mascot]?.name).filter(Boolean) : []
+  const name=pickPageSpeaker(path,section,cast)
+  pageChat.hidden=!name
+  if(name){
+    pageChat.querySelector('img').src=portrait(name)
+    label(pageChat,en('Ask '+name+' about this page',name+'에게 이 페이지에 대해 질문하기'))
+  }
+  return name
+}
+// Navigation writes data-page even when moving between posts in the same section.
+new MutationObserver(syncPageSpeaker).observe(root,{attributes:true,attributeFilter:['data-page']})
 pageChat.onclick=()=>{
   const path=routeFor(location.hash)
   if(isChat()||path==='home')return
+  const speaker=syncPageSpeaker()
+  if(!speaker)return
+  choose(speaker)
   const y=window.scrollY
   rememberReadingPosition()
   history.replaceState({...history.state,askY:y},'')
@@ -286,7 +307,7 @@ function route(){
     by('ask').prepend(form)
     if(!location.hash||location.hash==='#home')document.title='Youngkwon Ko — AI/ML Researcher & Software Developer'
   }
-  sourceUI();syncPane();toggleMenu(false)
+  sourceUI();syncPane();syncPageSpeaker();toggleMenu(false)
   if(chat&&(!location.hash||askedPage(location)))document.title=selectionLabel()+' · Youngkwon Ko'
   status()
   if(!chat&&(history.state?.askY!=null||returning)){
@@ -397,7 +418,6 @@ document.addEventListener('keydown',e=>{
 })
 const dialog=by('reset-dialog')
 function syncCharacter(){
-  pageChat.querySelector('img').src=portrait(companion)
   if(isChat()&&(!location.hash||askedPage(location)))document.title=selectionLabel()+' · Youngkwon Ko'
   by('chat-empty').querySelector('img').src=portrait(companion)
   const random=companion==='random'
@@ -426,8 +446,7 @@ function localize(){
   syncPane()
   label(by('attach'),en('Attach files · up to 3, 12 MiB total','파일 첨부 · 최대 3개, 총 12MiB'))
   pageChat.querySelector('span').textContent=en('Chat','채팅')
-  label(pageChat,en('Chat about this page','이 페이지에 대해 채팅하기'))
-  pageChat.hidden=false
+  syncPageSpeaker()
   by('chat-lang').textContent=en('KO','EN')
   label(by('chat-lang'),en('Switch to Korean','영어로 전환'))
   const fresh=en('New chat','새 대화')

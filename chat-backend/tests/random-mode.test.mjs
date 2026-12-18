@@ -150,3 +150,26 @@ test('Home reloads draw different single speakers, including with a saved chat',
     assert.equal(picker.speakerForTurn(last),last)
   }
 })
+
+test('The floating speaker belongs to the section, changes on navigation and stays until clicked',async()=>{
+  tab()
+  const picker=await import('../../companions.js?floating')
+  const pick=picker.pagePicker()
+  const original=picker.companion
+  const writing=['Quill','Rolo','Pearl']
+  const first=pick('writing','writing',writing)
+  assert.ok(writing.includes(first))
+  assert.equal(pick('writing','writing',writing),first)
+  const blog=pick('blog/tinyvit','writing',writing)
+  assert.ok(writing.includes(blog))
+  assert.notEqual(blog,first)
+  const next=pick('blog/coast','writing',writing)
+  assert.notEqual(next,blog)
+  assert.equal(pick('home','home',[]),null)
+  const back=pick('writing','writing',writing)
+  assert.notEqual(back,next)
+  assert.notEqual(picker.pagePicker()('writing','writing',writing),back)
+  assert.equal(picker.companion,original)
+  picker.choose(back)
+  assert.equal(picker.speakerForTurn(),back)
+})

@@ -3,9 +3,30 @@ const names=Object.keys(voices)
 const options=[...names,'random']
 // Store the selection per tab. A drawn name stays fixed until the next chat.
 const key='pip.companion.v2'
-function random(...except){
-  const choices=names.filter(name=>!except.includes(name))
+function draw(choices){
   return choices[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*choices.length)]
+}
+function random(...except){
+  return draw(names.filter(name=>!except.includes(name)))
+}
+
+// A page visit previews a local speaker without changing the open conversation.
+export function pagePicker(){
+  const previous=new Map()
+  let current
+  return (path,section,cast)=>{
+    if(!cast.length){current=null;return null}
+    if(current!==path){
+      const storageKey=key+'.page.'+section
+      let last=previous.get(section)
+      try{last=sessionStorage.getItem(storageKey) || last}catch{}
+      const choices=cast.filter(name=>name!==last)
+      previous.set(section,draw(choices.length?choices:cast))
+      try{sessionStorage.setItem(storageKey,previous.get(section))}catch{}
+      current=path
+    }
+    return previous.get(section)
+  }
 }
 function saveSelection(name){
   try{sessionStorage.setItem(key,name)}catch{}
