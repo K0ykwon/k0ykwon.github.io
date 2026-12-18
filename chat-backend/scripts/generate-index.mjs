@@ -144,7 +144,7 @@ export async function generateIndex(){
     passages(slug+'-demo',[['데모',join(a.approach.ko,plain(a.renderDemo('ko')))]])
   }
 
-  const writing=POSTS.map(p=>p.category+' · '+p.title)
+  const writing=POSTS.map(p=>[p.published,p.category,p.title].filter(Boolean).join(' · '))
   record('writing','Writing','#writing',join(actors.writing,writing))
   if(join(writing).length>1500)passages('writing',[['Writing',writing.join('\n')]])
   for(const post of POSTS){

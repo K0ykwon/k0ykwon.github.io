@@ -11,7 +11,7 @@ function withCors(response) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const path = new URL(request.url).pathname
     if (path === '/' && ['GET','HEAD'].includes(request.method)) {
       return Response.redirect(portfolioOrigin + '/', 302)
@@ -26,7 +26,7 @@ export default {
       return withCors(fail('invalid'))
     }
     try {
-      return withCors(await chat(request, env, { origin: portfolioOrigin, claimQuota }))
+      return withCors(await chat(request, env, { origin: portfolioOrigin, claimQuota, context }))
     } catch {
       return withCors(fail('unavailable', 503))
     }

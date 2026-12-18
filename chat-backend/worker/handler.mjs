@@ -1,3 +1,4 @@
+const portfolioSearch=createSearch({corpus,chunks},retrieve,fuse)
 const MODEL='gpt-6-luna'
 const cacheControl={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
 function fail(error,status=400){return Response.json({error},{status,headers:cacheControl})}
@@ -29,7 +30,7 @@ function chooseMode(q,mode,files){
   if(mode!=='auto')return mode
   if(/(?:찾|검색|추천|조사|리서치|최근|최신|관련).{0,36}논문|논문.{0,25}(?:찾|검색|추천|조사|리서치)|\b(?:arxiv|pubmed|doi\.org|literature review)\b|(?:find|search|recent|latest|related|look up|recommend).*?(?:paper|studies|literature)/i.test(q))return 'papers'
   if(/웹\s*(검색|서치|에서|으로)|인터넷|구글링|검색해|(?:web|online)\s*search|(?:search|look up|browse|check|find).*(?:web|internet|online)/i.test(q))return 'web'
-  if(!files.length&&/오늘|실시간|요즘|최신|최근|\b(?:latest|current|today|recent|news)\b/i.test(q)&&!/영권|young\s?kwon|newsletter|뉴스레터|포트폴리오|writing|블로그/i.test(q))return 'web'
+  if(!files.length&&/오늘|실시간|요즘|최신|최근|\b(?:latest|current|today|recent|news)\b/i.test(q)&&!/영권|young\s?kwon|newsletter|뉴스레터|포트폴리오|writing|블로그|게시글|포스트|blog posts?/i.test(q))return 'web'
   return 'auto'
 }
 function sanitizeUrl(url){
@@ -145,13 +146,11 @@ async function chat(request,env,access){
   // Keep short conversational reactions free of unrelated material from an open tab.
   const mode=chooseMode(message,body.mode,files)
   const social=(smallTalk||recall||dialogue.scene)&&mode==='auto'&&!files.length
-  const records=social?[]:retrieve(corpus,chunks,message.slice(0,1200),prior)
-  const opened=typeof body.reading==='string'&&corpus.find(d=>d.href===body.reading)
-  if(opened&&!social){
-    const ix=records.findIndex(r=>r.url===opened.href)
-    const picked=ix>=0?records.splice(ix,1)[0]:{url:opened.href,title:opened.title,text:opened.text}
-    picked.text='Currently open in the reading pane. '+picked.text
-    records.unshift(picked)
+  const {records,headers:diagnostics}=social ? {records:[],headers:{'X-Portfolio-Retrieval':'skipped'}}
+    : await portfolioSearch(env,message.slice(0,1200),prior,body.reading,body.lang,access?.context)
+  function searched(response){
+    for(const [name,value] of Object.entries(diagnostics))response.headers.set(name,value)
+    return response
   }
   const refs=records.map(({title,url,text},i)=>({title,url:sanitizeUrl(url),text,id:'P'+(i+1)})).filter(d=>d.url)
   let search=mode==='web'
@@ -167,7 +166,7 @@ async function chat(request,env,access){
     dialogue.instructions,
     'Today is '+new Date().toISOString().slice(0,10)+'.',
     smallTalk?'This turn is a greeting. Respond in one or two distinctive in-character lines. No service greeting, generic offer of help, portfolio facts, self-description or list of features.':'',
-    'If the current reading pane is marked in the supplied references, resolve expressions like this page or this article to it. Use the canonical [P1] style identifiers for portfolio references to make them clickable. Unverified paper identifiers are links only. Verify the matching original record before making claims. Cite the exact paper link using its [R1] style identifier for the requested paper and avoid unrelated secondary links.',
+    'If the current reading pane is marked, use it as the primary source for questions about this article. Resolve phrases like this page to that source. For a post or article recommendation, cite the individual article immediately after its title with its own [P#] token. Do not substitute an archive link or invent an internal URL. A list of titles is not evidence for article details. Use the canonical [P1] style identifiers for portfolio references to make them clickable. Unverified paper identifiers are links only. Verify the matching original record before making claims. Cite the exact paper link using its [R1] style identifier for the requested paper and avoid unrelated secondary links.',
     'Use the language of the latest question. Default to '+(body.lang==='ko'?'Korean':'English')+'. Answer directly in readable Markdown, briefly unless depth is requested. Assist with general questions, writing and research as well as the portfolio. Resolve follow-ups from the conversation. Do not force a portfolio connection.',
     'Use the supplied portfolio excerpts for claims about Youngkwon. Cite each relevant source immediately as [P1] or [P2] etc. Never invent personal details. If the material is insufficient, say what is missing.',
     'Current mode: '+mode+'. '+(mode==='portfolio'?'Use only the portfolio and user materials. ':'')+(search?'Use the web search tool for this request and provide clickable URL citations for facts obtained online. ':'No live web search in this turn. '),
@@ -202,9 +201,9 @@ async function chat(request,env,access){
     if(!upstream.headers.get('content-type')?.includes('text/event-stream')){
       const result=finishResponse(await upstream.json(),refs,search)
       clearTimeout(clock)
-      return Response.json(result,{headers:cacheControl})
+      return searched(Response.json(result,{headers:cacheControl}))
     }
-    return relay(upstream,refs,search,abort,clock)
+    return searched(await relay(upstream,refs,search,abort,clock))
   }catch{clearTimeout(clock);return fail('unavailable',503)}
 }
 export default {

@@ -62,7 +62,7 @@ function signals(query) {
   const boostEach=(ids,weight)=>ids.split(' ').forEach(id=>boost.set(id,Math.max(boost.get(id)||0,weight)));
   const hit=s=>s.split('|').some(t=>has(q,t));
   const demos=hit('demo|demos|interactive|try|데모|시연|체험|해볼|해 볼');
-  const news=hit(aliases.newsletter),recent=hit('latest|newest|recent|this week|최근|최신|이번 주|오늘');
+  const news=hit(aliases.newsletter),recent=hit('latest|newest|recent|today|this week|최근|최신|이번 주|오늘');
   const broad=hit('research|연구|papers|논문|연구분야|publications');
   const general=hit('home|portfolio|overview|site|explore|what do you do|what does youngkwon do|what can you do|포트폴리오|홈페이지|사이트|뭘 해|뭐 하는|둘러보');
   for(const [id,terms] of names) {
@@ -74,13 +74,13 @@ function signals(query) {
   if(hit('contact|email|연락|메일|협업|협력')) boostEach('contact',31);
   if(hit('양자|quantum|qaoa')) boostEach('pact',8);
   if(hit('awards|cv|이력서|수상')&&!hit('qaoa')) boostEach('awards',24);
-  if(hit('review|reviews|리뷰|추천|글쓰기')) boostEach('writing',26);
+  if(hit('review|reviews|리뷰|글쓰기')) boostEach('writing',26);
   if(hit('interest|interests|관심|전공')) boostEach('about',18);
   if(hit('quantum|quantum computing|양자')) {boostEach('pact coast',16);boostEach('cv-qaoa-continuous-problems',12);boostEach('research',8);}
   if(hit('ai|ml|artificial intelligence|machine learning|deep learning|딥러닝|인공지능|머신러닝')) boostEach('about research writing software',6);
   if(hit('computer vision|vision|비전')) boostEach('mission-aware-hyperspectral tinyvit profile',12);
   if(hit('algorithms|algorithm|boj|백준|알고리즘')) boostEach(Object.keys(aliases).filter(k=>k.startsWith('boj-')).join(' '),9);
-  if(hit('reviews|review|리뷰|읽|recommend|추천')) boostEach('attention-is-all-you-need calm-continuous-autoregressive-language-models weight-space-programming',6);
+  if(hit('reviews|review|리뷰')) boostEach('attention-is-all-you-need calm-continuous-autoregressive-language-models weight-space-programming',6);
   if((broad && !hit('review|reviews|리뷰') && ![...boost.values()].some(v=>v>=23)) || hit('ongoing|진행 중')) boostEach('pact coast mission-aware-hyperspectral ship-fire-smoke historical-battle-records',7);
   if(general || !q || /^(?:hello|hi|hey|안녕\S*|youngkwon|고영권)$/.test(q)) {boostEach('about',15);boostEach('research software writing contact',8);}
   for(const id of ['mission-aware-hyperspectral','ship-fire-smoke','historical-battle-records']) {
@@ -88,6 +88,13 @@ function signals(query) {
   }
   const carry=hit('this|that|them|it|its|those|more|other|another|also|what about|about that|related|result|results|compare|difference|how much|그거|그럼|그중|그 연구|거기|관련|해당|비교|차이|더|결과|방법|둘|그건');
   return {q,boost,demos,news,recent,carry};
+}
+function newsletterTopics(q) {
+  const topics=[];
+  if (/\b(?:ai|artificial intelligence)\b|인공지능|인공 지능/.test(q)) topics.push('ai');
+  if (/\b(?:dev|developer|development|software)\b|개발|소프트웨어/.test(q)) topics.push('dev');
+  if (/\b(?:qpu|quantum)\b|양자/.test(q)) topics.push('qpu');
+  return topics;
 }
 function selectText(row,parts) {
   const base=row.d.text;
@@ -112,6 +119,8 @@ export function retrieve(corpus,chunks,query,prior='') {
   const {docs,avg,idf}=build(corpus,chunks||[]);
   const now=signals(query),prev=signals(String(prior||'').slice(-800));
   const history=prior ? (!now.boost.size || now.carry || now.demos ? .78:0) : 0;
+  const recentNews=now.recent && (now.news || (history && prev.news));
+  const topics=recentNews ? newsletterTopics(now.news ? now.q : prev.q) : [];
   const weights=new Map();
   const equivalents=[['위상','phase'],['결과','results simulated'],['한계','limitations'],['오목','gomoku'],['증폭','amplification'],['필터','filtering'],['승리','winning'],['배치','batch'],['샘플','sample'],['회로','circuit'],['큐비트','qubit'],['성공','success'],['비용','cost'],['교육','education'],['저선량','low dose'],['보고서','reports']];
   for(const [ko,en] of equivalents) if(now.q.includes(ko)) {
@@ -141,8 +150,11 @@ export function retrieve(corpus,chunks,query,prior='') {
     if(demo&&!now.demos) score*=.24;
     if(news && (now.news||history>.3&&prev.news)) score+=now.recent?40:14;
     const date=(d.id+' '+d.title).match(/20\d\d[-.]?\d\d[-.]?\d\d/)?.[0].replace(/\D/g,'')||'';
-    return {d,order,top,baseScore,score,date};
-  }).sort((a,b)=>b.score-a.score || b.date.localeCompare(a.date) || a.order-b.order);
+    // A repeated topic word in an older issue must not beat the latest release.
+    // Sort matching issues by the publication date in their ID, then by relevance.
+    const issueDate=recentNews && news && (!topics.length || topics.some(t=>d.id.endsWith('-'+t))) ? date : '';
+    return {d,order,top,baseScore,score,date,issueDate};
+  }).sort((a,b)=>b.issueDate.localeCompare(a.issueDate) || b.score-a.score || b.date.localeCompare(a.date) || a.order-b.order);
   const seen=new Set(),found=[];
   for(const r of ranked){
     if(!r.score || r.score<ranked[0].score*.15 || found.length===7) break;
