@@ -10,8 +10,4 @@ import {DEMOS as demos8} from './attention-is-all-you-need/demo.js?v=20261031-co
 import {DEMOS as demos9} from './boj-python-1126-equal-towers/demo.js?v=20261031-content-folders';
 import {DEMOS as pactLabs} from './pact/demo.js?v=20261208-labs';
 import {DEMOS as coastLabs} from './coast/demo.js?v=20261208-labs';
-import {DEMOS as reward1} from './reward-model-01/demo.js';
-import {DEMOS as reward2} from './reward-model-02/demo.js';
-import {DEMOS as reward3} from './reward-model-03/demo.js';
-import {DEMOS as reward4} from './reward-model-04/demo.js';
-export const POST_DEMOS={...reward1,...reward2,...reward3,...reward4,...pactLabs,...coastLabs,...demos0,...demos1,...demos2,...demos3,...demos4,...demos5,...demos6,...demos7,...demos8,...demos9};
+export const POST_DEMOS={...pactLabs,...coastLabs,...demos0,...demos1,...demos2,...demos3,...demos4,...demos5,...demos6,...demos7,...demos8,...demos9};

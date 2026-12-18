@@ -16,25 +16,25 @@ export default {
   ],
   "sources": [
     {
+      "url": "https://arxiv.org/abs/2410.12832"
+    },
+    {
+      "url": "https://arxiv.org/abs/2506.16712"
+    },
+    {
+      "url": "https://doi.org/10.1093/biomet/39.3-4.324"
+    },
+    {
+      "url": "https://arxiv.org/abs/1707.06347"
+    },
+    {
       "url": "https://arxiv.org/abs/2203.02155"
     },
     {
       "url": "https://arxiv.org/abs/2212.08073"
     },
     {
-      "url": "https://arxiv.org/abs/1707.06347"
-    },
-    {
-      "url": "https://doi.org/10.1093/biomet/39.3-4.324"
-    },
-    {
       "url": "https://arxiv.org/abs/2210.10760"
-    },
-    {
-      "url": "https://arxiv.org/abs/2410.12832"
-    },
-    {
-      "url": "https://arxiv.org/abs/2506.16712"
     }
   ]
 };

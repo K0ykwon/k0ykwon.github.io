@@ -16,16 +16,16 @@ export default {
   ],
   "sources": [
     {
-      "url": "https://arxiv.org/abs/2305.04388"
+      "url": "https://arxiv.org/abs/2410.12832"
     },
     {
       "url": "https://arxiv.org/abs/2506.16712"
     },
     {
-      "url": "https://arxiv.org/abs/2410.12832"
+      "url": "https://arxiv.org/abs/2203.11171"
     },
     {
-      "url": "https://arxiv.org/abs/2203.11171"
+      "url": "https://arxiv.org/abs/2305.04388"
     }
   ]
 };

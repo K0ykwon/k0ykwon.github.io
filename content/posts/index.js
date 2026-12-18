@@ -1,7 +1,7 @@
-import reward1, {en as rewardEn1} from './reward-model-01/index.js';
-import reward2, {en as rewardEn2} from './reward-model-02/index.js';
-import reward3, {en as rewardEn3} from './reward-model-03/index.js';
-import reward4, {en as rewardEn4} from './reward-model-04/index.js';
+import reward1, {en as rewardEn1} from './reward-model-01/index.js?v=20261218-read';
+import reward2, {en as rewardEn2} from './reward-model-02/index.js?v=20261218-read';
+import reward3, {en as rewardEn3} from './reward-model-03/index.js?v=20261218-read';
+import reward4, {en as rewardEn4} from './reward-model-04/index.js?v=20261218-read';
 import pact,{en as enPact} from './pact/index.js?v=20261208-labs';
 import coast,{en as enCoast} from './coast/index.js?v=20261208-labs';
 import geo, {en as enGeo} from './geo-harness/index.js?v=20261119-geo';

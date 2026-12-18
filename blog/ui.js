@@ -1,8 +1,8 @@
 import {getLanguage,t,english} from '../i18n.js?v=20261031-content-folders';
-import {localizePost} from './localization.js?v=20261218-reward';
+import {localizePost} from './localization.js?v=20261218-read';
 import {mountComments} from './comments.js?v=20261218-giscus';
-import {POSTS} from './posts.js?v=20261218-reward';
-import {mountDemo} from './demos.js?v=20261218-reward';
+import {POSTS} from './posts.js?v=20261218-read';
+import {mountDemo} from './demos.js?v=20261208-labs';
 import {renderMath} from './math.js?v=20261031-content-folders';
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const getBlogPost=slug=>POSTS.find(post=>post.slug===slug);
@@ -53,9 +53,15 @@ export function renderBlogArticle(original){
  const code=post.code?`<section class="article-code" id="${id('code')}"><h2>Python code</h2><div class="code-toolbar"><span>Python · BOJ ${post.id}</span><div><a href="${post.codePath}" download>다운로드</a><button type="button" data-copy-code>코드 복사</button></div></div><pre tabindex="0" aria-label="Python 풀이 코드"><code>${highlightPython(post.code)}</code></pre><p class="code-status" role="status" data-code-status></p></section>`:'';
  const toc=[];
  const body=post.sections.map((section,index)=>{
+  let chapter='';
+  if(section.chapter){
+   const target=section.id+'-chapter';
+   toc.push([target,section.chapter]);
+   chapter=`<header class="article-section study-chapter" id="${id(target)}"><h2>${escapeHTML(section.chapter)}</h2>${section.preface??''}</header>`;
+  }
   toc.push([section.id,section.title]);
   let html=renderMath(section.html).replace(/#SOURCE(\d+)/g,(_,n)=>`#${id('source-'+n)}`).replace(/data-review-ref="(\d+)"/g,(_,n)=>`data-scroll-to="${id('source-'+n)}"`);
-  let result=`<section class="article-section" id="${id(section.id)}"><h2>${section.title}</h2>${html}</section>`;
+  let result=chapter+`<section class="article-section" id="${id(section.id)}"><h2>${section.title}</h2>${html}</section>`;
   for(const demo of demos.filter(demo=>demo.after===section.id)){toc.push([demo.id,demo.title]);result+=`<section class="article-demo" id="${id(demo.id)}"><h2>${escapeHTML(demo.title)}</h2><div data-demo="${demo.type}" data-demo-id="${demo.id}"></div></section>`;}
   if(index===post.sections.length-2&&code){toc.push(['code','Python code']);result+=code;}
   return result;

@@ -27,8 +27,8 @@ export async function preparePage(path) {
   }
 
   const [blog, {localizePost}, locale] = await Promise.all([
-    import('../blog/ui.js?v=20261218-reward'),
-    import('../blog/localization.js?v=20261218-reward'),
+    import('../blog/ui.js?v=20261218-read'),
+    import('../blog/localization.js?v=20261218-read'),
     import('../i18n.js?v=20261031-content-folders')
   ]);
   return (lang,options) => {
@@ -37,7 +37,7 @@ export async function preparePage(path) {
     if (slug && !post) return null;
     return {
       section, contentLanguage:post?.contentLanguage, title:post?.title || (lang === 'ko' ? '전체 글' : 'All writing'),
-      intro:post?.summary, body:post ? blog.renderBlogArticle(post) : blog.renderBlogIndex(options),
+      intro:post?.kind==='studylog' ? post.subtitle : post?.summary, body:post ? blog.renderBlogArticle(post) : blog.renderBlogIndex(options),
       mount(content, state) {
         if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
         const unmount = blog.activateBlog(content,post);
@@ -70,7 +70,6 @@ export function captureState(content) {
     comments:content.querySelector('.article-comments iframe')?.closest('.article-comments'),
     filter:content.querySelector('[data-blog-filter][aria-pressed="true"]')?.dataset.blogFilter,
     tocOpen:content.querySelector('.article-toc')?.open,
-    openNotes:[...content.querySelectorAll('.article-section details')].map(el => el.open),
     evidence:content.querySelector('[data-evidence-field][aria-pressed=true]')?.dataset.evidenceField,
     step:content.querySelector('[data-cctv-step][aria-pressed=true]')?.dataset.cctvStep,
     controls:[...content.querySelectorAll(controls)].map(el => ({value:el.value,checked:el.checked}))
@@ -81,9 +80,6 @@ function restoreControls(content,state) {
   const toc = content.querySelector('.article-toc');
   if (toc) toc.open = state?.tocOpen ?? content.clientWidth > 540;
   if (!state) return;
-  content.querySelectorAll('.article-section details').forEach((el,i) => {
-    if (state.openNotes?.[i] != null) el.open = state.openNotes[i];
-  });
   for (const [key, value] of [['evidenceField',state.evidence],['cctvStep',state.step]]) {
     if (value == null) continue;
     const selected = [...content.querySelectorAll('[data-research-demo] button')].find(el => el.dataset[key] === value);

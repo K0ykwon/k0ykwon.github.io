@@ -4,13 +4,7 @@ import {POSTS,ENGLISH_POSTS} from '../content/posts/index.js';
 import {getPostDemos,renderBlogArticle,blogCategories,renderBlogIndex} from '../blog/ui.js';
 import {localizePost} from '../blog/localization.js';
 import {t} from '../i18n.js';
-import {compare} from '../content/posts/reward-model-01/demo.js';
-import {majority} from '../content/posts/reward-model-02/demo.js';
-import {advantages} from '../content/posts/reward-model-03/demo.js';
-import {decide} from '../content/posts/reward-model-04/demo.js';
-
 const series=POSTS.filter(p=>p.series==='Reward Model');
-const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8);
 test('The Study Log has four ordered, bilingual reward-model posts with distinct reference lists',()=>{
   assert.equal(series.length,4);
   assert.ok(blogCategories().includes('Study Log'));
@@ -27,14 +21,14 @@ test('The Study Log has four ordered, bilingual reward-model posts with distinct
     assert.ok(en.title.startsWith('Reward Model - 0'+part+'. '));
     assert.match(ko.title,/[가-힣]/);
     assert.equal(en.title,ENGLISH_POSTS[post.slug].title);
-    assert.equal(post.sources.length,[7,6,4,4][index]);
+    assert.equal(post.sources.length,[7,5,5,4][index]);
     assert.deepEqual(ko.sources.map(s=>s.url),en.sources.map(s=>s.url));
     assert.deepEqual(ko.sections.map(s=>s.id),en.sections.map(s=>s.id));
     const equations=p=>p.sections.flatMap(s=>[...s.html.matchAll(/data-math="display">([\s\S]*?)<\/div>/g)].map(m=>m[1]));
     assert.deepEqual(equations(en),equations(ko));
     assert.equal(ko.sections.length,[8,5,6,5][index]);
     for(const [i,sec] of ko.sections.entries()){
-      assert.match(sec.title,/[가-힣]/);
+      assert.match(sec.title,/^\d+(?:\.\d+)?\. /);
       assert.match(sec.html,/[가-힣]/);
       assert.equal(sec.id,en.sections[i].id);
       for(const html of [sec.html,en.sections[i].html]){
@@ -43,7 +37,15 @@ test('The Study Log has four ordered, bilingual reward-model posts with distinct
       }
     }
     const rendered=renderBlogArticle(post);
-    assert.equal(getPostDemos(post).length,part===3?2:1);
+    assert.equal(getPostDemos(post).length,0);
+    assert.doesNotMatch(rendered,/data-demo=|<pre\b|<code\b|<details\b(?! class="article-toc")/);
+    for(const sec of post.sections) if(sec.chapter) assert.ok(rendered.includes(sec.chapter));
+    for(const variant of [ko,en]){
+      const body=variant.sections.map(s=>s.html).join('');
+      assert.equal((body.match(/<table>/g)??[]).length,[8,8,11,4][index]);
+      assert.equal((body.match(/class="study-flow"/g)??[]).length,[1,2,1,1][index]);
+      assert.equal(equations(variant).length,[33,35,39,14][index]);
+    }
     assert.equal((rendered.match(/aria-current="page"/g)||[]).length,1);
     assert.equal(rendered.includes('rel="prev"'),part>1);
     assert.equal(rendered.includes('rel="next"'),part<4);
@@ -55,22 +57,17 @@ test('The Study Log has four ordered, bilingual reward-model posts with distinct
   assert.equal(series[0].title,'Reward Model - 01. Reward Model은 어떻게 인간의 선호도를 학습하는가?');
 });
 
-test('Study Log computations reproduce the examples and the edge cases',()=>{
-  near(compare(1.2,0.2).p,0.73105857863);
-  near(compare(1.2,0.2).loss,compare(11.2,10.2).loss);
-  near(majority(0.6,31),0.8716182723);
-  near(majority(0.4,31),0.1283817277);
-  for(let i=1;i<=51;i+=2){
-    near(majority(0.5,i),0.5);
-    near(majority(1,i),1);
-    near(majority(0,i),0);
-  }
-  assert.deepEqual(advantages([1,1,1,1]),[0,0,0,0]);
-  assert.deepEqual(advantages([0,0,0,0]),[0,0,0,0]);
-  near(advantages([1,1,0,1])[2],-Math.sqrt(3));
-  for(const [rule,expected] of ['AAAA','AABB','ABBA'].entries()){
-    const cases=[false,true].flatMap(s=>[false,true].map(e=>decide(rule,e,s)));
-    assert.equal(cases.map(row=>row.pick).join(''),expected);
-    assert.equal(cases.filter(row=>row.pick===row.target).length,rule===2?4:2);
-  }
+test('The four posts keep the manuscript examples, derivations and closing question',()=>{
+  const bodies=series.map(post=>post.sections.map(s=>s.html).join(' '));
+  assert.equal(new Set(series.flatMap(post=>post.sources.map(s=>s.url))).size,13);
+  assert.match(bodies[0],/서울은 대한민국의/);
+  assert.match(bodies[0],/Loss의 Gradient/);
+  assert.match(bodies[0],/Listwise/);
+  assert.match(bodies[1],/STaR-Rationalizer/);
+  assert.match(bodies[1],/13\.12%p/);
+  assert.match(bodies[2],/Hard Case Mining/);
+  assert.match(bodies[2],/10\.55점/);
+  assert.match(bodies[3],/0\.705/);
+  assert.match(bodies[3],/새로운 문제에도 적용할 수 있는 추론 과정/);
+  assert.match(bodies[3],/다음에는 이 질문에 대해 조금 더 공부해 보고 싶다\./);
 });
