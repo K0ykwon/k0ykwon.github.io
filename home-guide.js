@@ -4,6 +4,24 @@ import {accept,prepareFiles} from './attachments.js'
 import {renderAnswer} from './markdown.js'
 import {restore,remember,context} from './session.js'
 
+const onPages=location.origin==='https://k0ykwon.github.io'
+const chatEndpoint=onPages?'https://youngkwon-chat-api.serenelion.chatgpt.site/api/chat':'/api/chat'
+let visitor
+function visitorId(){
+  if(visitor)return visitor
+  const key='yk.chat.visitor.v1'
+  const fresh=crypto.randomUUID().replaceAll('-','')
+  for(const scope of ['localStorage','sessionStorage']){
+    try{
+      const storage=window[scope], existing=storage.getItem(key)
+      if(/^[a-f0-9]{32}$/.test(existing||''))return visitor=existing
+      storage.setItem(key,fresh)
+      break
+    }catch{}
+  }
+  return visitor=fresh
+}
+
 const by=id=>document.getElementById(id)
 const html=document.documentElement, root=by('ykr-sliding-portfolio'), form=by('composer'), input=by('question')
 const scroll=by('chat-scroll'), thread=by('thread'), menu=by('mode-options'), selector=by('mode')
@@ -133,7 +151,8 @@ const errors={
   model:['This API project does not have access to GPT-6 Luna.','이 API 프로젝트에서 GPT-6 Luna를 사용할 수 없어요.'],
   quota:['The API project has reached its usage limit.','API 프로젝트의 사용 한도에 도달했어요.'],
   key:['The API key could not be verified.','API 키를 인증하지 못했어요.'],
-  rate:['Too many requests. Please wait a minute.','요청이 많아요. 잠시 후 다시 시도해 주세요.'],
+  limit_day:['You’ve used all 100 messages for today. Try again at midnight in Korea.','오늘 100회를 모두 사용했어요. 한국 시간 자정부터 다시 이용할 수 있어요.'],
+  rate:['Too many requests. Please try again shortly.','요청이 많아요. 잠시 후 다시 시도해 주세요.'],
   setup:['The model connection is not configured on this server.','이 서버에 모델 연결이 설정되지 않았어요.'],
   file:['The file could not be read. Please try a different file.','파일을 읽을 수 없어요. 다른 파일을 첨부해 주세요.'],
   large:['Please use a smaller file or a shorter question.','첨부 파일 용량이나 질문 길이를 줄여 주세요.'],
@@ -286,7 +305,13 @@ async function send(text,retry=false){
   showTurns();status();stick=true;bottom()
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
   try{
-    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:job.controller.signal,body:JSON.stringify({message,mode,history,files,lang:html.lang,companion:turn.companion,reading:currentReading()})})
+    const headers={'Content-Type':'application/json'}
+    if(onPages)headers['X-Chat-Visitor']=visitorId()
+    const response=await fetch(chatEndpoint,{
+      method:'POST',headers,signal:job.controller.signal,referrerPolicy:'no-referrer',
+      credentials:onPages?'omit':'same-origin',
+      body:JSON.stringify({message,mode,history,files,lang:html.lang,companion:turn.companion,reading:currentReading()})
+    })
     const reply=await readReply(response,job)
     if(active!==job)return
     if(reply.error||!reply.answer)turn.error=reply.error||'unavailable'

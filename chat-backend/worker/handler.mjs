@@ -1,14 +1,6 @@
 const MODEL='gpt-6-luna'
 const cacheControl={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
 function fail(error,status=400){return Response.json({error},{status,headers:cacheControl})}
-const usage=new Map()
-function limited(request){
-  const key=request.headers.get('cf-connecting-ip')||'session'
-  const now=Date.now()
-  for(const [k,v] of usage) if(now>v.end)usage.delete(k)
-  if(!usage.has(key))usage.set(key,{n:0,end:now+60000})
-  return ++usage.get(key).n>15
-}
 function validateBody(data){
   if(!data||(data.companion!=null&&(typeof data.companion!=='string'||!Object.hasOwn(voices,data.companion)))||typeof data.message!=='string'||!data.message.trim()||data.message.length>8000||
      !['auto','portfolio','papers','web'].includes(data.mode)||!Array.isArray(data.history)||data.history.length>16||
@@ -124,14 +116,13 @@ async function relay(upstream,refs,search,abort,clock){
     cancel(){abort.abort();clearTimeout(clock);return reader.cancel()}
   }),{headers:{...cacheControl,'Content-Type':'application/x-ndjson; charset=utf-8'}})
 }
-async function chat(request,env){
+async function chat(request,env,access){
   if(request.method!=='POST')return fail('method',405)
   const origin=request.headers.get('origin')
-  if(origin&&origin!==new URL(request.url).origin)return fail('origin',403)
+  if(origin&&origin!==(access?.origin||new URL(request.url).origin))return fail('origin',403)
   if(!/^application\/json\b/i.test(request.headers.get('content-type')||''))return fail('invalid',415)
   if(Number(request.headers.get('content-length'))>18000000)return fail('large',413)
   if(!env.OPENAI_API_KEY)return fail('setup',503)
-  if(limited(request))return fail('rate',429)
   let body
   try{
     const input=await request.text()
@@ -139,6 +130,11 @@ async function chat(request,env){
     body=JSON.parse(input)
     if(!validateBody(body))return fail('invalid')
   }catch{return fail('invalid')}
+  if(access){
+    const quota=await access.claimQuota(request,env)
+    if(quota==='day')return fail('limit_day',429)
+    if(quota!=='ok')return fail('unavailable',503)
+  }
   const {message,history,files,companion='Pip'}=body
   const speaker=Object.hasOwn(voices,companion)?companion:'Pip'
   const mode=chooseMode(message,body.mode,files)

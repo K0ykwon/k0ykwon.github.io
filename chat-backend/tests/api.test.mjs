@@ -260,11 +260,10 @@ test('Upstream errors return short codes, never provider diagnostics or credenti
   await expectError(await send(),503,'unavailable');
 });
 
-test('Local rate limiter blocks additional upstream calls within the same window', async t => {
+test('The local chat worker does not impose a per-minute cap', async t => {
   const { send, calls } = setup(t);
-  for (let i=0;i<15;i++) assert.equal((await send()).status,200);
-  await expectError(await send(),429,'rate');
-  assert.equal(calls.length,15);
+  for (let i=0;i<20;i++) assert.equal((await send()).status,200);
+  assert.equal(calls.length,20);
 });
 
 test('Ping remains the attributed speaker when the next turn switches to Pip', async t=>{
