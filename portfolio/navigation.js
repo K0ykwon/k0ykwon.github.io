@@ -1,4 +1,4 @@
-import {routeFor, sectionFor} from './routes.js?v=20261217-about';
+import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
 
 {
   const html = document.documentElement;
@@ -217,7 +217,8 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
     const baseHeight=Math.ceil(Math.max(viewport,askY+guideHeight+(stacked?menuGap+(compact?132:48):0)+78));
     px('scene-base',baseHeight);
     const top = parseFloat(getComputedStyle(main).top) || 0;
-    const height = current === 'home' ? baseHeight : Math.max(viewport,top + main.getBoundingClientRect().height + 64,
+    const bottomSpace = location.pathname === '/chat' ? 64 : 100;
+    const height = current === 'home' ? baseHeight : Math.max(viewport,top + main.getBoundingClientRect().height + bottomSpace,
       compact ? 620 : wordmark.offsetTop + wordmark.offsetHeight + 370);
     const value = Math.ceil(height) + 'px';
     if (stage.style.height !== value) stage.style.height = value;
@@ -311,7 +312,7 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
       content.innerHTML = page.body;
       disposeReader = page.mount?.(content,state);
       reader.removeAttribute('aria-busy');
-      document.title = page.title + ' — Youngkwon Ko';
+      if (!askedPage(location)) document.title = page.title + ' — Youngkwon Ko';
       status.textContent = page.title;
       positionPage(scrollY);
       // Keep the menu and title still when the reader is already at the top.
@@ -418,7 +419,8 @@ import {routeFor, sectionFor} from './routes.js?v=20261217-about';
   function readHistory(initial=false) {
     const entry = history.state?.ykrEntry || 0;
     serial = Math.max(serial,entry);
-    const path = routeFor(location.hash);
+    // Keep the existing reader mounted while asking about it.
+    const path = askedPage(location) || routeFor(location.hash);
     if (!initial && path === currentPath) return;
     render(path,entry,{restore:!initial, initial});
   }

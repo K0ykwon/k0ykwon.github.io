@@ -37,16 +37,16 @@
   <script type="importmap">
     {"imports":{"./i18n.js?v=20261031-content-folders":"./i18n.js?v=20261214-motion"}}
   </script>
-  <link rel="modulepreload" href="portfolio/routes.js?v=20261217-about">
-  <script type="module" src="portfolio/navigation.js?v=20261217-chat"></script>
+  <link rel="modulepreload" href="portfolio/routes.js?v=20261218-ask">
+  <script type="module" src="portfolio/navigation.js?v=20261218-ask"></script>
   <script type="module" src="portfolio/portrait-toggle.js?v=20261217-portrait"></script>
   <script type="module" src="portfolio/characters/index.js?v=20261216-polish"></script>
   <script type="module" src="portfolio/atlas-preview.js?v=polish"></script>
   <script type="module" src="portfolio/review-sketches.js?v=polish"></script>
-  <link rel="stylesheet" href="home-guide.css">
+  <link rel="stylesheet" href="home-guide.css?v=20261218-ask">
   <link rel="stylesheet" href="markdown.css">
   <script>document.documentElement.dataset.layout = new URLSearchParams(location.search).get("layout")==="side" ? "side" : "stack";</script>
-  <script type="module" src="home-guide.js?v=20261218-minute"></script>
+  <script type="module" src="home-guide.js?v=20261218-ask"></script>
 </head>
 <body>
 <div id="ykr-sliding-portfolio" class="ykr-portfolio" aria-label="Youngkwon Ko portfolio">
@@ -295,6 +295,9 @@
     <span class="ykr-a11y ykr-announcement" role="status" aria-live="polite"></span>
   </div>
 </div>
+<button type="button" id="page-chat" aria-controls="chat-page" hidden>
+  <img alt="" width="34" height="34"><span>Chat</span>
+</button>
 <div id="chat-page">
   <header class="chat-bar">
     <button id="back-home" type="button" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg><img src="portfolio/art/wordmark.svg" width="73" height="35" alt="Youngkwon Ko"></button>
@@ -307,7 +310,16 @@
     <div id="chat-empty"><img alt="" width="94" height="94"><h1></h1><div id="starters"></div></div>
     <div id="thread" role="log" aria-label="Conversation"></div>
   </main>
-  <footer id="chat-foot"><div id="dock"></div><div id="tab-note"></div></footer>
+  <footer id="chat-foot">
+    <div id="question-source" hidden>
+      <button type="button" id="view-question-source" aria-controls="source-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>
+        <span></span>
+      </button>
+      <button type="button" id="remove-question-source"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    </div>
+    <div id="dock"></div><div id="tab-note"></div>
+  </footer>
   <dialog id="reset-dialog"><h2></h2><p></p><form method="dialog"><button value="cancel"></button><button value="clear"></button></form></dialog>
 </div>
 <dialog id="cast-dialog" aria-labelledby="cast-title">

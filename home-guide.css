@@ -189,3 +189,54 @@ html.side-open #chat-page #mode span{display:none}
   #close-source{font-size:13px}
   #cast-list :is(img,svg){width:32px;height:32px}
 }
+
+/* The launcher lives outside the animated portfolio so it stays fixed while reading. */
+#page-chat{display:none}
+html:not(.chat-open) #ykr-sliding-portfolio.is-open + #page-chat:not([hidden]){
+  display:inline-flex;position:fixed;z-index:15;align-items:center;gap:6px;
+  right:calc(clamp(20px,3.2vw,52px) + env(safe-area-inset-right));
+  bottom:calc(clamp(22px,3.2vw,42px) + env(safe-area-inset-bottom));
+  box-sizing:border-box;min-height:52px;padding:7px 20px 7px 10px;border:2px solid #000;
+  border-radius:32px;background:#fff;color:#050505;cursor:pointer;
+  font:700 17px/1 Arial,Helvetica,sans-serif;letter-spacing:-.035em;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#page-chat::after{content:"";position:absolute;bottom:-5px;right:16px;width:13px;height:11px;background:inherit;clip-path:polygon(0 0,92% 0,100% 100%)}
+#page-chat img{object-fit:contain;pointer-events:none}
+#page-chat:focus-visible{outline:3px solid #36c9bb;outline-offset:3px}
+html:not(.chat-open) #ykr-sliding-portfolio.is-open .ykr-footer{right:auto;left:4%}
+#question-source{width:min(calc(100% - 42px),var(--chat-width));margin:0 auto 8px;display:flex;min-width:0}
+#chat-page #question-source button{height:36px;background:#191919;color:#ddd;font-size:14px}
+#chat-page #view-question-source{padding:0 7px 0 13px;max-width:calc(100% - 36px);border-radius:18px 0 0 18px}
+#view-question-source svg{color:#5cddcf;flex:none}
+#view-question-source span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat-page #remove-question-source{width:36px;border-radius:0 18px 18px 0;color:#aaa}
+#chat-page #question-source button:hover{background:#303030;color:#fff}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #page-chat,#page-chat img{transition:transform .2s ease}
+  #page-chat:hover{transform:translateY(-3px)}
+  #page-chat:hover img{transform:rotate(-10deg) scale(1.1)}
+}
+@media(max-width:680px){
+  html:not(.chat-open) #ykr-sliding-portfolio.is-open + #page-chat:not([hidden]){
+    right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+    min-height:48px;gap:4px;padding:6px 15px 6px 8px;font-size:15px
+  }
+  #page-chat img{width:30px;height:30px}
+  #question-source{width:calc(100% - 24px)}
+  #chat-page #question-source button{height:40px}
+  #chat-page #remove-question-source{width:40px}
+  #chat-page #view-question-source{max-width:calc(100% - 40px)}
+  html:not(.chat-open) #ykr-sliding-portfolio.is-open .ykr-footer{left:24px}
+}
+html.side-open #chat-page #question-source{display:none}
+/* A long source title must not widen the grid or displace the send control. */
+#chat-page{grid-template-columns:minmax(0,1fr)}
+#chat-foot,#view-question-source,#view-question-source span{min-width:0}
+@media(max-width:359px){
+  html:not(.chat-open) #ykr-sliding-portfolio.is-open + #page-chat:not([hidden]){
+    padding:6px;min-width:48px;justify-content:center;right:calc(12px + env(safe-area-inset-right))
+  }
+  #page-chat span{display:none}
+  #page-chat::after{right:7px;bottom:-4px}
+}

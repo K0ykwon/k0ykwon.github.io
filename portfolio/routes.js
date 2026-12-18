@@ -18,3 +18,15 @@ export function sectionFor(path) {
   const [section] = path.split('/');
   return section === 'blog' ? 'writing' : section;
 }
+
+// Keep the question's source separate from the reader, which covers chat on phones.
+export function askedPage({pathname, hash}) {
+  if (pathname !== '/chat' || !hash.startsWith('#ask/')) return '';
+  const page = routeFor(hash.slice(5));
+  return page === 'home' ? '' : page;
+}
+
+export function readingKey(hash) {
+  // These two posts are also listed in the research collection.
+  return hash.replace(/^#blog\/(pact|coast)$/, '#research/$1');
+}

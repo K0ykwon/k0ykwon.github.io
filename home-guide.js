@@ -1,5 +1,6 @@
 import {companion,choose,updateCast,validName,portrait,speakerForTurn,selectionLabel} from './companions.js'
-import {syncPane,currentReading,clearPane,linkMode} from './reading-pane.js'
+import {syncPane,currentReading,clearPane,linkMode,previewQuestionPage,rememberReadingPosition} from './reading-pane.js?v=20261218-ask'
+import {askedPage,routeFor} from './portfolio/routes.js?v=20261218-ask'
 import {accept,prepareFiles} from './attachments.js'
 import {renderAnswer} from './markdown.js'
 import {restore,remember,context} from './session.js'
@@ -25,6 +26,7 @@ function visitorId(){
 const by=id=>document.getElementById(id)
 const html=document.documentElement, root=by('ykr-sliding-portfolio'), form=by('composer'), input=by('question')
 const scroll=by('chat-scroll'), thread=by('thread'), menu=by('mode-options'), selector=by('mode')
+const pageChat=by('page-chat'),sourceChip=by('question-source'),sourceButton=by('view-question-source')
 const restored=restore(),turns=restored?.turns||[]
 let active=null, raw=[], files=[], preparing=false, sequence=0, canStore=true
 let mode='auto', detached=turns.some(t=>t.files.length), stick=true
@@ -96,6 +98,7 @@ function status(){
   by('attach').disabled=!!active||preparing
   if(preparing)input.placeholder=en('Reading files…','파일 읽는 중…')
   else if(files.length)input.placeholder=en('Ask or send to summarize','질문하거나 바로 보내 요약하기')
+  else if(askedPage(location))input.placeholder=en('Ask about this page…','이 페이지에 대해 질문하세요…')
   else if(companion==='random')input.placeholder=en('Ask anything…','무엇이든 물어보세요…')
   else if(turns.length)input.placeholder=en('Message '+companion+'…',companion+'에게 메시지…')
   else input.placeholder=en('Ask '+companion+'…',companion+'에게 질문…')
@@ -229,8 +232,49 @@ function showTurns(){
 function bottom(){if(stick&&isChat())scroll.scrollTop=scroll.scrollHeight}
 scroll.addEventListener('scroll',()=>{stick=scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<90},{passive:true})
 new ResizeObserver(bottom).observe(thread)
+// Only the public route is sent with a question. The title and reading position stay here.
+function pageTitle(page){
+  if(page.includes('/')){
+    const article=by('page-title')
+    if(!by('reader').hidden&&!by('reader').hasAttribute('aria-busy')&&article.textContent)return article.textContent
+    return history.state?.askTitle||page.split('/')[1].replaceAll('-',' ')
+  }
+  return root.querySelector('.ykr-menu-item[data-page="'+page+'"]')?.getAttribute('aria-label')||page
+}
+function sourceUI(){
+  const page=askedPage(location)
+  sourceChip.hidden=!page
+  label(by('back-home'),page?en('Back to page','읽던 페이지로'):en('Home','홈으로'))
+  if(page){
+    const name=pageTitle(page)
+    sourceButton.querySelector('span').textContent=name
+    label(sourceButton,en('Open page · ','원문 보기 · ')+name)
+    label(by('remove-question-source'),en('Remove page from chat','질문에서 페이지 제외'))
+  }
+  const starter=by('starters').firstElementChild
+  if(starter)starter.textContent=page?en('Summarize this page','이 페이지 요약'):en('Explore the portfolio','포트폴리오 살펴보기')
+}
+new MutationObserver(sourceUI).observe(by('reader'),{attributes:true,attributeFilter:['aria-busy']})
+pageChat.onclick=()=>{
+  const path=routeFor(location.hash)
+  if(isChat()||path==='home')return
+  const y=window.scrollY
+  rememberReadingPosition()
+  history.replaceState({...history.state,askY:y},'')
+  history.pushState({pip:true,pipOffset:y,originalY:y,askTitle:pageTitle(path),fromPortfolio:true},'','/chat'+location.search+'#ask/'+path)
+  window.dispatchEvent(new Event('pip-route'))
+  input.focus({preventScroll:true})
+}
+sourceButton.onclick=previewQuestionPage
+by('remove-question-source').onclick=()=>{
+  clearPane()
+  input.focus({preventScroll:true})
+}
+let entrySource=null
 function route(){
   const chat=isChat()
+  const returning=!chat&&entrySource?.path===routeFor(location.hash)?entrySource:null
+  entrySource=askedPage(location)?{path:askedPage(location),y:history.state?.originalY}:null
   html.classList.toggle('chat-open',chat)
   if(chat&&form.parentNode!==by('dock')){
     html.classList.remove('home-entry','section-entry')
@@ -241,19 +285,34 @@ function route(){
     by('ask').prepend(form)
     if(!location.hash||location.hash==='#home')document.title='Youngkwon Ko — AI/ML Researcher & Software Developer'
   }
-  syncPane();toggleMenu(false)
-  if(chat&&!location.hash)document.title=selectionLabel()+' · Youngkwon Ko'
+  sourceUI();syncPane();toggleMenu(false)
+  if(chat&&(!location.hash||askedPage(location)))document.title=selectionLabel()+' · Youngkwon Ko'
   status()
+  if(!chat&&(history.state?.askY!=null||returning)){
+    const {askY,...state}=history.state||{}
+    const path=routeFor(location.hash)
+    history.replaceState(state,'')
+    document.title=pageTitle(path)+' — Youngkwon Ko'
+    root.classList.add('restoring')
+    root.dispatchEvent(new Event('guide-layout'))
+    window.scrollTo(0,askY??returning?.y??0)
+    root.classList.remove('restoring')
+    pageChat.focus({preventScroll:true})
+  }
 }
 function go(chat){
   if(chat===isChat())return
-  history.pushState({pip:chat},'',(chat?'/chat':'/')+location.search)
+  const page=askedPage(location)
+  if(!chat&&page&&history.state?.fromPortfolio){history.back();return}
+  history.pushState({pip:chat},'',(chat?'/chat':'/')+location.search+(page?'#'+page:''))
   window.dispatchEvent(new Event('pip-route'))
-  route()
   if(!chat)window.scrollTo(0,0)
 }
 by('back-home').onclick=()=>go(false)
 by('resume').onclick=()=>go(true)
+window.addEventListener('pip-route',route)
+window.addEventListener('pip-section',sourceUI)
+window.addEventListener('hashchange',sourceUI)
 window.addEventListener('popstate',route)
 window.addEventListener('pageshow',event=>{if(event.persisted)route()})
 async function readReply(response,job){
@@ -336,7 +395,8 @@ document.addEventListener('keydown',e=>{
 })
 const dialog=by('reset-dialog')
 function syncCharacter(){
-  if(isChat()&&!location.hash)document.title=selectionLabel()+' · Youngkwon Ko'
+  pageChat.querySelector('img').src=portrait(companion)
+  if(isChat()&&(!location.hash||askedPage(location)))document.title=selectionLabel()+' · Youngkwon Ko'
   by('chat-empty').querySelector('img').src=portrait(companion)
   const random=companion==='random'
   label(input,random?en('Message a random character','랜덤 캐릭터에게 메시지 보내기'):en('Message '+companion,companion+'에게 메시지 보내기'))
@@ -363,7 +423,9 @@ function localize(){
   syncCharacter()
   syncPane()
   label(by('attach'),en('Attach files · up to 3, 12 MiB total','파일 첨부 · 최대 3개, 총 12MiB'))
-  label(by('back-home'),en('Home','홈으로'))
+  pageChat.querySelector('span').textContent=en('Chat','채팅')
+  label(pageChat,en('Chat about this page','이 페이지에 대해 채팅하기'))
+  pageChat.hidden=false
   by('chat-lang').textContent=en('KO','EN')
   label(by('chat-lang'),en('Switch to Korean','영어로 전환'))
   const fresh=en('New chat','새 대화')
@@ -375,7 +437,12 @@ function localize(){
     ['portfolio',en('Explore the portfolio','포트폴리오 살펴보기'),en('What is Youngkwon working on?','고영권은 어떤 연구를 하고 있어?')],
     ['papers',en('Find papers','논문 찾기'),en('Find papers on ','다음 주제의 논문을 찾아줘. ')],
     ['web',en('Search the web','웹 검색'),'']
-  ])button(by('starters'),title,()=>{mode=id;modeUI();input.value=question;status();input.focus()})
+  ])button(by('starters'),title,()=>{
+    mode=id;modeUI()
+    input.value=id==='portfolio'&&askedPage(location)?en('Summarize this page.','이 페이지를 요약해 줘.'):question
+    status();input.focus()
+  })
+  sourceUI()
   dialog.querySelector('h2').textContent=en('Start a new chat?','새 대화를 시작할까요?')
   dialog.querySelector('[value=cancel]').textContent=en('Cancel','취소')
   dialog.querySelector('[value=clear]').textContent=fresh

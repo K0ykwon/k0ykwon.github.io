@@ -1,4 +1,4 @@
-import {routeFor} from './portfolio/routes.js?v=20261217-about'
+import {routeFor,askedPage,readingKey} from './portfolio/routes.js?v=20261218-ask'
 
 const by=id=>document.getElementById(id)
 const html=document.documentElement,root=by('ykr-sliding-portfolio'),chat=by('chat-page')
@@ -8,6 +8,21 @@ const home='https://k0ykwon.github.io'
 const text=(a,b)=>html.lang==='ko'?b:a
 const atChat=()=>location.pathname==='/chat'
 let last='',before=null,showing='',savedY=0,restoreY=null
+let readingAnchor=null
+// The narrower reader wraps text differently. Keep the same visible paragraph in view.
+export function rememberReadingPosition(){
+  readingAnchor=null
+  before=null
+  savedY=window.scrollY
+  if(savedY<80)return
+  for(const node of root.querySelectorAll('.ykr-content :is(h2,h3,p,summary,li,.post-card,.article-demo)')){
+    const rect=node.getBoundingClientRect()
+    if(rect.height&&rect.top>=84&&rect.top<innerHeight){
+      readingAnchor={node,top:rect.top}
+      break
+    }
+  }
+}
 function normalized(value){
   let u
   try{u=new URL(value,location.href)}catch{return ''}
@@ -27,24 +42,41 @@ export function linkMode(anchor){
 }
 export function currentReading(){
   if(!atChat())return ''
-  const key=normalized(location.href)
-  return key.startsWith('#embed/')?home+key.slice(6):key
+  const page=askedPage(location)
+  const key=page?'#'+page:normalized(location.href)
+  return key.startsWith('#embed/')?home+key.slice(6):readingKey(key)
 }
 function navigate(next,replace=false){
+  readingAnchor=null
   const base='/chat'+location.search
-  const replaceExisting=replace||!!showing
-  const state=next?{pip:true,pipOffset:restoreY??0,pipSource:showing?!!history.state?.pipSource:true}:{pip:true}
+  const replaceExisting=replace||!!showing&&!askedPage(location)
+  const state=next?{pip:true,pipOffset:restoreY??0,pipSource:replaceExisting?!!history.state?.pipSource:true}:{pip:true}
   history[replaceExisting?'replaceState':'pushState'](state,'',base+next)
   window.dispatchEvent(new Event('pip-route'))
   syncPane()
 }
 function dismiss(){
   if(!showing)return
-  if(history.state?.pipSource)history.back()
+  if(askedPage(location)){
+    history.replaceState({...history.state,pipCollapsed:true,pipOffset:window.scrollY},'')
+    window.dispatchEvent(new Event('pip-route'))
+  }else if(history.state?.pipSource)history.back()
   else navigate('',true)
 }
+export function previewQuestionPage(){
+  const page=askedPage(location)
+  if(!page)return
+  before=by('view-question-source')
+  restoreY=history.state?.pipOffset||0
+  if(small.matches)navigate('#'+page)
+  else{
+    history.replaceState({...history.state,pipCollapsed:false},'')
+    window.dispatchEvent(new Event('pip-route'))
+    by('question').focus({preventScroll:true})
+  }
+}
 export function clearPane(){
-  if(showing)navigate('',true)
+  if(showing||askedPage(location))navigate('',true)
   last=showing='';savedY=0;before=null
   reopen.hidden=true
 }
@@ -55,7 +87,9 @@ function sizing(){
   root.dispatchEvent(new Event('guide-layout'))
 }
 export function syncPane(){
-  const target=atChat()?normalized(location.href):''
+  const page=askedPage(location)
+  const split=page&&!small.matches&&!history.state?.pipCollapsed
+  const target=split?'#'+page:atChat()?normalized(location.href):''
   const changed=target!==showing
   const hosted=target.startsWith('#embed/')
   const open=!!target
@@ -66,7 +100,7 @@ export function syncPane(){
   showing=target
   html.classList.toggle('side-open',open)
   html.classList.toggle('show-embed',hosted)
-  reopen.hidden=open||!last
+  reopen.hidden=open||!last||last==='#'+askedPage(location)
   reopen.title=text('Reopen last page','마지막 페이지 다시 열기')
   reopen.setAttribute('aria-label',reopen.title)
   bar.setAttribute('aria-label',text('Portfolio reader','포트폴리오 읽기'))
@@ -96,11 +130,17 @@ export function syncPane(){
     embed.append(iframe)
   }
   sizing()
-  close.focus({preventScroll:true})
-  const y=restoreY||0
-  restoreY=null
+  if(!split)close.focus({preventScroll:true})
+  const y=restoreY??history.state?.pipOffset??0
+  const anchor=split?readingAnchor:null
+  restoreY=readingAnchor=null
   requestAnimationFrame(()=>{
-    if(showing===target){root.dispatchEvent(new Event('guide-layout'));window.scrollTo(0,y)}
+    if(showing!==target)return
+    root.classList.add('restoring')
+    root.dispatchEvent(new Event('guide-layout'))
+    if(anchor?.node.isConnected)window.scrollBy(0,anchor.node.getBoundingClientRect().top-anchor.top)
+    else window.scrollTo(0,y)
+    root.classList.remove('restoring')
   })
 }
 window.addEventListener('scroll',()=>{if(showing&&!html.classList.contains('show-embed'))savedY=window.scrollY},{passive:true})
@@ -128,4 +168,7 @@ document.addEventListener('keydown',e=>{
 })
 window.addEventListener('hashchange',syncPane)
 window.addEventListener('pip-section',syncPane)
-small.addEventListener('change',sizing)
+small.addEventListener('change',()=>{
+  if(askedPage(location))syncPane()
+  sizing()
+})

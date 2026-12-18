@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
+import {askedPage, readingKey, routeFor} from '../portfolio/routes.js'
 
 const script = path => readFileSync(new URL(path,import.meta.url),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1]
 const entry = script('../chat/index.html'), boot = script('../index.html')
@@ -34,4 +35,27 @@ test('Direct Worker chat, normal home and portfolio routes are unchanged',()=>{
     assert.equal(location.href,origin+path)
     assert.deepEqual([...flags],[flag])
   }
+})
+
+test('Questions retain an addressable source on refresh without forcing the mobile reader open',()=>{
+  const links = new Set(JSON.parse(readFileSync(new URL('../chat-backend/worker/corpus.json',import.meta.url))).map(r=>r.href))
+  for(const href of [...links,'#blog/pact','#blog/coast','#blog/tinyvit/section/demo','#writing/geo-harness']){
+    if(!href.startsWith('#'))continue
+    const path=routeFor(href)
+    const {location,flags}=simulate('/chat/?layout=side#ask/'+path,true)
+    assert.equal(askedPage(location),path)
+    assert.equal(location.search,'?layout=side')
+    assert.equal(routeFor(location.hash),'home')
+    assert.ok(links.has(readingKey('#'+path)),href)
+    assert.ok(flags.has('chat-open'))
+  }
+})
+
+test('Only contextual chat routes provide a page to the composer',()=>{
+  for(const u of ['/#ask/about','/chat','/chat#about','/chat#ask/','/chat#ask/https://example.org','/chat#ask/blog/../contact','/chat#ask/embed/apps/p2imap/']){
+    assert.equal(askedPage(new URL(u,origin)),'')
+  }
+  assert.equal(readingKey('#blog/pact'),'#research/pact')
+  assert.equal(readingKey('#blog/coast'),'#research/coast')
+  assert.equal(readingKey('#blog/tinyvit'),'#blog/tinyvit')
 })
