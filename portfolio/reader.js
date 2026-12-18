@@ -26,10 +26,11 @@ export async function preparePage(path) {
     };
   }
 
-  const [blog, {localizePost}, locale] = await Promise.all([
+  const [blog, {localizePost}, locale, training] = await Promise.all([
     import('../blog/ui.js?v=20261218-sort'),
     import('../blog/localization.js?v=20261218-read'),
-    import('../i18n.js?v=20261031-content-folders')
+    import('../i18n.js?v=20261031-content-folders'),
+    /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-flow') : null
   ]);
   return (lang,options) => {
     if (lang !== locale.getLanguage()) locale.setLanguage(lang);
@@ -41,6 +42,7 @@ export async function preparePage(path) {
       mount(content, state) {
         if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
         const unmount = blog.activateBlog(content,post);
+        const disposeTraining = training?.mountTraining(content,lang,state?.training);
         if (section === 'research') {
           content.querySelector('.post-meta a[href="#blog"]')?.remove();
           const back = content.querySelector('.article-footer a[href="#blog"]');
@@ -55,7 +57,7 @@ export async function preparePage(path) {
         translate();
         const observer = new MutationObserver(translate);
         observer.observe(content,{subtree:true,childList:true,characterData:true});
-        return () => { observer.disconnect(); unmount(); };
+        return () => { observer.disconnect(); disposeTraining?.(); unmount(); };
       }
     };
   };
@@ -63,9 +65,11 @@ export async function preparePage(path) {
 
 const controls = ':is([data-demo],[data-research-demo]) :is(input,select), [data-blog-search]';
 export function captureState(content) {
+  const flow = content.querySelector('[data-training]')?.dataset;
   const anchor = [...content.querySelectorAll('.article-section, .article-demo, .article-code, .hbr-demo, .research-demo')]
     .find(el => el.getBoundingClientRect().bottom > 80 && el.getBoundingClientRect().top < innerHeight);
   return {
+    training:flow && {key:flow.training,current:flow.current,value:Number(flow.value)},
     anchor:anchor?.id, top:anchor?.getBoundingClientRect().top,
     comments:content.querySelector('.article-comments iframe')?.closest('.article-comments'),
     filter:content.querySelector('[data-blog-filter][aria-pressed="true"]')?.dataset.blogFilter,
