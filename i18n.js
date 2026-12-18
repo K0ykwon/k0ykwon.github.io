@@ -6,6 +6,7 @@ const pairs = [
   ['Ongoing Work','진행 중인 연구'],
   ['Paper review','논문 리뷰'],
   ['Devlog','개발 기록'],
+  ['Study Log','스터디 로그'],
   [
     "Modular arithmetic",
     "모듈러 연산"

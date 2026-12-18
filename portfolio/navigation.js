@@ -49,7 +49,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     const version=++archiveVersion;
     archive.setAttribute('aria-busy','true');
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261218-giscus'),loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261218-reward'),loadReaderStyles()]);
       archiveModule ??= library.preparePage('blog');
       const prepare = await archiveModule;
       if (version!==archiveVersion || lang!==html.lang) return;
@@ -80,7 +80,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
       const styles = [
         'assets/vendor/katex/katex.min.css', 'blog/blog.css',
         'content/research/historical-battle-records/demo.css',
-        'content/research/articles.css', 'portfolio/reader.css?v=20261216-polish'
+        'content/research/articles.css', 'portfolio/reader.css?v=20261218-reward'
       ];
       styleReady = Promise.all(styles.map(href => new Promise(resolve => {
         const link = document.createElement('link');
@@ -292,7 +292,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261218-giscus'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261218-reward'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;

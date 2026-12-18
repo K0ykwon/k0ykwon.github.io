@@ -54,21 +54,22 @@ test('Cost and Fourier mixer preserve norm and match the analytic Gaussian quadr
 });
 
 import {localizePost} from '../blog/localization.js';
-test('Korean mode preserves English article titles and all headings while retaining Korean prose',()=>{
+test('Korean mode uses the heading language declared by each post and retains Korean prose',()=>{
  for(const original of POSTS){
   const ko=localizePost(original,'ko'),en=localizePost(original,'en');
-  assert.equal(ko.title,en.title);
-  assert.deepEqual(ko.sections.map(s=>s.title),en.sections.map(s=>s.title));
+  const expected=original.localizedHeadings?original:en;
+  assert.equal(ko.title,expected.title);
+  assert.deepEqual(ko.sections.map(s=>s.title),expected.sections.map(s=>s.title));
   for(let i=0;i<ko.sections.length;i++){
    const headings=html=>[...html.matchAll(/<(h[2-6]|th)\b[^>]*>[\s\S]*?<\/\1>/g)].map(m=>m[0]);
-   assert.deepEqual(headings(ko.sections[i].html),headings(en.sections[i].html));
+   assert.deepEqual(headings(ko.sections[i].html),headings(expected.sections[i].html));
   }
   const localizedBody=ko.sections.map(s=>s.html).join('');
   if(original.contentLanguage==='en'){
    assert.equal(ko.language,'en');
    assert.doesNotMatch(localizedBody,/[가-힣]/);
   }else assert.match(localizedBody,/[가-힣]/);
-  assert.deepEqual(getPostDemos(ko).map(d=>d.title),getPostDemos(en).map(d=>d.title));
+  assert.deepEqual(getPostDemos(ko).map(d=>d.title),getPostDemos(expected).map(d=>d.title));
  }
 });
 import {ENGLISH_POSTS} from '../blog/posts-en.js';

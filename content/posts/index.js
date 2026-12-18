@@ -1,3 +1,7 @@
+import reward1, {en as rewardEn1} from './reward-model-01/index.js';
+import reward2, {en as rewardEn2} from './reward-model-02/index.js';
+import reward3, {en as rewardEn3} from './reward-model-03/index.js';
+import reward4, {en as rewardEn4} from './reward-model-04/index.js';
 import pact,{en as enPact} from './pact/index.js?v=20261208-labs';
 import coast,{en as enCoast} from './coast/index.js?v=20261208-labs';
 import geo, {en as enGeo} from './geo-harness/index.js?v=20261119-geo';
@@ -22,8 +26,12 @@ import {en as en6} from './boj-python-2392-polygon-partition/index.js?v=20261031
 import {en as en7} from './boj-python-1126-equal-towers/index.js?v=20261113-content-review';
 import {en as en8} from './boj-python-1799-bishops/index.js?v=20261113-content-review';
 import {en as en9} from './boj-python-9663-n-queens/index.js?v=20261031-content-folders';
-export const POSTS=[pact,coast,geo,wsp,post0,post1,post2,post3,post4,post5,post6,post7,post8,post9];
+export const POSTS=[reward1,reward2,reward3,reward4,pact,coast,geo,wsp,post0,post1,post2,post3,post4,post5,post6,post7,post8,post9];
 export const ENGLISH_POSTS={
+ [reward1.slug]:rewardEn1,
+ [reward2.slug]:rewardEn2,
+ [reward3.slug]:rewardEn3,
+ [reward4.slug]:rewardEn4,
  "pact":enPact,
  "coast":enCoast,
  "geo-harness":enGeo,

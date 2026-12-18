@@ -1,4 +1,4 @@
-import {ENGLISH_POSTS} from './posts-en.js?v=20261208-labs';
+import {ENGLISH_POSTS} from './posts-en.js?v=20261218-reward';
 export function preserveEnglishHeadings(html,englishHTML){
  const headings=[...englishHTML.matchAll(/<(h[2-6]|th)\b[^>]*>[\s\S]*?<\/\1>/g)].map(match=>match[0]);
  let index=0;
@@ -8,7 +8,7 @@ export function localizePost(post,language){
  if(!post)return post;
  if(post.contentLanguage==='en')return {...post,language:'en'};
  const translation=ENGLISH_POSTS[post.slug];
- if(!translation)return {...post,language:'ko'};
+ if(!translation || (language==='ko' && post.localizedHeadings))return {...post,language:'ko'};
  if(language!=='en')return {...post,language:'ko',title:translation.title,
   demoTitle:translation.demoTitle??post.demoTitle,
   demos:post.demos?.map(demo=>({...demo,title:translation.demos?.find(item=>item.id===demo.id)?.title??demo.title})),
