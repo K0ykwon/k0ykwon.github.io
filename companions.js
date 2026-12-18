@@ -19,6 +19,24 @@ function initial(){
   return saveSelection(random())
 }
 export let companion=initial()
+let pinned=false
+try{ pinned=sessionStorage.getItem(key+'.pinned')===companion }catch{}
+let beforePreview=null
+
+// Browsing the home page must not change the speaker of a resumed chat.
+export function rotateHome(){
+  if(pinned || companion==='random' || dialog.open)return
+  beforePreview ??= companion
+  companion=random(companion)
+  refresh()
+}
+export function finishPreview(sent=false){
+  if(!beforePreview)return
+  if(sent)saveSelection(companion)
+  else companion=beforePreview
+  beforePreview=null
+  if(!sent)refresh()
+}
 export const validName=name=>names.includes(name)?name:'Pip'
 export const portrait=name=>'/avatars/'+(name==='random'?'random':validName(name))+'.svg'
 // Keep the picker stable. Only an actual character goes into the transcript and model request.
@@ -30,9 +48,18 @@ const txt=(en,ko)=>document.documentElement.lang==='ko'?ko:en
 export const selectionLabel=()=>companion==='random'?txt('Random','랜덤'):companion
 const dialog=by('cast-dialog'),list=by('cast-list')
 export function choose(name){
-  companion=saveSelection(options.includes(name)?name:random(companion))
-  updateCast()
+  beforePreview=null
+  pinned=options.includes(name)
+  companion=saveSelection(pinned?name:random(companion))
+  try{
+    if(pinned)sessionStorage.setItem(key+'.pinned',companion)
+    else sessionStorage.removeItem(key+'.pinned')
+  }catch{}
   if(dialog.open)dialog.close()
+  refresh()
+}
+function refresh(){
+  updateCast()
   document.dispatchEvent(new Event('companion-change'))
 }
 function openPicker(){

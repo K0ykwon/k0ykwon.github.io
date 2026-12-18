@@ -121,3 +121,36 @@ test('A single default and explicit Random both work without tab storage', async
   picker.choose('random')
   assert.notEqual(picker.speakerForTurn('Pip'),'Pip')
 })
+
+test('Home previews commit on send but leave a resumed conversation alone', async () => {
+  tab()
+  const picker=await import('../../companions.js?preview')
+  const first=picker.companion
+  picker.rotateHome()
+  assert.notEqual(picker.companion,first)
+  picker.finishPreview()
+  assert.equal(picker.companion,first)
+  picker.rotateHome()
+  const shown=picker.companion
+  picker.finishPreview(true)
+  assert.equal(picker.speakerForTurn(),shown)
+  assert.equal((await import('../../companions.js?previewReload')).companion,shown)
+})
+
+test('Manual selections stay pinned on home until a new single-speaker chat', async () => {
+  tab()
+  const picker=await import('../../companions.js?manual')
+  picker.rotateHome()
+  picker.choose('Pip')
+  picker.finishPreview()
+  const restored=await import('../../companions.js?pinReload')
+  restored.rotateHome()
+  assert.equal(restored.companion,'Pip')
+  restored.choose()
+  const drawn=restored.companion
+  restored.rotateHome()
+  assert.notEqual(restored.companion,drawn)
+  restored.choose('random')
+  restored.rotateHome()
+  assert.equal(restored.companion,'random')
+})
