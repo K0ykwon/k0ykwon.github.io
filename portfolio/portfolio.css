@@ -11,7 +11,7 @@ button:disabled { cursor: default; }
   --ykr-about-header-aspect: 1195 / 390;
   --ykr-research-character-header: url('art/research.svg?v=3');
   --ykr-research-header-aspect: 1160 / 420;
-  --ykr-software-character-header: url('art/software.svg');
+  --ykr-software-character-header: url('art/software.svg?v=20261218-ink');
   --ykr-software-header-aspect: 1200 / 330;
   --ykr-writing-character-header: url('art/writing.svg');
   --ykr-writing-header-aspect: 1175 / 355;

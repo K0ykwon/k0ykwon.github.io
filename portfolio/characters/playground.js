@@ -1,6 +1,6 @@
 import {cast} from './cast.js?v=3';
 import {closestFriend} from './dialogue.js?v=polish';
-import {backdrops} from './backdrops.js?v=polish';
+import {backdrops} from './backdrops.js?v=software-ink';
 import {puppet,poseAway} from './puppet.js?v=3';
 import {advance,drop,lift,pull,holdDelay,slop} from './physics.js?v=visits';
 import {beginVisit,advanceVisit,endVisit} from './visits.js?v=polish';

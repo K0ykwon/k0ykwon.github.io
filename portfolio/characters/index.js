@@ -1,12 +1,12 @@
 import {homeRig} from './home.js?v=visits';
-import {playground} from './playground.js?v=polish';
+import {playground} from './playground.js?v=software-ink';
 import {dialogue} from './dialogue.js?v=polish';
 import {resetCues,titlePose,coverPose,attention} from './cues.js?v=polish';
 import {voices} from './lines.js?v=visits';
 import {beat, ease, poseFor} from './drawing.js';
 import about from './about.js?v=3';
 import research from './research.js?v=3';
-import software from './software.js';
+import software from './software.js?v=software-ink';
 import writing from './writing.js?v=2';
 import contact from './contact.js?v=2';
 

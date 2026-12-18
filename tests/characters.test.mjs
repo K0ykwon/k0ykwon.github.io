@@ -66,3 +66,34 @@ test('The resting and waving crescent use a single arm from the shoulder to the 
   const [angle,pivot]=moon.pose({u:.2,active:1,breath:0,rhythm:1}).hand.match(/-?\d+(?:\.\d+)?/g).map(Number);
   assert.ok(angle>0 && Math.min(...xs)<1230 && Math.max(...xs)>=pivot && pivot>1310);
 });
+
+test('Rusty and Pixel keep their full outlines in motion and in the still Software title',async()=>{
+  const {default:{actors}}=await import('../portfolio/characters/software.js');
+  const {backdrops}=await import('../portfolio/characters/backdrops.js');
+  const still=readFileSync(new URL('../portfolio/art/software.svg',import.meta.url),'utf8');
+  const [rusty,pixel]=actors;
+  for(const actor of [rusty,pixel]){
+    assert.ok(actor.art.startsWith(backdrops[actor.key]));
+    const live=actor.art.slice(backdrops[actor.key].length);
+    const paths=live.replace(/<g data-joint="closed">.*?<\/g>/g,'').match(/<path [^>]+>/g);
+    // Compare the resting paths in paint order. Blinking and looking are live only.
+    const section=still.split('<g id="'+actor.key+'"')[1].split('\n  </g>')[0];
+    assert.deepEqual(section.match(/<path [^>]+>/g),paths);
+    const body=paths.find(p=>p.startsWith('<path fill="#000000"'));
+    assert.match(body,/stroke="#000000" stroke-width="8"/);
+    assert.ok(paths.some(p=>!p.includes('#000000') && p.includes(body.match(/ d="[^"]+"/)[0])));
+  }
+  const reach=pixel.art.indexOf('data-joint="reach"'),body=pixel.art.indexOf('data-joint="steps"');
+  const paws=pixel.art.slice(reach,body).match(/<path [^>]+>/g);
+  assert.equal(paws.length,4);
+  for(const i of [0,2]){
+    assert.match(paws[i],/stroke="#000000" stroke-width="20"/);
+    assert.match(paws[i+1],/stroke="#22c9b6" stroke-width="12"/);
+    assert.ok(paws[i+1].includes(paws[i].match(/ d="[^"]+"/)[0]));
+  }
+  for(let frame=0;frame<=90;frame++){
+    const u=frame/60;
+    const pose=poseFor(pixel,{t:u+1,u,x:0,y:0,active:beat(u,0,.22,.87,1.33),blink:0});
+    assert.equal(pose.rim,pose.steps);
+  }
+});

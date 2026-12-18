@@ -1,38 +1,45 @@
 import {ink,white,joint,eyes,move,turn,line,limb,disc,path,sin,cos,beat} from './drawing.js';
+import {backdrops} from './backdrops.js?v=software-ink';
 
 const red='#fd5e55', teal='#22c9b6', yellow='#fed330';
+const border=4;
+const outline=d=>path(d,ink,2*border);
 
+// Draw the ink behind the colour so it never cuts through a hip or shoulder.
+const rust='M384 334Q362 329 370 308L388 277L374 255Q368 246 373 234L414 162Q422 150 442 155L465 159Q487 164 478 185L466 210Q460 224 446 220L430 218L419 236L432 264Q436 275 430 286L412 323Q408 339 384 334Z';
+const arm='M405 227Q427 242 448 241.5Q449.5 241.5 449.5 239A8.5 8.5 0 0 1 466.5 239Q466.5 258.5 448 258.5Q421 258.5 396 242';
+const shoes=['M385 322L372 355L380 360','M399 320Q431 328 418 358H431'];
 const push={
   key:'push',box:[357,151,122,210],en:'Help push the S',ko:'S 밀어보기',
-  art:path('M354 142H502V189L474 208L456 231L450 276L442 304V376H354Z')+
-    path('M444 306.3H476V362.4H444ZM503 189.5C472 189 457.4 215 457.4 242Q457 278 496 291V206Z',white)+
-    limb('M385 327L372 355L380 360',red,11)+
-    limb('M402 324Q431 328 418 358H431',red,11)+
-    joint('torso',
-      path('M384 334Q362 329 370 308L388 277L374 255Q368 246 373 234L414 162Q422 150 442 155L465 159Q487 164 478 185L466 210Q460 224 446 220L430 218L419 236L432 264Q436 275 430 286L412 323Q408 339 384 334Z',red)+
+  art:backdrops.push+
+    shoes.map(d=>line(d,ink,11+2*border)).join('')+
+    joint('torso',outline(rust)+path(rust,red)+
       eyes(449.6,178,17.6,5.4,9.4,11)+line('M439 192Q446 201 454 193',ink,3.2))+
-    joint('elbow',path('M400 226Q429 245 449 244C449 226 467 227 465 242Q465 260 446 257Q421 257 403 244Z',red,4.6)+path('M391 218L413 226L403 249L392 243Z',red)),
+    shoes.map(d=>line(d,red,11)).join('')+
+    // Leave the shoulder end open so the two edge lines stop cleanly inside the torso.
+    joint('elbow',path(arm,red,border)),
   pose({u,breath}){
     const shove=beat(u,0,.19,.25,.49)+.78*beat(u,.48,.70,.81,1.25);
     return {torso:turn(-5*shove+.45*breath,396,321),elbow:turn(8*shove+.65*breath,456,242)};
   }
 };
 
+const stair='M713 197V168Q713 160 721 160H733Q742 160 742 151V128Q742 121 750 121H762Q772 121 772 112V95Q772 86 782 86H820Q828 86 828 95V129Q828 137 820 137H803Q796 137 796 145V157Q796 164 788 164H775Q768 164 768 171V197Q768 205 760 205H721Q713 205 713 197Z';
 const steps={
   key:'climb',box:[712,81,155,171],en:'Climb the F',ko:'F 한 계단 오르기',grin:true,
-  art:path('M704 72H886V153.4H800V216H725V203H704Z')+
-    path('M727.8 209H801V261H727.8ZM802 153.4H887V177H802Z',white)+
-    joint('back',limb('M778 165Q783 180 777 200H790',teal,12,4))+
-    joint('boot',limb('M751 195Q745 216 736 245H753',teal,12,4.6))+
-    joint('steps',
-      path('M713 197V168Q713 160 721 160H733Q742 160 742 151V128Q742 121 750 121H762Q772 121 772 112V95Q772 86 782 86H820Q828 86 828 95V129Q828 137 820 137H803Q796 137 796 145V157Q796 164 788 164H775Q768 164 768 171V197Q768 205 760 205H721Q713 205 713 197Z',teal)+
-      eyes(805.2,103.7,16.2,5.3,8.4,1)+line('M799 117Q805 123 811 117',ink,2.9))+
-    joint('reach',limb('M823 132Q841 143 856 142L860 147',teal,12,3))+
-    limb('M813 135Q822 147 838 147',teal,13,4)+path('M807 124L825 124L824 136L806 136Z',teal),
+  art:backdrops.climb+
+    joint('rim',outline(stair))+
+    joint('back',limb('M781 151Q789 177 784 201H796',teal,12,border))+
+    joint('boot',limb('M751 190Q745 216 736 245H753',teal,12,border))+
+    joint('reach',limb('M815 126C832 135 840 139 851 139Q860 139 861 147',teal,12,border))+
+    limb('M810 127Q822 148 837 147',teal,12,border)+
+    joint('steps',path(stair,teal)+
+      eyes(805.2,103.7,16.2,5.3,8.4,1)+line('M799 117Q805 123 811 117',ink,2.9)),
   pose({active,breath,rhythm,u}){
     const step=beat(u,0,.28,.62,1.15);
+    const body=move(3.8*step,breath-6*step)+' '+turn(1.8*rhythm,793,150);
     return {
-      steps:move(3.8*step,breath-6*step)+' '+turn(1.8*rhythm,793,150),
+      steps:body,rim:body,
       boot:turn(13*active+9*rhythm+1.2*breath,750,197),
       back:move(3*rhythm,-4*active),reach:turn(-18*step+7*rhythm,823,131)
     };
