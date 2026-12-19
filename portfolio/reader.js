@@ -27,7 +27,7 @@ export async function preparePage(path) {
   }
 
   const [blog, {localizePost}, locale, training, qubit] = await Promise.all([
-    import('../blog/ui.js?v=20261219-quantum'),
+    import('../blog/ui.js?v=20261219-series-order'),
     import('../blog/localization.js?v=20261219-quantum'),
     import('../i18n.js?v=20261031-content-folders'),
     /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-map2') : null,

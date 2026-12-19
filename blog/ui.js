@@ -12,10 +12,16 @@ let selectedCategory='전체';
 const sortKey='writing.order';
 let order='newest';
 try { if(sessionStorage.getItem(sortKey)==='oldest') order='oldest'; } catch {}
+// The registry lists newer series first, with each series in reading order.
+const seriesByAge=[...new Set(POSTS.map(post=>post.series).filter(Boolean))].reverse();
 export function orderedPosts(direction=order){
- // Stable ties preserve the reading order of series published on the same day.
  const sign=direction==='oldest'?1:-1;
- return [...POSTS].sort((a,b)=>sign*a.published.localeCompare(b.published));
+ return [...POSTS].sort((a,b)=>{
+  const day=a.published.localeCompare(b.published);
+  if(day)return sign*day;
+  const series=seriesByAge.indexOf(a.series)-seriesByAge.indexOf(b.series);
+  return sign*(series || (a.series ? a.part-b.part : 0));
+ });
 }
 function sortControls(){
  const ko=getLanguage()==='ko';

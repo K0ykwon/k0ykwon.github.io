@@ -38,18 +38,22 @@ test('The actual downloadable Python solutions pass independent oracle checks',(
  const result=spawnSync('python',['tests/blog_code_checks.py'],{cwd:new URL('..',import.meta.url),encoding:'utf8',timeout:30000});assert.equal(result.status,0,result.stderr||result.stdout);assert.match(result.stdout,/Python solution checks passed/);
 });
 
-test('Writing sorts by publication date without reversing same-day series or changing the source',async()=>{
+test('Writing sorts by date and episode while retaining other same-day ties and source order',async()=>{
  const {orderedPosts,renderBlogIndex}=await import('../blog/ui.js');
  const original=POSTS.map(p=>p.slug);
+ const readingOrder=['reward-model-01','reward-model-02','reward-model-03','reward-model-04',
+  'quantum-computing-01','quantum-computing-02','quantum-computing-03','quantum-computing-04','quantum-computing-05','quantum-computing-06'];
  for(const order of ['newest','oldest']){
   const sorted=orderedPosts(order);
   const dates=sorted.map(p=>p.published);
   const expected=POSTS.map(p=>p.published).sort();
   assert.deepEqual(dates,order==='oldest'?expected:expected.reverse());
   for(const day of new Set(dates)){
-   const onDay=posts=>posts.filter(p=>p.published===day).map(p=>p.slug);
+   const onDay=posts=>posts.filter(p=>p.published===day&&!p.series).map(p=>p.slug);
    assert.deepEqual(onDay(sorted),onDay(POSTS));
   }
+  const studyLogs=sorted.filter(p=>readingOrder.includes(p.slug)).map(p=>p.slug);
+  assert.deepEqual(studyLogs,order==='oldest'?readingOrder:[...readingOrder].reverse());
  }
  assert.deepEqual(POSTS.map(p=>p.slug),original);
  assert.match(renderBlogIndex(),/data-blog-order="newest" aria-pressed="true"/);
