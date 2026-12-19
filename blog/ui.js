@@ -1,7 +1,7 @@
 import {getLanguage,t,english} from '../i18n.js?v=20261031-content-folders';
-import {localizePost} from './localization.js?v=20261218-qubit';
+import {localizePost} from './localization.js?v=20261219-quantum';
 import {mountComments} from './comments.js?v=20261218-giscus';
-import {POSTS} from './posts.js?v=20261218-qubit';
+import {POSTS} from './posts.js?v=20261219-quantum';
 import {mountDemo} from './demos.js?v=20261208-labs';
 import {renderMath} from './math.js?v=20261031-content-folders';
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

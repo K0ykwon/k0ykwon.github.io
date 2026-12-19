@@ -1,0 +1,45 @@
+/* Quantum Computing parts 02–06 share the frame and colors of the first post. */
+@container (min-width:561px) {
+  .reader .post-series:has(a:nth-child(6)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+.reader .ql .q-head b { line-height:1.2; padding-block:6px; }
+.reader .ql .q-head button { flex:none; white-space:nowrap; }
+.reader .ql .q-pad { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+.reader .ql .q-result { margin-top:0; min-height:3.9em; }
+.reader .ql :is(.ql-controls,.ql-actions):empty { display:none; }
+.reader .ql :is(.ql-view,.ql-actions) { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+.reader .ql .ql-plot { background:radial-gradient(circle,#29333e .55px,transparent .75px) 0 0 / 17px 17px,#080e14; padding:10px; border:1px solid #273442; border-radius:8px; text-align:center; }
+.reader .ql svg { width:100%; display:block; height:auto; margin:0 auto; max-width:580px; overflow:visible; }
+.reader .ql svg text { font-family:ui-monospace,monospace; }
+.reader .ql .ql-split { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:center; }
+.reader .ql .ql-split > div { min-width:0; display:grid; gap:12px; }
+.reader .ql .ql-row { display:flex; gap:6px; flex-wrap:wrap; }
+.reader .ql .ql-row button { flex:1 0 auto; padding-inline:10px; font-size:13px; line-height:1.35; }
+.reader .ql .ql-stats { display:flex; flex-wrap:wrap; text-align:center; gap:6px; }
+.reader .ql .ql-stats > div { flex:1 1 72px; display:grid; align-content:space-between; background:#131c24; border-radius:6px; padding:10px 6px; }
+.reader .ql .ql-stats span,.reader .ql .ql-key { color:var(--q-sub); font-size:13px; }
+.reader .ql .ql-stats strong { display:block; font:600 clamp(15px,3cqw,22px)/1.3 ui-monospace,monospace; margin-top:4px; }
+.reader .ql .ql-key { display:flex; justify-content:center; flex-wrap:wrap; gap:5px 16px; }
+.reader .ql .ql-key span::before { content:''; display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:50%; background:var(--ink-dot); }
+.reader .ql .ql-bars > div { display:grid; grid-template-columns:max-content 1fr 74px; gap:8px; padding:6px 0; align-items:center; }
+.reader .ql .ql-bars i { height:9px; background:#222e39; border-radius:5px; overflow:hidden; }
+.reader .ql .ql-bars b { height:100%; display:block; }
+.reader .ql .ql-bars strong { text-align:right; font-family:ui-monospace,monospace; font-size:13px; }
+.reader .ql .q-range { grid-template-columns:minmax(60px,max-content) minmax(36px,1fr) 62px; }
+.reader .ql .q-range span { max-width:100px; }
+.reader .ql .q-range:last-child { margin-bottom:0; }
+.reader .ql .ql-grid { display:grid; position:relative; max-width:355px; margin:auto; width:100%; }
+.reader .ql .ql-grid button { position:absolute; min-height:0; display:grid; place-content:center; transform:translate(-50%,-50%); padding:0; font:600 clamp(12px,2.3cqw,16px)/1 ui-monospace,monospace; border-radius:50%; aspect-ratio:1; }
+.reader .ql .ql-grid button[aria-pressed=true] { color:#0b1015; background:var(--q-green); }
+.reader .ql .ql-grid button[aria-pressed=false] { border-color:var(--q-purple); color:var(--q-purple); }
+.reader .ql .ql-grid button[data-op^="fault:"][aria-pressed=false] { background:#182330; border-color:#91a0b0; }
+.reader .ql .ql-grid button[data-op^="fault:"][aria-pressed=true] { background:var(--q-gold); }
+@container (max-width:570px) {
+  .reader .ql .ql-split { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .reader .ql .ql-plot { padding:7px; }
+  .reader .ql .ql-split svg { max-width:320px; }
+  .reader .ql .ql-row button { font-size:13px; padding-inline:7px; }
+  .reader .ql .ql-stats span { font-size:12px; }
+  .reader .ql .q-range { grid-template-columns:minmax(48px,max-content) minmax(30px,1fr) 54px; }
+  .reader .ql .ql-key { gap:4px 12px; }
+}

@@ -1,0 +1,56 @@
+export default {
+  "title": "Quantum Computing - 02. 양자회로는 왜 계산한 결과를 다시 지워야 하는가?",
+  "summary": "보조 큐비트를 한 번도 읽지 않았는데 간섭이 사라졌다. 기록을 남기는 것과 지우는 것이 무엇을 바꾸는지 살펴본다.",
+  "partLabel": "가역 계산과 얽힘",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "0. Introduction",
+      "html": "<p>지난 글에서 Hadamard Gate를 두 번 적용하면 처음 상태로 돌아온다는 것을 확인했다.</p>\n<div data-math=\"display\">|0\\rangle\\xrightarrow{H}|+\\rangle\\xrightarrow{H}|0\\rangle</div>\n<p>이번에는 두 연산 사이에 계산을 하나 추가해 보자. 첫 번째 Qubit이 0이면 보조 Qubit에 0을, 1이면 1을 기록한다. 기록한 값은 어디에도 사용하지 않고, 측정 역시 첫 번째 Qubit에만 수행한다.</p>\n<p>처음에는 첫 번째 Qubit에 가한 연산이 동일하니 여전히 0이 나올 것이라고 생각하기 쉽다. 그런데 실제로 계산해 보면 0과 1이 각각 50%의 확률로 나온다.</p>\n<blockquote><p>아무도 열어 보지 않은 기록이 어떻게 계산 결과를 바꿀 수 있을까?</p></blockquote>\n<p>이 문제를 이해하려면 먼저 여러 개의 Qubit을 하나의 상태로 표현할 수 있어야 한다.</p>"
+    },
+    {
+      "id": "multiple",
+      "title": "1. Multi-Qubit System",
+      "html": "<h3>1.1. Tensor Product</h3>\n<p>두 Qubit의 상태가 각각 다음과 같이 주어졌다고 하자.</p>\n<div data-math=\"display\">|\\psi\\rangle=\\alpha|0\\rangle+\\beta|1\\rangle,\\qquad |\\phi\\rangle=\\gamma|0\\rangle+\\delta|1\\rangle</div>\n<p>각 상태를 열벡터로 적으면 두 벡터의 Tensor Product는 다음과 같다.</p>\n<div data-math=\"display\">\\begin{bmatrix}\\alpha\\\\\\beta\\end{bmatrix}\\otimes\\begin{bmatrix}\\gamma\\\\\\delta\\end{bmatrix}=\\begin{bmatrix}\\alpha\\gamma\\\\\\alpha\\delta\\\\\\beta\\gamma\\\\\\beta\\delta\\end{bmatrix}</div>\n<p>왼쪽 비트를 첫 번째 Qubit으로 정하고, 기저 상태를 사전순으로 나열하면 각 원소의 의미가 보인다.</p>\n<div data-math=\"display\">|\\psi\\rangle\\otimes|\\phi\\rangle=\\alpha\\gamma|00\\rangle+\\alpha\\delta|01\\rangle+\\beta\\gamma|10\\rangle+\\beta\\delta|11\\rangle</div>\n<div class=\"study-table\" tabindex=\"0\"><table><thead>\n<tr><th scope=\"col\">기저 상태</th><th scope=\"col\">Amplitude</th><th scope=\"col\">측정 확률</th></tr>\n</thead><tbody>\n<tr><td><span data-math=\"inline\">|00\\rangle</span></td><td><span data-math=\"inline\">\\alpha\\gamma</span></td><td><span data-math=\"inline\">|\\alpha\\gamma|^2</span></td></tr>\n<tr><td><span data-math=\"inline\">|01\\rangle</span></td><td><span data-math=\"inline\">\\alpha\\delta</span></td><td><span data-math=\"inline\">|\\alpha\\delta|^2</span></td></tr>\n<tr><td><span data-math=\"inline\">|10\\rangle</span></td><td><span data-math=\"inline\">\\beta\\gamma</span></td><td><span data-math=\"inline\">|\\beta\\gamma|^2</span></td></tr>\n<tr><td><span data-math=\"inline\">|11\\rangle</span></td><td><span data-math=\"inline\">\\beta\\delta</span></td><td><span data-math=\"inline\">|\\beta\\delta|^2</span></td></tr>\n</tbody></table></div>\n<p>예를 들어 첫 번째 Qubit만 중첩 상태로 만들면 두 번째 비트가 0인 두 항만 남는다.</p>\n<div data-math=\"display\">(H\\otimes I)|00\\rangle=|+\\rangle|0\\rangle=\\frac{|00\\rangle+|10\\rangle}{\\sqrt 2}</div>\n<p>두 Qubit에 모두 Hadamard Gate를 적용하면 네 상태의 Amplitude가 각각 1/2이 된다.</p>\n<div data-math=\"display\">H^{\\otimes2}|00\\rangle=\\frac{|00\\rangle+|01\\rangle+|10\\rangle+|11\\rangle}{2}</div>\n<h3>1.2. State Vector</h3>\n<p>일반적인 두 Qubit의 상태는 네 개의 복소수로 표현할 수 있다.</p>\n<div data-math=\"display\">|\\Psi\\rangle=a|00\\rangle+b|01\\rangle+c|10\\rangle+d|11\\rangle</div>\n<div data-math=\"display\">|a|^2+|b|^2+|c|^2+|d|^2=1</div>\n<p>첫 번째 Qubit만 측정할 때는 뒷자리가 다른 결과들의 확률을 더한다.</p>\n<div data-math=\"display\">P(q_1=0)=|a|^2+|b|^2,\\qquad P(q_1=1)=|c|^2+|d|^2</div>\n<p>여기서 확률을 더했다는 사실을 기억해 두자. 두 경로가 정확히 같은 기저 상태에 도착하면 그때는 Amplitude를 먼저 더하고 절댓값을 제곱한다. 이 순서의 차이가 뒤에서 중요해진다.</p>"
+    },
+    {
+      "id": "entanglement",
+      "title": "2. Quantum Entanglement",
+      "html": "<h3>2.1. Controlled-NOT Gate</h3>\n<p>첫 번째 Qubit이 1일 때만 두 번째 Qubit을 뒤집는 연산을 Controlled-NOT, 줄여서 CNOT이라고 한다.</p>\n<div data-math=\"display\">\\operatorname{CNOT}|x,y\\rangle=|x,y\\oplus x\\rangle</div>\n<div class=\"study-table\" tabindex=\"0\"><table><thead>\n<tr><th scope=\"col\">입력</th><th scope=\"col\">출력</th><th scope=\"col\">두 번째 Qubit</th></tr>\n</thead><tbody>\n<tr><td><span data-math=\"inline\">|00\\rangle</span></td><td><span data-math=\"inline\">|00\\rangle</span></td><td>유지</td></tr>\n<tr><td><span data-math=\"inline\">|01\\rangle</span></td><td><span data-math=\"inline\">|01\\rangle</span></td><td>유지</td></tr>\n<tr><td><span data-math=\"inline\">|10\\rangle</span></td><td><span data-math=\"inline\">|11\\rangle</span></td><td>반전</td></tr>\n<tr><td><span data-math=\"inline\">|11\\rangle</span></td><td><span data-math=\"inline\">|10\\rangle</span></td><td>반전</td></tr>\n</tbody></table></div>\n<p>앞서 첫 번째 Qubit만 중첩시킨 상태에 CNOT을 적용해 보자.</p>\n<div data-math=\"display\">\\frac{|00\\rangle+|10\\rangle}{\\sqrt2}\\xrightarrow{\\mathrm{CNOT}}\\frac{|00\\rangle+|11\\rangle}{\\sqrt2}=|\\Phi^+\\rangle</div>\n<p>이를 Bell State라고 한다. 각각의 Qubit을 따로 보면 0과 1이 절반씩 나오지만 두 결과는 항상 같다.</p>\n<p>아래 회로에서 마지막 게이트를 하나씩 되돌려 보자. 이번에는 순서를 바꿔 CNOT부터 적용해 보면 같은 두 게이트로도 전혀 다른 상태를 얻는다.</p>\n<figure id=\"quantum-computing-02-circuit-figure\" data-qubit=\"circuit\"></figure>\n<h3>2.2. Can We Separate the Qubits?</h3>\n<p>이제 처음의 질문을 거꾸로 해 보자. 어떤 두 벡터의 Tensor Product를 취하면 이 Bell State가 나올까?</p>\n<div data-math=\"display\">\\alpha\\gamma=\\beta\\delta=\\frac{1}{\\sqrt2},\\qquad \\alpha\\delta=\\beta\\gamma=0</div>\n<p>첫 번째 조건을 만족하려면 네 계수 모두 0이 아니어야 한다. 그렇다면 두 번째 조건을 동시에 만족할 수 없다.</p>\n<p>일반적으로 두 Qubit의 순수 상태에서 계수를 행렬로 배열하면 곱 상태 여부를 한 번에 확인할 수 있다.</p>\n<div data-math=\"display\">A=\\begin{bmatrix}a&amp;b\\\\c&amp;d\\end{bmatrix},\\qquad \\det A=ad-bc</div>\n<p>곱 상태의 계수 행렬은 두 벡터의 외적이므로 Rank가 1이다. Bell State에서는 행렬식이 1/2이다. 이렇게 각 부분의 순수 상태로 분리할 수 없는 순수 상태를 얽힌 상태라고 한다.</p>\n<h3>2.3. Classical Correlation and Quantum Entanglement</h3>\n<p>동전을 던져 앞면이면 00, 뒷면이면 11을 종이에 기록해도 측정 결과는 같아 보인다. 두 경우를 어떻게 구분할 수 있을까?</p>\n<p>두 Qubit에 모두 Hadamard Gate를 적용한 뒤 다시 측정해 보자.</p>\n<div data-math=\"display\">(H\\otimes H)|\\Phi^+\\rangle=\\frac{|++\\rangle+|--\\rangle}{\\sqrt2}=\\frac{|00\\rangle+|11\\rangle}{\\sqrt2}</div>\n<p>고전적으로 00 또는 11을 무작위로 준비했다면 매 시행에서 네 가지 결과가 모두 같은 확률로 나온다.</p>\n<div class=\"study-table\" tabindex=\"0\"><table><thead>\n<tr><th scope=\"col\">준비 방식</th><th scope=\"col\">00</th><th scope=\"col\">01</th><th scope=\"col\">10</th><th scope=\"col\">11</th></tr>\n</thead><tbody>\n<tr><td>고전적 혼합</td><td>25%</td><td>25%</td><td>25%</td><td>25%</td></tr>\n<tr><td><span data-math=\"inline\">|\\Phi^+\\rangle</span></td><td>50%</td><td>0%</td><td>0%</td><td>50%</td></tr>\n</tbody></table></div>\n<p>Bell State에서는 01과 10으로 향하는 항들이 서로 상쇄된다. 같은 기저에서 한 번 관측한 상관관계만으로 얽힘을 판단할 수 없는 이유다.</p>"
+    },
+    {
+      "id": "reversible",
+      "title": "3. Reversible Computing",
+      "html": "<p>고전 논리회로에서 AND 연산의 출력이 0이었다고 하자. 어떤 입력이 들어왔는지 알아낼 수 있을까?</p>\n<div data-math=\"display\">00\\mapsto0,\\quad 01\\mapsto0,\\quad 10\\mapsto0,\\quad 11\\mapsto1</div>\n<p>세 입력이 같은 출력에 도착한다. 반면 닫힌 양자계의 게이트는 Unitary Matrix로 표현되며 역연산이 존재한다.</p>\n<div data-math=\"display\">U^\\dagger U=I,\\qquad U^{-1}=U^\\dagger</div>\n<p>그러면 AND를 어떻게 계산할 수 있을까? 입력을 보존하고 별도의 자리에 결과를 기록하면 된다. Toffoli Gate가 대표적인 예다.</p>\n<div data-math=\"display\">|a,b,c\\rangle\\longmapsto |a,b,c\\oplus(a\\land b)\\rangle</div>\n<p>세 번째 Qubit이 0이면 AND의 결과가 기록된다. 같은 게이트를 한 번 더 적용하면 세 번째 Qubit이 원래 값으로 돌아온다.</p>\n<p>이처럼 계산에 일시적으로 사용하는 보조 Qubit을 Ancilla라고 한다. 일반적인 Boolean Function도 같은 방식으로 구현할 수 있다.</p>\n<div data-math=\"display\">U_f|x\\rangle|y\\rangle=|x\\rangle|y\\oplus f(x)\\rangle</div>\n<p>함수 자체에 역함수가 없어도 이 확장된 연산에는 역연산이 존재한다. 계산할 때 보존했던 정보가 되돌아올 때 필요하기 때문이다.</p>"
+    },
+    {
+      "id": "uncomputation",
+      "title": "4. Uncomputation",
+      "html": "<h3>4.1. Which-Path Information</h3>\n<p>처음의 회로로 돌아오자. CNOT으로 경로를 기록한 직후에는 다음과 같은 상태다.</p>\n<div data-math=\"display\">|\\Psi\\rangle=\\frac{|0\\rangle|0\\rangle+|1\\rangle|1\\rangle}{\\sqrt2}.</div>\n<p>첫 번째 Qubit에 Hadamard Gate를 한 번 더 적용하면 다음과 같다.</p>\n<div data-math=\"display\">(H\\otimes I)|\\Psi\\rangle=\\frac{|00\\rangle+|10\\rangle+|01\\rangle-|11\\rangle}{2}.</div>\n<p>첫 번째 비트가 1인 두 항의 부호는 반대다. 그런데 두 번째 비트가 서로 달라 상쇄되지 않는다. 따라서 첫 번째 비트가 1일 확률은 1/4과 1/4을 더한 1/2이다.</p>\n<p>기록이 완벽하지 않은 경우에도 같은 현상이 나타날까? 두 경로에 남은 보조 상태를 각각 다음처럼 적어 보자.</p>\n<div data-math=\"display\">|\\Psi\\rangle=\\frac{|0\\rangle|g_0\\rangle+|1\\rangle|g_1\\rangle}{\\sqrt2}</div>\n<div data-math=\"display\">\\xrightarrow{H\\otimes I}\\frac{|0\\rangle(|g_0\\rangle+|g_1\\rangle)+|1\\rangle(|g_0\\rangle-|g_1\\rangle)}{2}</div>\n<div data-math=\"display\">P(0)=\\frac{\\|\\,|g_0\\rangle+|g_1\\rangle\\,\\|^2}{4}=\\frac{1+\\operatorname{Re}\\langle g_0|g_1\\rangle}{2}</div>\n<p>보조 상태가 같으면 0이 확실히 나오고, 직교하면 두 결과가 같은 확률로 나온다. 사람이 기록을 읽는지와 무관하게 경로를 구분할 수 있는 정보가 남아 있다는 사실이 중요하다.</p>\n<figure id=\"quantum-computing-02-uncompute-figure\" data-qubit=\"uncompute\"></figure>\n<h3>4.2. Compute–Use–Uncompute</h3>\n<p>이제 기록을 지우면서 계산의 효과는 남길 방법이 필요하다. 예를 들어 함수값이 1인 경우에만 부호를 바꾸고 싶다고 하자.</p>\n<div data-math=\"display\">|x\\rangle|0\\rangle\\xrightarrow{U_f}|x\\rangle|f(x)\\rangle</div>\n<div data-math=\"display\">\\xrightarrow{I\\otimes Z}(-1)^{f(x)}|x\\rangle|f(x)\\rangle</div>\n<div data-math=\"display\">\\xrightarrow{U_f^\\dagger}(-1)^{f(x)}|x\\rangle|0\\rangle</div>\n<p>계산을 역순으로 되돌렸는데 위상은 남아 있다. 중간에 적용한 Z Gate가 만든 부호는 각 항의 계수에 곱해졌기 때문이다.</p>\n<p>중첩된 입력에 대해 전체 과정을 한 줄로 적어 보면 더 분명하다.</p>\n<div data-math=\"display\">\\sum_x\\alpha_x|x\\rangle|0\\rangle\\longmapsto\\left(\\sum_x(-1)^{f(x)}\\alpha_x|x\\rangle\\right)|0\\rangle</div>\n<p>보조 Qubit만 강제로 초기화하면 어떨까? 구분 가능한 기록이 환경으로 넘어가면 간섭은 복원되지 않는다. 역연산은 경로에 의존하던 기록을 입력과 일관되게 풀어낸다.</p>"
+    },
+    {
+      "id": "complexity",
+      "title": "5. Circuit Complexity",
+      "html": "<p>100개의 게이트로 계산한 값을 한 번 사용한 뒤 역연산에 다시 100개를 쓰는 것이 아깝게 느껴질 수 있다. 중간값을 남겨 두었다가 다른 경로와 간섭해야 하는 시점에 문제가 생긴다면 이 비용도 처음부터 포함해야 한다.</p>\n<div class=\"study-table\" tabindex=\"0\"><table><thead>\n<tr><th scope=\"col\">지표</th><th scope=\"col\">무엇을 세는가</th></tr>\n</thead><tbody>\n<tr><td>Qubit Count</td><td>동시에 필요한 전체 큐비트 수</td></tr>\n<tr><td>Ancilla Count</td><td>중간 계산에 쓰는 보조 큐비트 수</td></tr>\n<tr><td>Gate Count</td><td>정한 게이트 집합에서의 전체 연산 수</td></tr>\n<tr><td>Circuit Depth</td><td>병렬 실행을 고려한 연산 층의 수</td></tr>\n<tr><td>Two-Qubit Gate Count</td><td>두 큐비트에 걸친 게이트 수</td></tr>\n<tr><td>Shot Count</td><td>상태 준비부터 측정까지 독립적으로 실행한 횟수</td></tr>\n</tbody></table></div>\n<p>서로 다른 100개의 Qubit에 동시에 Hadamard Gate를 적용하면 Gate Count는 100이고 Depth는 1이다. 반대로 앞선 결과에 의존해 100개를 순서대로 실행해야 한다면 Depth도 100이다.</p>\n<p>보조 공간을 빨리 비우면 같은 Qubit을 재사용할 수 있다. 대신 나중에 그 값이 필요할 때 다시 계산해야 할 수도 있다. 회로의 폭과 깊이를 함께 보는 이유다.</p>"
+    },
+    {
+      "id": "discussion",
+      "title": "6. Discussion",
+      "html": "<p>처음에는 Uncomputation을 메모리를 정리하는 과정 정도로 이해했다. 그런데 가장 작은 두 Qubit 회로에서도 기록을 남기느냐에 따라 0이 나올 확률이 100%에서 50%로 바뀌었다.</p>\n<p>특히 흥미로웠던 부분은 어떤 입력이 조건을 만족했는지 기록한 비트를 지우고도, 해당 입력의 부호만 바꿔 둘 수 있다는 점이었다.</p>\n<p>부호만 바꾼 직후에는 측정 확률이 그대로다. 그렇다면 다음에는 무엇을 해야 할까?</p>\n<blockquote><p>특정 상태에 부여한 위상을 이용해 측정 확률을 증가시킬 수 있을까?</p></blockquote>"
+    }
+  ],
+  "sourceText": [
+    {
+      "title": "IBM Quantum Learning — Multiple Systems",
+      "detail": "Basics of Quantum Information, Quantum Information."
+    },
+    {
+      "title": "IBM Quantum Learning — Quantum Circuits",
+      "detail": "Basics of Quantum Information, Quantum Circuits."
+    },
+    {
+      "title": "Logical Reversibility of Computation",
+      "detail": "Charles H. Bennett, IBM Journal of Research and Development 17, 525–532 (1973)."
+    }
+  ]
+};
