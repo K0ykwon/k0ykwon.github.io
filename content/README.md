@@ -60,6 +60,6 @@ Publications의 항목을 누르면 `#research/<slug>` 주소에서 글 형태�
 
 About 맨 아래에 PDF와 LaTeX 원본 다운로드를 배치합니다. 별도 CV 화면이나 미리보기는 없습니다. `assets/cv/youngkwon-ko-cv.tex`가 편집 원본이며, 컴파일 방법은 `assets/cv/README.md`에 있습니다. 다운로드 안내 문구와 링크는 `about/cv.js`에서 관리합니다.
 
-## 전체 화면 인터랙티브 글
+## ICHS 이미지 분류 글
 
-`meta.js`의 `standalonePath`가 있으면 Writing 카드는 해당 HTML 본문을 직접 연다. 기존 `#blog/<slug>` 주소도 같은 본문으로 연결된다. `ko.js`와 `en.js`는 목록·검색·포트폴리오 검색 색인에 사용한다. ICHS 글의 전체 본문과 그림은 `blog/ichs-ai-visual-guide/index.html`에 있으며 한국어로 제공한다.
+`posts/ichs-ai-visual-guide/`는 기존 블로그의 제목·목차·본문·댓글 틀을 사용한다. 한국어 원문은 `ko.js`, 그림 동작은 `visuals.js`, 그림 안에만 적용되는 스타일은 `visuals.css`, 실제 모델 계산값은 `trace.json`에 있다. `contentLanguage: 'ko'`는 사이트 UI 언어와 관계없이 원문을 유지한다. 모델 계산값은 해당 글을 열 때 불러온다. 이전 `/blog/ichs-ai-visual-guide/` 주소는 `/#blog/ichs-ai-visual-guide`로 연결된다.

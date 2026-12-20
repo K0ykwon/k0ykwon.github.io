@@ -1,1 +1,1 @@
-export {POSTS} from '../content/posts/index.js?v=20261220-ichs';
+export {POSTS} from '../content/posts/index.js?v=20261220-ichs-inline';

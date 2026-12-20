@@ -94,9 +94,9 @@ test('Math rendering decodes HTML safely and leaves code and ordinary text uncha
  assert.match(renderMath('<div data-math="display">\\begin{aligned}a&amp;=b\\\\c&amp;=d\\end{aligned}</div>'),/katex-display/);
  assert.throws(()=>renderMath('<span data-math="inline">\\notARealCommand</span>'));
 });
-test('All articles have complete English editions with stable sections, code and references',()=>{
+test('Articles use complete translations or their declared original language with stable sections, code and references',()=>{
  assert.equal(Object.keys(ENGLISH_POSTS).length,POSTS.length);
- for(const original of POSTS){const en=localizePost(original,'en'),ko=localizePost(original,'ko');assert.equal(en.language,'en');assert.equal(ko.language,original.contentLanguage??'ko');for(const key of ['id','slug','category','subcategory','code','codePath'])assert.equal(en[key],original[key]);assert.deepEqual(en.sections.map(s=>s.id),ko.sections.map(s=>s.id));assert.deepEqual(en.sources?.map(s=>s.url),ko.sources?.map(s=>s.url));for(const text of [en.title,en.summary,...(original.demo?[en.demoTitle]:[]),...en.sections.flatMap(s=>[s.title,s.html]),...(en.sources||[]).flatMap(s=>[s.title,s.detail])]){assert.ok(text);assert.doesNotMatch(text,/[가-힣]|undefined/);}}
+ for(const original of POSTS){const en=localizePost(original,'en'),ko=localizePost(original,'ko');assert.equal(en.language,original.contentLanguage??'en');assert.equal(ko.language,original.contentLanguage??'ko');if(original.contentLanguage)assert.equal(en.sections,original.sections);for(const key of ['id','slug','category','subcategory','code','codePath'])assert.equal(en[key],original[key]);assert.deepEqual(en.sections.map(s=>s.id),ko.sections.map(s=>s.id));assert.deepEqual(en.sources?.map(s=>s.url),ko.sources?.map(s=>s.url));for(const text of [en.title,en.summary,...(original.demo?[en.demoTitle]:[]),...en.sections.flatMap(s=>[s.title,s.html]),...(en.sources||[]).flatMap(s=>[s.title,s.detail])]){assert.ok(text);assert.doesNotMatch(text,/undefined/);if(en.language==='en')assert.doesNotMatch(text,/[가-힣]/);}}
 });
 
 test('GEO appears in Devlog with references and no programming-solution controls',async()=>{

@@ -49,7 +49,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     const version=++archiveVersion;
     archive.setAttribute('aria-busy','true');
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261220-ichs'),loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261220-ichs-inline'),loadReaderStyles()]);
       archiveModule ??= library.preparePage('blog');
       const prepare = await archiveModule;
       if (version!==archiveVersion || lang!==html.lang) return;
@@ -83,7 +83,8 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
         'content/research/articles.css', 'portfolio/reader.css?v=20261218-sort',
         'blog/training-flow.css?v=20261218-map2',
         'content/posts/quantum-computing-01/qubit.css?v=20261218-qubit',
-        'blog/quantum.css?v=20261219-quantum'
+        'blog/quantum.css?v=20261219-quantum',
+        'content/posts/ichs-ai-visual-guide/visuals.css?v=20261220-ichs-inline'
       ];
       styleReady = Promise.all(styles.map(href => new Promise(resolve => {
         const link = document.createElement('link');
@@ -286,8 +287,9 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     const section = location.hash.slice(prefix.length);
     const diagram = section === 'training' ? content.querySelector('[data-training]') :
       [...content.querySelectorAll('[data-qubit]')].find(el=>el.dataset.qubit===section);
-    if (!diagram) return;
-    const box = diagram.getBoundingClientRect();
+    const target = diagram ?? content.querySelector(`[id="${currentPath.split('/')[1]}-${section}"]`);
+    if (!target) return;
+    const box = target.getBoundingClientRect();
     const offset = Math.max(root.clientWidth <= 630 ? 68 : 16, (innerHeight - box.height) / 2);
     window.scrollBy({top:box.top - offset,behavior:'instant'});
   }
@@ -307,7 +309,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261220-ichs'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261220-ichs-inline'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;
@@ -321,7 +323,9 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
       disposeReader?.();
       reader.dataset.section = page.section;
       readerTitle.textContent = page.title;
-      originalLanguage.hidden = !(ko && page.contentLanguage === 'en');
+      originalLanguage.hidden = !(page.contentLanguage && page.contentLanguage !== lang);
+      originalLanguage.lang = lang;
+      originalLanguage.textContent = ko ? '영문 원문' : 'Korean original';
       intro.textContent = page.intro || '';
       intro.hidden = !page.intro;
       content.innerHTML = page.body;

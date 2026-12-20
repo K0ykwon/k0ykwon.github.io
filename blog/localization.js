@@ -1,4 +1,4 @@
-import {ENGLISH_POSTS} from './posts-en.js?v=20261220-ichs';
+import {ENGLISH_POSTS} from './posts-en.js?v=20261220-ichs-inline';
 export function preserveEnglishHeadings(html,englishHTML){
  const headings=[...englishHTML.matchAll(/<(h[2-6]|th)\b[^>]*>[\s\S]*?<\/\1>/g)].map(match=>match[0]);
  let index=0;
@@ -6,7 +6,7 @@ export function preserveEnglishHeadings(html,englishHTML){
 }
 export function localizePost(post,language){
  if(!post)return post;
- if(post.contentLanguage==='en')return {...post,language:'en'};
+ if(post.contentLanguage)return {...post,language:post.contentLanguage};
  const translation=ENGLISH_POSTS[post.slug];
  if(!translation || (language==='ko' && post.localizedHeadings))return {...post,language:'ko'};
  if(language!=='en')return {...post,language:'ko',title:translation.title,
