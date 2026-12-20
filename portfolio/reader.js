@@ -27,8 +27,8 @@ export async function preparePage(path) {
   }
 
   const [blog, {localizePost}, locale, training, qubit] = await Promise.all([
-    import('../blog/ui.js?v=20261219-series-order'),
-    import('../blog/localization.js?v=20261219-quantum'),
+    import('../blog/ui.js?v=20261220-ichs'),
+    import('../blog/localization.js?v=20261220-ichs'),
     import('../i18n.js?v=20261031-content-folders'),
     /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-map2') : null,
     slug==='quantum-computing-01' ? import('../content/posts/quantum-computing-01/qubit.js?v=20261218-qubit') :
@@ -42,6 +42,13 @@ export async function preparePage(path) {
       section, contentLanguage:post?.contentLanguage, title:post?.title || (lang === 'ko' ? '전체 글' : 'All writing'),
       intro:post?.kind==='studylog' ? post.subtitle : post?.summary, body:post ? blog.renderBlogArticle(post) : blog.renderBlogIndex(options),
       mount(content, state) {
+        // Full-page interactive articles retain the conventional #blog/<slug> alias.
+        if (post?.standalonePath) {
+          const target=new URL(post.standalonePath,location.href);
+          target.search=location.search;
+          location.replace(target.href);
+          return ()=>{};
+        }
         if (state?.comments) content.querySelector('.article-comments')?.replaceWith(state.comments);
         const unmount = blog.activateBlog(content,post);
         const disposeQubit = qubit?.mountQubitFigures(content,lang,state?.qubits);

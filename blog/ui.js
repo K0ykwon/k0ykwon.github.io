@@ -1,12 +1,12 @@
 import {getLanguage,t,english} from '../i18n.js?v=20261031-content-folders';
-import {localizePost} from './localization.js?v=20261219-quantum';
+import {localizePost} from './localization.js?v=20261220-ichs';
 import {mountComments} from './comments.js?v=20261218-giscus';
-import {POSTS} from './posts.js?v=20261219-quantum';
+import {POSTS} from './posts.js?v=20261220-ichs';
 import {mountDemo} from './demos.js?v=20261208-labs';
 import {renderMath} from './math.js?v=20261031-content-folders';
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const getBlogPost=slug=>POSTS.find(post=>post.slug===slug);
-const link=post=>`#blog/${post.slug}`;
+const link=post=>post.standalonePath??`#blog/${post.slug}`;
 const date=value=>value.replaceAll('-','.');
 let selectedCategory='전체';
 const sortKey='writing.order';
