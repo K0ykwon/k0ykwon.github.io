@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-21-ai",
+      "category": "AI",
+      "date": "2026-12-21",
+      "title": "예시를 매번 읽힐까, 한 번 가르칠까"
+    },
+    {
+      "slug": "2026-12-21-dev",
+      "category": "DEV",
+      "date": "2026-12-21",
+      "title": "320바이트가 64KiB를 붙잡을 때"
+    },
+    {
+      "slug": "2026-12-21-qpu",
+      "category": "QPU",
+      "date": "2026-12-21",
+      "title": "큐비트의 주파수를 훑어 접합 결함을 찾는 법"
+    },
+    {
       "slug": "2026-12-18-ai",
       "category": "AI",
       "date": "2026-12-18",
