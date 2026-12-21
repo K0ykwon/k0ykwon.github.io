@@ -7,7 +7,7 @@ export default {
   "localizedHeadings": true,
   "contentLanguage": "ko",
   "published": "2026-12-20",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "tags": [
     "Image Classification",
     "EfficientNet-B2",

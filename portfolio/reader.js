@@ -27,13 +27,13 @@ export async function preparePage(path) {
   }
 
   const [blog, {localizePost}, locale, training, qubit, waste] = await Promise.all([
-    import('../blog/ui.js?v=20261220-ichs-inline'),
-    import('../blog/localization.js?v=20261220-ichs-inline'),
+    import('../blog/ui.js?v=20261221-ichs-simple'),
+    import('../blog/localization.js?v=20261221-ichs-simple'),
     import('../i18n.js?v=20261031-content-folders'),
     /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-map2') : null,
     slug==='quantum-computing-01' ? import('../content/posts/quantum-computing-01/qubit.js?v=20261218-qubit') :
       /^quantum-computing-0[2-6]$/.test(slug) ? import(`../content/posts/${slug}/lab.js?v=20261219-quantum`) : null,
-    slug==='ichs-ai-visual-guide' ? import('../content/posts/ichs-ai-visual-guide/visuals.js?v=20261220-ichs-inline') : null
+    slug==='ichs-ai-visual-guide' ? import('../content/posts/ichs-ai-visual-guide/visuals.js?v=20261221-ichs-simple') : null
   ]);
   return (lang,options) => {
     if (lang !== locale.getLanguage()) locale.setLanguage(lang);

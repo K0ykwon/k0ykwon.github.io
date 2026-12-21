@@ -992,3 +992,81 @@
 .ichs-visual .confusion{display:table!important}.ichs-visual .mb-map-pane>button{display:block;width:100%;max-width:196px;margin:auto}.ichs-visual .mb-map-pane>button .map-main{width:100%;max-width:none}
 .reader .article-section details.deep{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;margin:26px 0}.reader .article-section details.deep summary{cursor:pointer;font-size:15px;font-weight:600}.reader .article-section details.deep p{font-size:15px;margin:14px 0;line-height:1.8}
 @container(max-width:620px){.ichs-visual :is(figure.interactive,figure.diagram,figure.result-figure){padding:20px 14px}.ichs-visual .model-explainer{padding:12px 0}.ichs-visual .ex-pool-content{grid-template-columns:1fr}.ichs-visual .ex-result-grid{grid-template-columns:1fr}.ichs-visual .learning-layout{grid-template-columns:110px minmax(0,1fr)}.ichs-visual .learning-bars{grid-column:1/-1}.ichs-visual .mb-track{display:flex;overflow-x:auto}.ichs-visual .mb-track button{flex:0 0 120px}}
+
+/* Chapter 4 and 6: small calculations before the full model. */
+.ichs-visual .basics-demo { padding:24px; }
+.ichs-visual .basics-demo .figure-top { align-items:baseline; gap:8px 16px; }
+.ichs-visual .basics-demo .figure-top h3 { flex:1 1 240px; margin:0; font-size:20px; line-height:1.5; }
+.ichs-visual .basics-demo .kind { margin-left:0; }
+.ichs-visual .basics-demo .basic-instruction { margin:24px 0 16px; color:#ddd; font-size:14px; line-height:1.7; }
+.ichs-visual .basic-a { color:#67e4c6; }
+.ichs-visual .basic-b { color:#b7a6ff; }
+.ichs-visual .basic-maps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.ichs-visual .basic-map { min-width:0; }
+.ichs-visual .basic-map h4 { margin:0 0 12px; color:#eee; font-size:14px; font-weight:600; text-align:center; }
+.ichs-visual .basic-map p { margin:8px 0 0; color:#aaa; font-size:12px; line-height:1.6; text-align:center; }
+.ichs-visual .basic-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+.ichs-visual .basic-grid button { min-width:0; min-height:44px; padding:10px 0; border:1px solid #3e3e3e; border-radius:0; background:#171717; color:#ddd; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+.ichs-visual .basic-grid button[data-sign="negative"] { color:#cabaff; }
+.ichs-visual .basic-grid button[aria-pressed="true"] { background:#193a32; border-color:#67e4c6; color:#fff; outline:1px solid #67e4c6; outline-offset:-4px; }
+.ichs-visual .basic-map:nth-child(2) button[aria-pressed="true"] { background:#2b263c; border-color:#b7a6ff; outline-color:#b7a6ff; }
+.ichs-visual .basic-map:nth-child(3) button[aria-pressed="true"] { background:#282828; border-color:#eee; outline-color:#eee; }
+.ichs-visual .basic-calculation { margin:24px 0; padding:18px 0; border-block:1px solid #3a3a3a; }
+.ichs-visual .basic-calculation p { margin:0; color:#aaa; font-size:13px; line-height:1.8; }
+.ichs-visual .basic-formula { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 12px; margin:10px 0; color:#aaa; font-size:24px; font-variant-numeric:tabular-nums; }
+.ichs-visual .basic-formula > span { white-space:nowrap; }
+.ichs-visual .basic-formula > strong { color:white; font-size:30px; }
+.ichs-visual .basic-options { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.ichs-visual .basic-options button { min-height:44px; padding:10px 14px; border:1px solid #444; border-radius:0; background:#171717; color:#ddd; font-size:13px; line-height:1.5; }
+.ichs-visual .basic-options button[aria-pressed="true"] { border-color:#67e4c6; background:#193a32; color:#fff; }
+.ichs-visual .basics-demo button:focus-visible,
+.ichs-visual .basics-demo input:focus-visible,
+.ichs-visual .basics-demo summary:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.ichs-visual .basics-demo figcaption { margin-top:22px; font-size:12px; line-height:1.8; color:#aaa; }
+.ichs-visual .basic-feature-controls { display:grid; grid-template-columns:minmax(100px,150px) minmax(0,1fr); align-items:center; gap:14px 24px; }
+.ichs-visual .basic-feature-controls label { display:flex; align-items:baseline; justify-content:space-between; gap:20px; font-size:14px; }
+.ichs-visual .basic-feature-controls output { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; }
+.ichs-visual .basic-feature-controls input { width:100%; min-width:0; height:30px; margin:0; accent-color:#67e4c6; }
+.ichs-visual .basic-feature-controls #score-b { accent-color:#b7a6ff; }
+.ichs-visual .basic-presets { margin-top:16px; }
+.ichs-visual .basic-score-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.ichs-visual .basic-score-card { min-width:0; border:1px solid #444; padding:18px; background:#111; }
+.ichs-visual .basic-score-card[data-winner="true"] { border-color:#67e4c6; background:#11231e; }
+.ichs-visual .basic-score-card h4 { margin:0 0 18px; color:#fff; font-size:18px; line-height:1.5; }
+.ichs-visual .basic-score-term { display:grid; gap:6px; margin:16px 0; }
+.ichs-visual .basic-score-term span { font-size:12px; line-height:1.6; }
+.ichs-visual .basic-score-term b { font-size:20px; font-weight:500; color:#eee; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ichs-visual .basic-score-bias { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; margin:16px 0; color:#bbb; font-size:12px; line-height:1.6; }
+.ichs-visual .basic-score-bias b { color:#ddd; font-size:18px; }
+.ichs-visual .basic-score-total { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 8px; border-top:1px solid #444; padding-top:12px; color:#ccc; font-size:12px; }
+.ichs-visual .basic-score-total strong { color:#fff; font-size:34px; }
+.ichs-visual .basic-decision { margin:24px 0; }
+.ichs-visual .basic-decision .basic-instruction { margin-bottom:10px; }
+.ichs-visual .basic-decision strong { display:block; color:#eee; font-size:17px; line-height:1.8; font-weight:600; }
+.ichs-visual .basic-probabilities { border-top:1px solid #444; padding-top:16px; }
+.ichs-visual .basic-probabilities summary { cursor:pointer; color:#ddd; font-size:14px; line-height:1.8; }
+.ichs-visual .basic-probabilities p { color:#bbb; font-size:13px; line-height:1.8; }
+.ichs-visual .basic-prob-row { display:grid; grid-template-columns:64px minmax(0,1fr) 58px; align-items:center; gap:10px; margin:14px 0; font-size:13px; }
+.ichs-visual .basic-prob-row > div { height:10px; background:#2b302e; }
+.ichs-visual .basic-prob-row i { display:block; height:100%; background:#67e4c6; }
+.ichs-visual .basic-prob-row b { font-variant-numeric:tabular-nums; text-align:right; }
+@container (max-width:440px) {
+  .ichs-visual .basics-demo { padding:18px 14px; }
+  .ichs-visual .basics-demo .figure-top h3 { font-size:18px; }
+  .ichs-visual .basic-maps { gap:10px; }
+  .ichs-visual .basic-map h4 { font-size:12px; }
+  .ichs-visual .basic-map p { font-size:10px; }
+  .ichs-visual .basic-grid { gap:3px; }
+  .ichs-visual .basic-grid button { font-size:17px; padding:8px 0; }
+  .ichs-visual .basic-formula { font-size:19px; gap:6px; }
+  .ichs-visual .basic-formula > strong { font-size:24px; }
+  .ichs-visual .basic-options button { padding:10px; font-size:12px; }
+  .ichs-visual .basic-feature-controls { grid-template-columns:90px minmax(0,1fr); gap:12px; }
+  .ichs-visual .basic-score-cards { gap:8px; }
+  .ichs-visual .basic-score-card { padding:12px 10px; }
+  .ichs-visual .basic-score-card h4 { font-size:16px; }
+  .ichs-visual .basic-score-term span { font-size:11px; }
+  .ichs-visual .basic-score-term b { font-size:17px; }
+  .ichs-visual .basic-score-total { display:block; }
+  .ichs-visual .basic-score-total strong { display:block; font-size:30px; }
+}

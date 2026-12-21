@@ -1,7 +1,9 @@
 import {readText} from '../../read-text.js';
+import {mountBasics} from './basics.js?v=20261221-ichs-simple';
 const D=JSON.parse(await readText(new URL('./trace.json?v=20261220-ichs-inline',import.meta.url)));
 export function mountWasteGuide(root,lang,saved={}){
   const controller=new AbortController(),signal=controller.signal;
+  const basics=mountBasics(root,saved.basics,signal);
   let exPhotoName='캔';
   const listenWindow=(type,fn,options={})=>window.addEventListener(type,fn,{...options,signal});
   const listenDocument=(type,fn,options={})=>document.addEventListener(type,fn,{...options,signal});
@@ -373,7 +375,7 @@ listenWindow('beforeprint',drawResponsive);listenWindow('afterprint',drawRespons
     listenWindow('resize', () => requestAnimationFrame(() => { if (!signal.aborted) drawWires(); }));
     resetLearning(); for(let i=0;i<(saved.steps||0);i++) learningStep(false); renderAll();
     root.wasteExplorer = {
-      getState: () => ({...state, steps, loss: learningLoss(), history: [...history], learningProbs: D.samples.map(learningProb)}),
+      getState: () => ({...state, basics:basics.getState(), steps, loss: learningLoss(), history: [...history], learningProbs: D.samples.map(learningProb)}),
       data: D
     };
     root.dataset.wasteReady = 'true';

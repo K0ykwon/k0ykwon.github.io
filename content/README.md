@@ -63,3 +63,5 @@ About 맨 아래에 PDF와 LaTeX 원본 다운로드를 배치합니다. 별도 
 ## ICHS 이미지 분류 글
 
 `posts/ichs-ai-visual-guide/`는 기존 블로그의 제목·목차·본문·댓글 틀을 사용한다. 한국어 원문은 `ko.js`, 그림 동작은 `visuals.js`, 그림 안에만 적용되는 스타일은 `visuals.css`, 실제 모델 계산값은 `trace.json`에 있다. `contentLanguage: 'ko'`는 사이트 UI 언어와 관계없이 원문을 유지한다. 모델 계산값은 해당 글을 열 때 불러온다. 이전 `/blog/ichs-ai-visual-guide/` 주소는 `/#blog/ichs-ai-visual-guide`로 연결된다.
+
+4장과 6장의 작은 계산 예시는 `basics.js`가 담당한다. 두 지도에서 같은 위치의 값을 섞는 예시와, 같은 입력 두 개로 두 종류의 점수를 만드는 예시는 설명용 값이며 `trace.json`의 실제 모델 결과와 구별한다. 두 예시의 선택과 입력은 언어 전환 시 유지된다. 표준화·분류 경계·여섯 종류 소프트맥스는 6장의 펼침 설명에 보존한다.
