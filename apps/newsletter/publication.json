@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-22-ai",
+      "category": "AI",
+      "date": "2026-12-22",
+      "title": "응답은 왔는데 근거가 없다: 웹을 읽는 AI 평가법"
+    },
+    {
+      "slug": "2026-12-22-dev",
+      "category": "DEV",
+      "date": "2026-12-22",
+      "title": "Python의 새 ?? 연산자: 0은 기본값으로 바꿀 값이 아니다"
+    },
+    {
+      "slug": "2026-12-22-qpu",
+      "category": "QPU",
+      "date": "2026-12-22",
+      "title": "원자를 옮길 때, 큐비트의 위상도 함께 옮길 수 있을까?"
+    },
+    {
       "slug": "2026-12-21-ai",
       "category": "AI",
       "date": "2026-12-21",
