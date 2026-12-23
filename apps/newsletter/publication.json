@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-23-ai",
+      "category": "AI",
+      "date": "2026-12-23",
+      "title": "에이전트가 찾은 유의성은 누가 검정할까?"
+    },
+    {
+      "slug": "2026-12-23-dev",
+      "category": "DEV",
+      "date": "2026-12-23",
+      "title": "스레드가 살아남으면, 상태도 살아남아야 할까?"
+    },
+    {
+      "slug": "2026-12-23-qpu",
+      "category": "QPU",
+      "date": "2026-12-23",
+      "title": "양자 회로의 중간 측정으로 되감기 게이트를 줄이는 법"
+    },
+    {
       "slug": "2026-12-22-ai",
       "category": "AI",
       "date": "2026-12-22",
