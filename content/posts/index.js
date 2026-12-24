@@ -1,4 +1,4 @@
-import solar, {en as solarEn} from './solar-cell-regression/index.js?v=20261224-solar';
+import solar, {en as solarEn} from './solar-cell-regression/index.js?v=20261224-solar-headings';
 import waste, {en as wasteEn} from './ichs-ai-visual-guide/index.js?v=20261221-ichs-simple';
 import quantum1, {en as quantumEn1} from './quantum-computing-01/index.js?v=20261218-qubit';
 import quantum2, {en as quantumEn2} from './quantum-computing-02/index.js?v=20261219-quantum';
