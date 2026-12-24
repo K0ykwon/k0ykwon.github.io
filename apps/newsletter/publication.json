@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-24-ai",
+      "category": "AI",
+      "date": "2026-12-24",
+      "title": "일은 끝냈는데, 결정은 누가 내렸을까?"
+    },
+    {
+      "slug": "2026-12-24-dev",
+      "category": "DEV",
+      "date": "2026-12-24",
+      "title": "SQLite가 원본 테이블을 다시 열지 않아도 될 때"
+    },
+    {
+      "slug": "2026-12-24-qpu",
+      "category": "QPU",
+      "date": "2026-12-24",
+      "title": "초전도 큐비트의 제어선 두 개를 하나로 줄이는 법"
+    },
+    {
       "slug": "2026-12-23-ai",
       "category": "AI",
       "date": "2026-12-23",
