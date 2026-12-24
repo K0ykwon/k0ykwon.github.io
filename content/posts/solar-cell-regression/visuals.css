@@ -1,0 +1,207 @@
+#reader.solar-experiment #page-title{max-width:19em;letter-spacing:-.05em}
+#reader.solar-experiment .post-meta>a{text-decoration:underline;text-underline-offset:3px}
+#reader.solar-experiment .article-aside{width:100%;border-bottom:1px solid var(--line);padding-bottom:5px}
+#reader.solar-experiment .article-columns{padding-top:9px;gap:26px}
+#reader.solar-experiment .article-toc summary{width:max-content;min-height:44px}
+#reader.solar-experiment .article-toc button{background:none}
+#reader.solar-experiment .article-section{margin-bottom:72px}
+#reader.solar-experiment .article-section:first-child>h2{font-size:23px}
+#reader.solar-experiment #page-intro{word-break:keep-all;text-wrap:pretty}
+#reader.solar-experiment .article-section>p{line-height:1.85;text-wrap:pretty}
+#reader.solar-experiment .article-section>h3{font-size:19px;font-weight:700;letter-spacing:-.035em;margin-top:34px}
+#reader.solar-experiment .article-section>h2{letter-spacing:-.045em}
+#reader.solar-experiment{--gold:#ffc66a;--mint:#73e1c0;--purple:#bcadff;--dim:#acb3b9;--border:#34383b;--near:#0c0e10;word-break:keep-all}
+#reader.solar-experiment .article-section strong{font-weight:750}
+#reader.solar-experiment .article-section em{font-style:normal;color:var(--gold)}
+#reader.solar-experiment .article-section a{text-decoration:underline;text-underline-offset:4px}
+#reader.solar-experiment button,#reader.solar-experiment summary{touch-action:manipulation}
+#reader.solar-experiment :focus-visible{outline:2px solid white;outline-offset:3px}
+#reader.solar-experiment figure{margin:28px 0 30px;padding:21px 0 18px;background:linear-gradient(180deg,#0e1012, #0b0d0f);border-block:1px solid var(--border);font-variant-numeric:tabular-nums}
+#reader.solar-experiment figcaption{display:flex;align-items:baseline;gap:14px;padding:0 24px 8px;color:#f6f6f6;font-size:18px;font-weight:bold;line-height:1.45;letter-spacing:-.032em}
+#reader.solar-experiment figcaption span{flex:none;font-size:12px;color:var(--dim);letter-spacing:0}
+#reader.solar-experiment figcaption small{font-size:12px;font-weight:400;letter-spacing:0;color:#babec1;margin-left:auto}
+#reader.solar-experiment .foot{display:block;color:#babfc3;font-size:14px;line-height:1.75;margin:14px 24px 0;text-wrap:pretty}
+#reader.solar-experiment .foot strong{color:#fff}
+#reader.solar-experiment .math{display:block;font-size:clamp(18px,3.3cqw,25px);line-height:1.65;margin:23px 0;letter-spacing:.008em;font-variant-numeric:tabular-nums}
+#reader.solar-experiment .math sub,#reader.solar-experiment .math sup{font-size:65%}
+#reader.solar-experiment .m{color:var(--mint)}#reader.solar-experiment .v{color:var(--purple)}
+#reader.solar-experiment .fold{border-top:1px solid #353535;margin-top:20px}
+#reader.solar-experiment .fold+.fold{margin-top:0}
+#reader.solar-experiment .fold summary{padding:14px 0;color:#d7dada;font-size:15px;font-weight:bold}
+#reader.solar-experiment .fold[open] summary{color:var(--mint)}
+#reader.solar-experiment .fold p,#reader.solar-experiment .fold li{font-size:15px;max-width:66ch;color:#c5c9cd}
+#reader.solar-experiment .fold pre{white-space:pre;overflow:auto;background:#101215;padding:16px;color:#d6ebeb;line-height:1.65;font-size:13px}
+#reader.solar-experiment .fold table{font-size:14px;display:table}
+#reader.solar-experiment .fold :is(td,th){font-variant-numeric:tabular-nums;text-align:right;padding:9px 8px;white-space:nowrap}
+#reader.solar-experiment .fold :is(td,th):first-child{text-align:left}
+#reader.solar-experiment .scrollTable{overflow-x:auto}
+#reader.solar-experiment svg:not(.katex svg){display:block;max-width:100%;height:auto;width:100%;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums}
+#reader.solar-experiment .viz{margin:10px auto;max-width:750px}
+#reader.solar-experiment .switch{display:flex;gap:6px;flex-wrap:wrap;margin:12px 24px;align-items:center}
+#reader.solar-experiment .switch button,#reader.solar-experiment .action{border:1px solid #41474d;min-height:44px;background:#15191c;color:#e1e4e7;font-size:14px;font-weight:600;padding:8px 15px;letter-spacing:-.016em}
+#reader.solar-experiment .switch button[aria-pressed=true],#reader.solar-experiment .action:hover,#reader.solar-experiment .switch button:hover{color:var(--mint);border-color:var(--mint);background:#102420}
+#reader.solar-experiment .switch small{font-size:13px;margin-right:auto;color:#b8bfc4}
+#reader.solar-experiment .scene{margin:15px 0 14px;padding:0;border:0;background:#080b0e;overflow:hidden}
+#reader.solar-experiment #film{display:flex;border-bottom:1px solid #343638;border-top:1px solid #343638;background:#0d0f11}
+#reader.solar-experiment #film button{position:relative;flex:1;display:flex;justify-content:center;align-items:center;gap:9px;font-weight:600;font-size:15px;min-height:56px;color:#b7bdc1}
+#reader.solar-experiment #film button+button:before{content:'→';position:absolute;left:-7px;font-size:16px;color:#616970}
+#reader.solar-experiment #film b{color:#8c9399;font-size:12px;font-weight:400}
+#reader.solar-experiment #film button[aria-pressed=true]{color:white;box-shadow:inset 0 -2px var(--gold);background:linear-gradient(transparent,#ffc66a10)}
+#reader.solar-experiment #film button[aria-pressed=true] b,#reader.solar-experiment #film button:hover{color:var(--gold)}
+#reader.solar-experiment .walk{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#111417;padding:16px 22px;border-top:1px solid #363a40}
+#reader.solar-experiment .walk button{color:var(--gold);font-size:14px;font-weight:bold;min-height:44px;white-space:nowrap}
+#reader.solar-experiment #caption{max-width:60ch;color:#e2e4e6;line-height:1.7;font-size:15px}
+#reader.solar-experiment #walkFrame{background:#080b0e}
+#reader.solar-experiment #walkFrame svg:not(.katex svg){aspect-ratio:800/370}
+#reader.solar-experiment .line-note{font-size:14px;color:#abaeb4;line-height:1.75;margin:0 0 9px}
+#reader.solar-experiment .inline-action{padding:0 4px;color:var(--gold);font-weight:bold;border-bottom:1px dotted currentColor;min-height:40px}
+#reader.solar-experiment .scene .switch{margin:0;padding:10px 22px;background:#111417;border-bottom:1px solid #2d3136}
+#reader.solar-experiment .scene .switch button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#282015}
+#reader.solar-experiment label{font-size:15px;display:block;margin:12px 24px;color:#ced5da}
+#reader.solar-experiment input[type=range]{margin:3px 0 0;display:block;width:100%;height:36px;accent-color:var(--gold);cursor:pointer}
+#reader.solar-experiment .readout{margin:14px 24px;font-size:16px;line-height:1.65;color:#fff}
+#reader.solar-experiment .readout b{color:var(--gold)}
+#reader.solar-experiment .readout strong{color:var(--mint)}
+#reader.solar-experiment .columns{display:grid;grid-template-columns:1fr 1fr;margin:12px 24px;gap:20px}
+#reader.solar-experiment .columns label{margin:0}
+#reader.solar-experiment .sources{padding-left:22px;color:#bfc1c3}
+#reader.solar-experiment .sources li{font-size:14px;margin-bottom:12px}
+#reader.solar-experiment .sources a{color:#e1e5e7}
+#reader.solar-experiment .newFrame{animation:solarAppear .33s ease-out}
+@keyframes solarAppear{0%{opacity:.1;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#reader.solar-experiment .newFrame{animation:none}}
+@media(max-width:620px){
+
+
+#reader.solar-experiment #page-title{font-size:clamp(27px,7.4vw,35px)}
+#reader.solar-experiment .article-section:first-child>h2{font-size:21px}
+#reader.solar-experiment .article-section>h3{font-size:17px}
+#reader.solar-experiment .article-section{margin-bottom:55px}
+#reader.solar-experiment .article-columns{gap:18px}
+#reader.solar-experiment .article-section .fold summary{font-size:14px}
+}
+@container(max-width:540px){
+#reader.solar-experiment figure{margin-left:-8px;margin-right:-8px;padding-top:15px}
+#reader.solar-experiment figcaption{font-size:16px;gap:9px;flex-wrap:wrap;padding:0 14px 5px}
+#reader.solar-experiment figcaption small{display:block;flex-basis:100%;padding-left:0}
+#reader.solar-experiment .switch,#reader.solar-experiment .foot,#reader.solar-experiment label,#reader.solar-experiment .readout,#reader.solar-experiment .columns{margin-left:14px;margin-right:14px}
+#reader.solar-experiment .switch button,#reader.solar-experiment .action{padding:7px 11px;font-size:13px}
+#reader.solar-experiment .switch small{width:100%;margin-bottom:3px}
+#reader.solar-experiment .readout{font-size:15px}
+#reader.solar-experiment .foot{font-size:13px}
+#reader.solar-experiment .scene .switch{padding:9px 13px}
+#reader.solar-experiment .scene .switch small{width:auto}
+#reader.solar-experiment #film button{display:grid;align-content:center;font-size:13px;gap:3px;min-height:64px}
+#reader.solar-experiment #film button+button:before{font-size:11px;left:-5px;top:24px}
+#reader.solar-experiment #film b{font-size:11px}
+#reader.solar-experiment #walkFrame svg:not(.katex svg){aspect-ratio:390/306}
+#reader.solar-experiment .walk{display:block;padding:14px 14px 3px}
+#reader.solar-experiment .walk button{width:100%;text-align:right}
+#reader.solar-experiment #caption{font-size:14px}
+#reader.solar-experiment .columns{display:block}
+#reader.solar-experiment .columns label+label{margin-top:5px}
+#reader.solar-experiment .fold :is(td,th){font-size:12px;padding:7px 3px}
+}
+#reader.solar-experiment #paperChoices{gap:5px}
+#reader.solar-experiment .scene .switch{justify-content:space-between}
+@container(max-width:540px){
+#reader.solar-experiment #paperChoices button{padding:7px 4px;font-size:12px;flex:1;min-width:45px}
+#reader.solar-experiment #exam button{padding:7px 6px;font-size:12px}
+#reader.solar-experiment #more button{padding:7px 6px}
+#reader.solar-experiment figcaption{font-weight:700}
+}
+@media(max-width:350px){#reader.solar-experiment .scene .switch small{width:100%}#reader.solar-experiment .scene .switch{justify-content:flex-start}}
+
+
+/* 04 · 잔차와 최소제곱법 */
+#reader.solar-experiment :is(#solar-cell-regression-fit,#solar-cell-regression-fit-demo,#solar-cell-regression-fit-proof){scroll-margin-top:84px}
+#reader.solar-experiment #solar-cell-regression-fit .neg{color:#80b9fc}
+#reader.solar-experiment #solar-cell-regression-fit .fitEquation{display:grid;gap:4px;font-size:clamp(17px,3.1cqw,23px);max-width:100%;letter-spacing:-.015em}
+#reader.solar-experiment #solar-cell-regression-fit .eqIndent{padding-left:3.54em}
+#reader.solar-experiment #solar-cell-regression-fit .fitDerivation{margin:20px 0 22px;padding:3px 0 3px 18px;border-left:2px solid #454b50;line-height:1.9;font-size:17px;letter-spacing:-.017em;font-variant-numeric:tabular-nums}
+#reader.solar-experiment #solar-cell-regression-fit .fold .fitDerivation{font-size:16px}
+#reader.solar-experiment #solar-cell-regression-fit .fold[open] summary{margin-bottom:12px}
+#reader.solar-experiment #solar-cell-regression-fit .fold p strong{color:white}
+#reader.solar-experiment #solar-cell-regression-fit figure{--inner:24px}
+#reader.solar-experiment #solar-cell-regression-fit .switch{margin:8px var(--inner)}
+#reader.solar-experiment #missGraph{margin-block:2px 4px;max-width:640px}
+#reader.solar-experiment #missChoice{justify-content:center}
+#reader.solar-experiment #missSum{padding:14px var(--inner) 0;margin-top:16px;border-top:1px solid #34383b;display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:6px;align-items:baseline;font-size:16px;line-height:1.55}
+#reader.solar-experiment #missSum small{font-size:14px;color:#bfc4cc}
+#reader.solar-experiment #missSum b{display:inline-block;color:var(--gold)}
+#reader.solar-experiment #solar-cell-regression-fit-demo{padding-bottom:0;max-width:100%}
+#reader.solar-experiment #solar-cell-regression-fit-demo .viz{max-width:740px;margin-block:0}
+#reader.solar-experiment #fitLegend{font-size:14px;line-height:1.55;color:#c3c9cc;margin:6px var(--inner) 12px;text-wrap:pretty}
+#reader.solar-experiment #solar-cell-regression-fit .fitSliders{margin:4px var(--inner) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+#reader.solar-experiment #solar-cell-regression-fit .fitSliders label{margin:0;font-size:15px;letter-spacing:-.01em}
+#reader.solar-experiment #solar-cell-regression-fit .fitSliders label>span{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+#reader.solar-experiment #solar-cell-regression-fit .fitSliders input{min-width:0;margin:0;height:44px;padding:0;accent-color:var(--mint);touch-action:pan-y}
+#reader.solar-experiment #solar-cell-regression-fit .fitSliders #changeB{accent-color:var(--purple)}
+#reader.solar-experiment #fitButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-block:1px 16px}
+#reader.solar-experiment #fitButtons button{font-size:14px;padding:7px 5px}
+#reader.solar-experiment #solar-cell-regression-fit .fitSum{display:flex;justify-content:space-between;align-items:center;padding:13px var(--inner);border-block:1px solid #4a4132;color:white;font-size:16px;font-weight:650;background:#231e17}
+#reader.solar-experiment #solar-cell-regression-fit .fitSum strong{font:700 22px/1.14 Arial,sans-serif;color:var(--gold);letter-spacing:.015em}
+#reader.solar-experiment #residuals{padding:0 var(--inner)}
+#reader.solar-experiment #residuals .resRow{display:grid;grid-template-columns:1fr 1.33fr 1.28fr 1.28fr;width:100%;align-items:center;text-align:right;min-height:44px;margin:0;padding:0 8px;color:#e9e9ea;font:16px/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums;border-bottom:1px solid #282e32;letter-spacing:0}
+#reader.solar-experiment #residuals .resRow>span:first-child{text-align:left}
+#reader.solar-experiment #residuals .resHead{font-family:inherit;font-weight:500;font-size:14px;min-height:38px;color:#b8c1c7}
+#reader.solar-experiment #residuals button[aria-pressed="true"]{box-shadow:inset 2px 0 var(--mint);background:#172522}
+#reader.solar-experiment #residuals button[aria-pressed="true"]>span:first-child{color:var(--mint);font-weight:bold}
+#reader.solar-experiment #residuals button:focus-visible{outline-offset:0}
+#reader.solar-experiment #residuals .resRow>span{white-space:nowrap}
+#reader.solar-experiment #fitDetail{margin:10px var(--inner) 0;line-height:1.7;font-size:15px;color:#ededed}
+#reader.solar-experiment #fitDetail .detailStep{font-size:16px;letter-spacing:.01em}
+#reader.solar-experiment #solar-cell-regression-fit-demo .foot{margin:5px var(--inner) 15px}
+#reader.solar-experiment #fitAnswer{margin:0;border-top:1px solid #303638;padding:13px var(--inner);display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:14px;line-height:1.75;font-size:16px}
+@container(max-width:540px){
+ #reader.solar-experiment #solar-cell-regression-fit figure{--inner:13px}
+ #reader.solar-experiment #solar-cell-regression-fit-demo{max-width:none}
+ #reader.solar-experiment #solar-cell-regression-fit .fitSliders{gap:16px}
+ #reader.solar-experiment #solar-cell-regression-fit .fitSliders label{font-size:14px}
+ #reader.solar-experiment #solar-cell-regression-fit .fitSliders b{font-family:Arial,sans-serif;font-size:14px}
+ #reader.solar-experiment #solar-cell-regression-fit .fitDerivation,#reader.solar-experiment #solar-cell-regression-fit .fold .fitDerivation{padding-left:10px;font-size:15px}
+ #reader.solar-experiment #missSum{font-size:14px;column-gap:9px;letter-spacing:-.015em}
+ #reader.solar-experiment #missSum small{font-size:13px}
+ #reader.solar-experiment #solar-cell-regression-fit .fitSum{font-size:15px;padding-block:10px}
+ #reader.solar-experiment #solar-cell-regression-fit .fitSum strong{font-size:19px}
+ #reader.solar-experiment #fitButtons{gap:5px;margin-bottom:11px}
+ #reader.solar-experiment #fitButtons button{font-size:13.5px;letter-spacing:-.025em;padding-inline:3px}
+ #reader.solar-experiment #residuals{padding-inline:8px}
+ #reader.solar-experiment #residuals .resRow{padding-inline:6px;font-size:14px}
+ #reader.solar-experiment #residuals .resHead{font-size:13px;min-height:34px}
+ #reader.solar-experiment #fitDetail,#reader.solar-experiment #fitDetail .detailStep,#reader.solar-experiment #fitAnswer{font-size:14px}
+ #reader.solar-experiment #fitDetail .detailStep{letter-spacing:-.01em}
+}
+@media(max-width:340px){
+ #reader.solar-experiment #solar-cell-regression-fit .fitEquation{font-size:15px}
+ #reader.solar-experiment #solar-cell-regression-fit figure{--inner:10px}
+ #reader.solar-experiment #residuals .resRow{font-size:13px;padding-inline:4px}
+ #reader.solar-experiment #solar-cell-regression-fit .fitSliders{gap:10px}
+ #reader.solar-experiment #solar-cell-regression-fit .fitSliders label,#reader.solar-experiment #solar-cell-regression-fit .fitSliders b{font-size:13px}
+}
+
+#reader.solar-experiment .katex{font-size:1.1em;line-height:1.25;letter-spacing:normal;word-spacing:normal;text-indent:0;font-variant-numeric:normal;white-space:nowrap}
+#reader.solar-experiment .katex *{box-sizing:content-box}
+#reader.solar-experiment .katex .hangul_fallback{font-family:Arial,sans-serif;font-size:.93em}
+#reader.solar-experiment .formula{margin:22px 0;padding:9px 2px;max-width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;line-height:1.55;font-size:clamp(17px,3.1cqw,22px)}
+#reader.solar-experiment .formula.steps{padding-left:16px;border-left:2px solid #454b50;font-size:clamp(16px,2.7cqw,19px)}
+#reader.solar-experiment .formula .katex-display{width:max-content;margin:0}
+#reader.solar-experiment .formula .katex-display>.katex{font-size:1em;text-align:left}
+#reader.solar-experiment .graphMath{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+#reader.solar-experiment .graphMath .katex{font-size:1em}
+#reader.solar-experiment .detailStep,#reader.solar-experiment #areaCalc{padding:10px 0;max-width:100%;overflow:auto}
+#reader.solar-experiment .detailStep .katex,#reader.solar-experiment #areaCalc .katex{font-size:1.1em}
+#reader.solar-experiment #missSum .katex{font-size:1em}
+#reader.solar-experiment button .katex{pointer-events:none}
+#reader.solar-experiment .fitSliders label>span>span:first-child{white-space:nowrap}
+#reader.solar-experiment .katex .katex-mathml{white-space:nowrap}
+@container(max-width:540px){
+ #reader.solar-experiment .formula.steps{padding-left:10px}
+ #reader.solar-experiment #missSum{column-gap:7px}
+ #reader.solar-experiment #missSum>span{overflow:auto;padding:2px 0}
+ #reader.solar-experiment #missSum .katex{font-size:13px}
+ #reader.solar-experiment #areaCalc .katex{font-size:15px}
+}
+
+#reader.solar-experiment .article-section .math-inline{display:inline;vertical-align:baseline;overflow:visible}
+#reader.solar-experiment .formula .article-equation{margin:0;padding:0;border:none;overflow:auto;background:transparent;font:inherit;padding-block:2px}

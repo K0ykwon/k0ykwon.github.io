@@ -1,3 +1,4 @@
+import solar, {en as solarEn} from './solar-cell-regression/index.js?v=20261224-solar';
 import waste, {en as wasteEn} from './ichs-ai-visual-guide/index.js?v=20261221-ichs-simple';
 import quantum1, {en as quantumEn1} from './quantum-computing-01/index.js?v=20261218-qubit';
 import quantum2, {en as quantumEn2} from './quantum-computing-02/index.js?v=20261219-quantum';
@@ -33,8 +34,9 @@ import {en as en6} from './boj-python-2392-polygon-partition/index.js?v=20261031
 import {en as en7} from './boj-python-1126-equal-towers/index.js?v=20261113-content-review';
 import {en as en8} from './boj-python-1799-bishops/index.js?v=20261113-content-review';
 import {en as en9} from './boj-python-9663-n-queens/index.js?v=20261031-content-folders';
-export const POSTS=[waste,quantum1,quantum2,quantum3,quantum4,quantum5,quantum6,reward1,reward2,reward3,reward4,pact,coast,geo,wsp,post0,post1,post2,post3,post4,post5,post6,post7,post8,post9];
+export const POSTS=[solar,waste,quantum1,quantum2,quantum3,quantum4,quantum5,quantum6,reward1,reward2,reward3,reward4,pact,coast,geo,wsp,post0,post1,post2,post3,post4,post5,post6,post7,post8,post9];
 export const ENGLISH_POSTS={
+ [solar.slug]:solarEn,
  [waste.slug]:wasteEn,
  [quantum1.slug]:quantumEn1,
  [quantum2.slug]:quantumEn2,
