@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-25-ai",
+      "category": "AI",
+      "date": "2026-12-25",
+      "title": "Hy4.1 flash의 메모리 비용과 반복형 언어 모델의 확률 평균"
+    },
+    {
+      "slug": "2026-12-25-dev",
+      "category": "DEV",
+      "date": "2026-12-25",
+      "title": "Pgpool-II 4.8.0의 복제본 읽기 라우팅과 쓰기 후 일관성"
+    },
+    {
+      "slug": "2026-12-25-qpu",
+      "category": "QPU",
+      "date": "2026-12-25",
+      "title": "컬러 코드에서 표면 코드로 논리 큐비트 옮기기"
+    },
+    {
       "slug": "2026-12-24-ai",
       "category": "AI",
       "date": "2026-12-24",
