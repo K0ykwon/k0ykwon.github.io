@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-26-ai",
+      "category": "AI",
+      "date": "2026-12-26",
+      "title": "MOBIUS-1의 구조화된 판단과 후보 순서 편향"
+    },
+    {
+      "slug": "2026-12-26-dev",
+      "category": "DEV",
+      "date": "2026-12-26",
+      "title": "Rust 1.101로 살펴보는 Cargo의 빌드 입력과 캐시"
+    },
+    {
+      "slug": "2026-12-26-qpu",
+      "category": "qpu",
+      "date": "2026-12-26",
+      "title": "광학 트랩에서 두 원자 전이의 주파수를 함께 안정시키기"
+    },
+    {
       "slug": "2026-12-25-ai",
       "category": "AI",
       "date": "2026-12-25",
