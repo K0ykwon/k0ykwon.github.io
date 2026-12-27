@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-27-ai",
+      "category": "AI",
+      "date": "2026-12-27",
+      "title": "TRELLIS.2 Turbo의 3D 생성 시간과 GLB 내보내기"
+    },
+    {
+      "slug": "2026-12-27-dev",
+      "category": "DEV",
+      "date": "2026-12-27",
+      "title": "Kubernetes 1.38의 파드별 PID 제한과 자원 예약의 차이"
+    },
+    {
+      "slug": "2026-12-27-qpu",
+      "category": "QPU",
+      "date": "2026-12-27",
+      "title": "100큐비트 GHZ 회로의 대기 시간 줄이기"
+    },
+    {
       "slug": "2026-12-26-ai",
       "category": "AI",
       "date": "2026-12-26",
