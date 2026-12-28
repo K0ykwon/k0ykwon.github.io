@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-28-ai",
+      "category": "AI",
+      "date": "2026-12-28",
+      "title": "LLM-jp-4.2 8B의 후학습과 강화학습 문항 선택"
+    },
+    {
+      "slug": "2026-12-28-dev",
+      "category": "DEV",
+      "date": "2026-12-28",
+      "title": "Bun 1.5의 Brotli 압축 성능과 웹 응답의 압축 수준 고르기"
+    },
+    {
+      "slug": "2026-12-28-qpu",
+      "category": "QPU",
+      "date": "2026-12-28",
+      "title": "저마늄 스핀 큐비트를 두 층에서 제어하기"
+    },
+    {
       "slug": "2026-12-27-ai",
       "category": "AI",
       "date": "2026-12-27",
