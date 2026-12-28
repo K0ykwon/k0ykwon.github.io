@@ -49,7 +49,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     const version=++archiveVersion;
     archive.setAttribute('aria-busy','true');
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261224-solar-headings'),loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261228-bilingual'),loadReaderStyles()]);
       archiveModule ??= library.preparePage('blog');
       const prepare = await archiveModule;
       if (version!==archiveVersion || lang!==html.lang) return;
@@ -84,8 +84,8 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
         'blog/training-flow.css?v=20261218-map2',
         'content/posts/quantum-computing-01/qubit.css?v=20261218-qubit',
         'blog/quantum.css?v=20261219-quantum',
-        'content/posts/ichs-ai-visual-guide/visuals.css?v=20261221-ichs-simple',
-        'content/posts/solar-cell-regression/visuals.css?v=20261224-solar'
+        'content/posts/ichs-ai-visual-guide/visuals.css?v=20261228-bilingual',
+        'content/posts/solar-cell-regression/visuals.css?v=20261228-bilingual'
       ];
       styleReady = Promise.all(styles.map(href => new Promise(resolve => {
         const link = document.createElement('link');
@@ -310,7 +310,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
       window.scrollTo(0,0);
     }
     try {
-      const [library] = await Promise.all([import('./reader.js?v=20261224-solar-headings'), loadReaderStyles()]);
+      const [library] = await Promise.all([import('./reader.js?v=20261228-bilingual'), loadReaderStyles()]);
       if (version !== readerVersion) return;
       const prepare = await library.preparePage(path);
       if (version !== readerVersion) return;

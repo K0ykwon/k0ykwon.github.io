@@ -1,6 +1,6 @@
-import metadata from './meta.js?v=20261221-ichs-simple';
+import metadata from './meta.js?v=20261228-bilingual';
 import ko from './ko.js?v=20261221-ichs-simple';
-import en from './en.js?v=20261221-ichs-simple';
+import en from './en.js?v=20261228-bilingual';
 const {sourceText,...fields}=ko;
 export {en};
 export default {...metadata,...fields,sources:metadata.sources.map((source,i)=>({...source,...sourceText[i]}))};

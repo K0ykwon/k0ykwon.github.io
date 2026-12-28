@@ -27,14 +27,14 @@ export async function preparePage(path) {
   }
 
   const [blog, {localizePost}, locale, training, qubit, waste, solar] = await Promise.all([
-    import('../blog/ui.js?v=20261224-solar-headings'),
-    import('../blog/localization.js?v=20261224-solar-headings'),
+    import('../blog/ui.js?v=20261228-bilingual'),
+    import('../blog/localization.js?v=20261228-bilingual'),
     import('../i18n.js?v=20261031-content-folders'),
     /^reward-model-0[1-3]$/.test(slug) ? import('../blog/training-flow.js?v=20261218-map2') : null,
     slug==='quantum-computing-01' ? import('../content/posts/quantum-computing-01/qubit.js?v=20261218-qubit') :
       /^quantum-computing-0[2-6]$/.test(slug) ? import(`../content/posts/${slug}/lab.js?v=20261219-quantum`) : null,
-    slug==='ichs-ai-visual-guide' ? import('../content/posts/ichs-ai-visual-guide/visuals.js?v=20261221-ichs-simple') : null,
-    slug==='solar-cell-regression' ? import('../content/posts/solar-cell-regression/visuals.js?v=20261224-solar') : null
+    slug==='ichs-ai-visual-guide' ? import('../content/posts/ichs-ai-visual-guide/visuals.js?v=20261228-bilingual') : null,
+    slug==='solar-cell-regression' ? import('../content/posts/solar-cell-regression/visuals.js?v=20261228-bilingual') : null
   ]);
   return (lang,options) => {
     if (lang !== locale.getLanguage()) locale.setLanguage(lang);
@@ -48,7 +48,7 @@ export async function preparePage(path) {
         const unmount = blog.activateBlog(content,post);
         const disposeQubit = qubit?.mountQubitFigures(content,lang,state?.qubits);
         const disposeTraining = training?.mountTraining(content,lang,state?.training);
-        const disposeSolar = solar?.mountSolarExperiment(content);
+        const disposeSolar = solar?.mountSolarExperiment(content,lang,state?.solar);
         const disposeWaste = waste?.mountWasteGuide(content,lang,state?.waste);
         if (section === 'research') {
           content.querySelector('.post-meta a[href="#blog"]')?.remove();
@@ -84,6 +84,9 @@ export function captureState(content) {
   return {
     qubits,
     waste:content.wasteExplorer?.getState(),
+    solar:content.solarExperiment?.getState(),
+    expanded:(content.solarExperiment || content.wasteExplorer)
+      ? [...content.querySelectorAll('.article-section details')].map(item=>item.open) : null,
     training:flow && {key:flow.training,current:flow.current,value:Number(flow.value)},
     anchor:anchor?.id, top:anchor?.getBoundingClientRect().top,
     comments:content.querySelector('.article-comments iframe')?.closest('.article-comments'),
@@ -99,6 +102,9 @@ function restoreControls(content,state) {
   const toc = content.querySelector('.article-toc');
   if (toc) toc.open = state?.tocOpen ?? content.clientWidth > 540;
   if (!state) return;
+  if (state.expanded) content.querySelectorAll('.article-section details').forEach((item,i) => {
+    if (state.expanded[i] != null) item.open = state.expanded[i];
+  });
   for (const [key, value] of [['evidenceField',state.evidence],['cctvStep',state.step]]) {
     if (value == null) continue;
     const selected = [...content.querySelectorAll('[data-research-demo] button')].find(el => el.dataset[key] === value);

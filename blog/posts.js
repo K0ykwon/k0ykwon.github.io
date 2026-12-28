@@ -1,1 +1,1 @@
-export {POSTS} from '../content/posts/index.js?v=20261224-solar-headings';
+export {POSTS} from '../content/posts/index.js?v=20261228-bilingual';

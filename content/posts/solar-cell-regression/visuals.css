@@ -205,3 +205,10 @@
 
 #reader.solar-experiment .article-section .math-inline{display:inline;vertical-align:baseline;overflow:visible}
 #reader.solar-experiment .formula .article-equation{margin:0;padding:0;border:none;overflow:auto;background:transparent;font:inherit;padding-block:2px}
+
+#reader.solar-experiment:lang(en) .walk button { white-space:normal; text-wrap:balance; }
+#reader.solar-experiment:lang(en) .fitSum { flex-wrap:wrap; gap:4px 12px; }
+@container(max-width:540px){
+ #reader.solar-experiment:lang(en) #missSum { grid-template-columns:minmax(0,1fr); }
+ #reader.solar-experiment:lang(en) .resHead > span { white-space:normal; line-height:1.3; }
+}

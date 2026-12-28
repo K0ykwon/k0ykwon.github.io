@@ -5,9 +5,8 @@ export default {
   "category": "Study Log",
   "subcategory": "Computer Vision",
   "localizedHeadings": true,
-  "contentLanguage": "ko",
   "published": "2026-12-20",
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "tags": [
     "Image Classification",
     "EfficientNet-B2",

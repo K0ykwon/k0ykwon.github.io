@@ -93,7 +93,7 @@
 .ichs-visual .compare-row .bar-fill{border-radius:3px}
 .ichs-visual .compare-row strong{text-align:right;font-variant-numeric:tabular-nums}
 .ichs-visual .block-flow{display:flex;flex-direction:column;gap:12px;position:relative;padding:0 75px 0 15px}
-.ichs-visual .block-flow:before{content:"입력 x";position:absolute;right:0;top:10px;bottom:10px;width:50px;border:1px dashed var(--muted);border-left:0;border-radius:0 12px 12px 0;font-size:11px;text-align:right;padding:100px 6px 0 0;color:var(--muted);pointer-events:none}
+.ichs-visual .block-flow:before{content:var(--input-label,"입력 x");position:absolute;right:0;top:10px;bottom:10px;width:50px;border:1px dashed var(--muted);border-left:0;border-radius:0 12px 12px 0;font-size:11px;text-align:right;padding:100px 6px 0 0;color:var(--muted);pointer-events:none}
 .ichs-visual .block-flow button{display:grid;grid-template-columns:35px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--paper);color:var(--ink);border-color:var(--line);padding:12px 14px;position:relative}
 .ichs-visual .block-flow button:after{content:"↓";position:absolute;bottom:-20px;left:50%;font-weight:400;color:var(--muted);z-index:1}
 .ichs-visual .block-flow button:last-child:after{display:none}
@@ -1070,3 +1070,12 @@
   .ichs-visual .basic-score-total { display:block; }
   .ichs-visual .basic-score-total strong { display:block; font-size:30px; }
 }
+
+.ichs-visual:lang(en) .block-flow{--input-label:"Input x"}
+/* Leave room for the longer English class names beside the probability bars. */
+.ichs-visual:lang(en) .mini-prob { grid-template-columns:5.8em minmax(0,1fr); }
+.ichs-visual:lang(en) .ex-prob-row { grid-template-columns:5.6em minmax(0,1fr) 4.2em; }
+.ichs-visual:lang(en) .soft-row { grid-template-columns:5.6em 2.5em minmax(0,1fr) 4.2em; }
+.ichs-visual:lang(en) .figure-top { flex-wrap:wrap; }
+.ichs-visual:lang(en) .figure-top h3 { min-width:0; }
+.ichs-visual:lang(en) .split-labels > * { min-width:0; overflow-wrap:anywhere; }

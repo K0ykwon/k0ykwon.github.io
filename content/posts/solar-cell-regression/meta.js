@@ -5,9 +5,8 @@ export default {
   "category": "Study Log",
   "subcategory": "Physics & Math",
   "localizedHeadings": true,
-  "contentLanguage": "ko",
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-28",
   "tags": [
     "Solar Cells",
     "Regression",

@@ -3,7 +3,9 @@ const maps = [[2, 1, 0, 3], [4, 0, 2, 1]];
 const combinations = [[1, .5], [.5, 1], [1, -1]];
 const number = value => String(Number(value.toFixed(3))).replace('-', '−');
 
-export function mountBasics(root, saved = {}, signal) {
+export function mountBasics(root, saved = {}, signal, lang) {
+  const ko = lang === 'ko';
+  const tr = (korean, english) => ko ? korean : english;
   const state = {
     position: saved.position ?? 0,
     combination: saved.combination ?? 0,
@@ -25,16 +27,16 @@ export function mountBasics(root, saved = {}, signal) {
       const value = all[map][index];
       button.textContent = number(value);
       button.setAttribute('aria-pressed', String(index === state.position));
-      button.setAttribute('aria-label', `${['첫 지도 A', '둘째 지도 B', '새 지도'][map]}, ${Math.floor(index / 2) + 1}행 ${index % 2 + 1}열, 값 ${number(value)}`);
+      button.setAttribute('aria-label', (ko ? `${['첫 지도 A', '둘째 지도 B', '새 지도'][map]}, ${Math.floor(index / 2) + 1}행 ${index % 2 + 1}열, 값 ${number(value)}` : `${['Map A', 'Map B', 'New map'][map]}, row ${Math.floor(index / 2) + 1}, column ${index % 2 + 1}, value ${number(value)}`));
       button.dataset.sign = value < 0 ? 'negative' : value > 0 ? 'positive' : 'zero';
     }
     mix.querySelectorAll('[data-mix-combination]').forEach(button => {
       button.setAttribute('aria-pressed', String(Number(button.dataset.mixCombination) === state.combination));
     });
     const i = state.position;
-    find('mix-position').textContent = `${Math.floor(i / 2) + 1}행 ${i % 2 + 1}열의 계산`;
+    find('mix-position').textContent = (ko ? `${Math.floor(i / 2) + 1}행 ${i % 2 + 1}열의 계산` : `Row ${Math.floor(i / 2) + 1}, column ${i % 2 + 1}`);
     find('mix-formula').innerHTML = `<span class="basic-a">${number(maps[0][i])} × ${number(wa)}</span><span>+</span><span class="basic-b">${number(maps[1][i])} × ${wb < 0 ? '(' + number(wb) + ')' : number(wb)}</span><span>=</span><strong>${number(output[i])}</strong>`;
-    find('mix-products').textContent = `곱한 결과 ${number(maps[0][i] * wa)}와 ${number(maps[1][i] * wb)}를 더하면 ${number(output[i])}입니다.`;
+    find('mix-products').textContent = (ko ? `곱한 결과 ${number(maps[0][i] * wa)}와 ${number(maps[1][i] * wb)}를 더하면 ${number(output[i])}입니다.` : `The products are ${number(maps[0][i] * wa)} and ${number(maps[1][i] * wb)}. Their sum is ${number(output[i])}.`);
     find('mix-a-weight').textContent = `× ${number(wa)}`;
     find('mix-b-weight').textContent = `× ${number(wb)}`;
   }
@@ -58,10 +60,10 @@ export function mountBasics(root, saved = {}, signal) {
       find(`score-${name}-card`).dataset.winner = String(values[index] > values[1 - index]);
     }
     const equal = paper === plastic;
-    const winner = paper > plastic ? '종이' : '플라스틱';
+    const winner = paper > plastic ? tr('종이', 'Paper') : tr('플라스틱', 'Plastic');
     find('score-decision').textContent = equal
-      ? `두 점수가 ${number(paper)}로 같습니다. 이 예시는 어느 쪽도 선택하지 않습니다.`
-      : `${winner}를 고릅니다. ${number(Math.max(...values))}점이 ${number(Math.min(...values))}점보다 높기 때문입니다.`;
+      ? (ko ? `두 점수가 ${number(paper)}로 같습니다. 이 예시는 어느 쪽도 선택하지 않습니다.` : `Both scores are ${number(paper)}. This example leaves ties undecided.`)
+      : (ko ? `${winner}${paper > plastic ? '를' : '을'} 고릅니다. ${number(Math.max(...values))}점이 ${number(Math.min(...values))}점보다 높기 때문입니다.` : `${winner} wins with ${number(Math.max(...values))} points to ${number(Math.min(...values))}.`);
     // Stable two-class softmax; the displayed percentages always sum to 100.0%.
     const max = Math.max(...values);
     const exps = values.map(value => Math.exp(value - max));
@@ -72,8 +74,8 @@ export function mountBasics(root, saved = {}, signal) {
       find(`score-${name}-bar`).style.width = percentages[index] + '%';
     }
     find('score-probability-note').textContent = equal
-      ? '점수가 같으면 확률도 50%씩입니다.'
-      : `확률로 바꿔도 ${winner}가 더 높습니다. 이 비율은 설명용 계산의 결과입니다.`;
+      ? tr('점수가 같으면 확률도 50%씩입니다.', 'Tied scores give each class a probability of 50%.')
+      : (ko ? `확률로 바꿔도 ${winner}${paper > plastic ? '가' : '이'} 더 높습니다. 이 비율은 설명용 계산의 결과입니다.` : `${winner} still has the higher probability. These percentages come from the example calculation.`);
   }
 
   mix.addEventListener('click', event => {
