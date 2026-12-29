@@ -53,7 +53,13 @@ test('Research details and demos, About, projects and interactions use public so
     assert.ok(contentFor(slug+'-demo').length>0)
   }
   assert.match(byId.get('about').text,/Subtle perturbations/)
+  assert.match(contentFor('about'),/Technical Skills/)
+  assert.match(contentFor('about'),/기술 스택/)
+  assert.doesNotMatch(contentFor('about'),/SamoAI-InstagramTracker/)
   assert.match(contentFor('profile'),/Yonsei Medisys Lab/)
+  assert.match(contentFor('profile'),/SamoAI-InstagramTracker/)
+  assert.match(contentFor('profile'),/연구 경력/)
+  assert.match(contentFor('profile'),/실무 경력/)
   assert.match(byId.get('awards').text,/\.pdf/)
   assert.match(byId.get('software').text,/MINEY/)
   assert.match(byId.get('contact').text,/@yonsei\.ac\.kr/)

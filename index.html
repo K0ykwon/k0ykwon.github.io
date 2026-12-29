@@ -30,7 +30,7 @@
   </script>
   <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg?v=20261215-sway" fetchpriority="high">
   <link rel="stylesheet" href="portfolio/portfolio.css?v=20261218-ink">
-  <link rel="stylesheet" href="portfolio/about.css?v=20261218-portrait">
+  <link rel="stylesheet" href="portfolio/about.css?v=20261229-bio">
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
   <link rel="stylesheet" href="portfolio/review-sketches.css?v=polish">
@@ -105,7 +105,7 @@
     </nav>
     <main class="ykr-content" aria-hidden="true" inert>
       <section class="ykr-page" id="ykr-panel-about" aria-labelledby="ykr-about-title" hidden>
-        <h1 id="ykr-about-title" class="ykr-title-art ykr-title-about"><span class="ykr-a11y">About</span></h1>
+        <h1 id="ykr-about-title" class="ykr-title-art ykr-title-about"><span class="ykr-a11y" data-ko="소개">About</span></h1>
         <div class="ykr-body about-overview" data-content-localized>
           <div class="ykr-about-intro">
             <div class="about-identity">
@@ -120,8 +120,42 @@
                 <p class="about-identity-role" data-ko="AI·ML 연구 및 소프트웨어 개발">AI / ML research &amp; software development</p>
               </div>
             </div>
-            <p data-ko="정보를 얼마나 줄여도 중요한 단서가 남을까요? 초분광 영상 압축부터 양자 최적화까지, 이 질문을 작은 실험과 직접 조작할 수 있는 소프트웨어로 탐구합니다.">How much information can we leave out and still keep what matters? I explore that question through experiments in image compression and quantum optimization, and build tools that let others try the ideas.</p>
+            <p data-ko="연세대학교 인공지능학과 학부생으로, 현재 대한민국 해군에서 인공지능개발병으로 복무하며 응용 AI를 연구하고 소프트웨어를 개발합니다. 입대 전에는 연세대학교 Medisys Lab에서 연구 인턴으로 저선량 CT 영상의 품질 평가를 연구했습니다.">I’m an undergraduate studying Artificial Intelligence at Yonsei University. I currently serve as an AI specialist in the Republic of Korea Navy, where I work on applied AI research and software development. Previously, I studied low-dose CT image quality as a research intern at Yonsei’s Medisys Lab.</p>
+            <p data-ko="제 연구 분야는 표현 학습, 효율적인 머신러닝, 양자 최적화입니다. 계산 과정에서 정보가 어떻게 표현되고 변환되는지 살펴보고, 다음 단계에 필요한 정보를 보존하면서 계산량을 줄이는 방법을 연구합니다.">My research interests include representation learning, efficient machine learning, and quantum optimization. I study how algorithms represent and transform information, and how to reduce computation while preserving what the next step needs.</p>
+            <p data-ko="초분광 영상 연구에서는 대역폭이 제한될 때 어느 영역을 먼저 전송할지, 양자 최적화 연구인 PACT에서는 회로를 재시작할 때 어떤 위상 정보를 보존할지 탐구했습니다. 최근에는 대규모 언어 모델에서 의사결정과 텍스트 생성을 분리할 수 있는지 살펴보고 있습니다.">In hyperspectral imaging, I study which regions to transmit first when bandwidth is limited. In PACT, I explore which phase information to preserve when restarting a quantum circuit. I’m also investigating whether we can separate decision-making from text generation in large language models.</p>
+            <p data-ko="AI 교육 스타트업 Root Education을 공동 창업했으며, 풀스택 개발과 모델 배포를 경험했습니다. PyTorch 모델의 실행 과정을 추적하고 구조를 편집할 수 있는 도구인 P2I도 개발했습니다.">I co-founded Root Education, an AI education startup. My software work spans full-stack development and model deployment. I also built P2I, a tool for tracing and editing PyTorch models.</p>
           </div>
+          <div class="about-profiles" role="group" aria-labelledby="about-profiles-label">
+            <span id="about-profiles-label" class="ykr-a11y" data-ko="이메일과 프로필">Email and profiles</span>
+            <a class="cursor-interaction" href="mailto:yko081524@yonsei.ac.kr" data-ko="이메일">Email</a>
+            <a class="cursor-interaction" href="https://github.com/K0ykwon" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="cursor-interaction" href="https://www.linkedin.com/in/youngkwon-ko-355984390/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a class="cursor-interaction" href="https://orcid.org/0009-0002-2721-1329" target="_blank" rel="noopener noreferrer">ORCID</a>
+          </div>
+          <section id="about-news" class="about-block" aria-labelledby="about-news-title">
+            <h2 id="about-news-title" data-ko="최근 소식">News</h2>
+            <ul class="about-records">
+              <li class="about-record">
+                <time class="about-date" datetime="2026-12" data-ko="2026.12">Dec 2026</time>
+                <div><span data-ko="양자 컴퓨팅 연구 노트 두 편을 공개했습니다.">I shared two research notes on quantum computing.</span> <span class="about-notes"><a href="#research/pact">PACT</a> · <a href="#research/coast">COAST</a></span></div>
+              </li>
+              <li class="about-record">
+                <time class="about-date" datetime="2026-06" data-ko="2026.06">Jun 2026</time>
+                <div><span data-ko="초분광 영상 전송에 관한 공동 연구 논문이 Marine Science &amp; Technology에 게재됐습니다.">Our paper on hyperspectral image transmission appeared in Marine Science &amp; Technology.</span> <a href="#research/mission-aware-hyperspectral" data-ko="논문 보기">Read paper</a></div>
+              </li>
+              <li class="about-record">
+                <time class="about-date" datetime="2026">2026</time>
+                <div data-ko="해군·해병대 인공지능 경진대회에서 1위를 차지했습니다.">I placed first in the Navy &amp; Marine Corps Artificial Intelligence Competition.</div>
+              </li>
+            </ul>
+          </section>
+          <section class="about-block ykr-interest" aria-labelledby="about-interests">
+            <h2 id="about-interests" data-ko="연구 관심사">Research Interests</h2>
+            <a href="#research/mission-aware-hyperspectral"><span data-ko="컴퓨터 비전">Computer vision</span><strong data-ko="초분광 영상 압축">Hyperspectral compression</strong></a>
+            <a href="#blog/calm-continuous-autoregressive-language-models"><span data-ko="표현 학습">Representation learning</span><strong data-ko="CALM의 연속 표현">Continuous representations in CALM</strong></a>
+            <a href="#software"><span data-ko="효율적인 머신러닝">Efficient machine learning</span><strong data-ko="P2I 모델 구조 지도">P2I architecture map</strong></a>
+            <a href="#research/pact"><span data-ko="양자 최적화">Quantum optimization</span><strong data-ko="PACT와 양자 재시작">Quantum restarts in PACT</strong></a>
+          </section>
           <section class="about-block" aria-labelledby="about-education-title">
             <h2 id="about-education-title" data-ko="학력">Education</h2>
             <ul class="about-records">
@@ -136,7 +170,7 @@
             </ul>
           </section>
           <section id="about-experience" class="about-block" aria-labelledby="about-experience-title">
-            <h2 id="about-experience-title" data-ko="경력">Experience</h2>
+            <h2 id="about-experience-title" data-ko="연구 경력">Research Experience</h2>
             <ol class="about-records">
               <li class="about-record" id="about-rok-navy">
                 <p class="about-date" data-ko="2025.12 – 현재">Dec 2025 – Present</p>
@@ -145,9 +179,23 @@
                   <p class="about-role" data-ko="인공지능개발병">Artificial Intelligence Specialist</p>
                   <p class="about-description" data-ko="AI 개발병으로 응용 AI를 연구·개발하고 있습니다. 오토인코더 압축과 스펙트럼 패치 우선순위 선정을 이용한 임무 기반 초분광 영상 전송 프레임워크를 개발했습니다.">Applied AI research and development as an AI-specialized enlisted service member, including a mission-aware hyperspectral image transmission framework using autoencoder compression and spectral patch prioritization.</p>
                   <p class="about-description" data-ko="국방과학연구소(ADD)와 협력해 초분광 위성 시스템 관련 기술 연구와 논의에 참여하고 있습니다.">Participating in technical research and discussions on hyperspectral satellite systems in collaboration with the Agency for Defense Development (ADD).</p>
-                  <p class="about-description" data-ko="전역 예정: 2027년 8월.">Expected service completion: August 2027.</p>
+                  <p class="about-description" data-ko="2027년 8월 전역 예정입니다.">I expect to complete my service in August 2027.</p>
                 </div>
               </li>
+              <li class="about-record" id="about-yonsei-medisys-lab">
+                <p class="about-date" data-ko="2025.01 – 2025.06">Jan – Jun 2025</p>
+                <div class="about-record-body">
+                  <h3 data-ko="연세대학교 Medisys Lab">Yonsei Medisys Lab</h3>
+                  <p class="about-role" data-ko="연구 인턴">Research Intern</p>
+                  <p class="about-description" data-ko="MOS 품질 주석이 있는 CT 이미지 11,200장으로 저선량 CT 영상 품질 평가를 연구하고, EfficientNet, ViT, TinyViT, ManiQA를 학습·평가했습니다.">Researched low-dose CT image quality assessment with 11,200 MOS-annotated images, training and evaluating EfficientNet, ViT, TinyViT, and ManiQA.</p>
+                  <p class="about-description" data-ko="영상 품질 평가 모델을 보상 신호로 사용하는 CT 잡음 제거 미세조정 방법을 연구했습니다.">Investigated CT denoising fine-tuning with an image quality assessment model as a reward signal.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section id="about-professional" class="about-block" aria-labelledby="about-professional-title">
+            <h2 id="about-professional-title" data-ko="실무 경력">Professional Experience</h2>
+            <ol class="about-records">
               <li class="about-record" id="about-root-education">
                 <p class="about-date" data-ko="2025.09 – 2025.12">Sep – Dec 2025</p>
                 <div class="about-record-body">
@@ -166,15 +214,6 @@
                   <p class="about-description" data-ko="SamoAI 엔진과 CLI 기반 에이전트 채팅 인터페이스 유지보수에 참여했습니다.">Contributed to maintenance of the SamoAI engine and its CLI-based agent chat interface.</p>
                 </div>
               </li>
-              <li class="about-record" id="about-yonsei-medisys-lab">
-                <p class="about-date" data-ko="2025.01 – 2025.06">Jan – Jun 2025</p>
-                <div class="about-record-body">
-                  <h3 data-ko="연세대학교 Medisys Lab">Yonsei Medisys Lab</h3>
-                  <p class="about-role" data-ko="연구 인턴">Research Intern</p>
-                  <p class="about-description" data-ko="MOS 품질 주석이 있는 CT 이미지 11,200장으로 저선량 CT 영상 품질 평가를 연구하고, EfficientNet, ViT, TinyViT, ManiQA를 학습·평가했습니다.">Researched low-dose CT image quality assessment with 11,200 MOS-annotated images, training and evaluating EfficientNet, ViT, TinyViT, and ManiQA.</p>
-                  <p class="about-description" data-ko="영상 품질 평가 모델을 보상 신호로 사용하는 CT 잡음 제거 미세조정 방법을 연구했습니다.">Investigated CT denoising fine-tuning with an image quality assessment model as a reward signal.</p>
-                </div>
-              </li>
               <li class="about-record" id="about-creaiit">
                 <p class="about-date" data-ko="2024.09 – 2025.12">Sep 2024 – Dec 2025</p>
                 <div class="about-record-body">
@@ -187,7 +226,7 @@
             </ol>
           </section>
           <section id="about-awards" class="about-block" aria-labelledby="about-awards-title">
-            <h2 id="about-awards-title" data-ko="수상">Awards</h2>
+            <h2 id="about-awards-title" data-ko="수상 경력">Honors &amp; Awards</h2>
             <ol class="about-records">
               <li class="about-record" id="about-navy-marine-ai-2026">
                 <p class="about-date">2026</p>
@@ -205,31 +244,14 @@
               </li>
             </ol>
           </section>
-          <section class="about-block ykr-interest" aria-labelledby="about-interests">
-            <h2 id="about-interests" data-ko="연구 분야와 관련 작업">Research interests &amp; related work</h2>
-            <a href="#research/mission-aware-hyperspectral"><span data-ko="컴퓨터 비전">Computer vision</span><strong data-ko="초분광 영상 압축">Hyperspectral compression</strong></a>
-            <a href="#blog/calm-continuous-autoregressive-language-models"><span data-ko="표현 학습">Representation learning</span><strong data-ko="연속 표현과 CALM">Continuous representations in CALM</strong></a>
-            <a href="#software"><span data-ko="효율적인 AI">Efficient AI</span><strong data-ko="P2I 모델 구조 지도">P2I architecture map</strong></a>
-            <a href="#research/pact"><span data-ko="양자 최적화">Quantum optimization</span><strong data-ko="PACT와 양자 재시작">Quantum restarts in PACT</strong></a>
-          </section>
-          <section class="about-block" aria-labelledby="about-implementation-title">
-            <h2 id="about-implementation-title" data-ko="연구와 구현">Research &amp; implementation</h2>
-            <p class="about-method" data-ko="Python과 PyTorch로 모델을 실험하고, 모델 탐색과 문서 처리를 위한 웹 인터페이스를 만듭니다.">I use Python and PyTorch for model experiments and build web interfaces for exploring models and working with documents.</p>
-          </section>
           <section class="about-block" aria-labelledby="about-skills-title">
-            <h2 id="about-skills-title" data-ko="사용 도구">Languages &amp; tools</h2>
+            <h2 id="about-skills-title" data-ko="기술 스택">Technical Skills</h2>
             <dl class="about-skills">
               <div><dt data-ko="프로그래밍">Programming</dt><dd>Python, TypeScript, C++, JavaScript</dd></div>
               <div><dt data-ko="머신러닝">Machine learning</dt><dd>PyTorch, TensorFlow, OpenCV</dd></div>
               <div><dt data-ko="개발">Development</dt><dd>React, Next.js, Git, Linux</dd></div>
             </dl>
           </section>
-          <div class="about-profiles" role="group" aria-label="Personal profiles">
-            <a class="cursor-interaction" href="mailto:yko081524@yonsei.ac.kr" data-ko="이메일">Email</a>
-            <a class="cursor-interaction" href="https://github.com/K0ykwon" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a class="cursor-interaction" href="https://www.linkedin.com/in/youngkwon-ko-355984390/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a class="cursor-interaction" href="https://orcid.org/0009-0002-2721-1329" target="_blank" rel="noopener noreferrer">ORCID</a>
-          </div>
           <div class="ykr-action-row about-actions"><a class="ykr-red cursor-interaction" href="assets/cv/youngkwon-ko-cv.pdf" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF</a><button type="button" class="ykr-text-button cursor-interaction" data-go="contact" data-ko="연락하기">Get in touch</button></div>
         </div>
       </section>

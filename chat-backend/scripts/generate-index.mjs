@@ -96,15 +96,19 @@ export async function generateIndex(){
   // The active About page is all in index.html, including its Korean labels.
   const about=panels.about
   const block=id=>about.match(new RegExp('<section[^>]* id="'+id+'"[^>]*>([\\s\\S]*?)</section>'))?.[1]
-  const experience=block('about-experience'), awards=block('about-awards')
-  if(!experience||!awards)throw Error('Missing About records')
-  const profile=about.replace(experience,'').replace(awards,'').split('<div class="about-profiles"')[0]
+  const research=block('about-experience'), professional=block('about-professional'), awards=block('about-awards')
+  if(!research||!professional||!awards)throw Error('Missing About records')
+  const experience=research+'\n'+professional
+  const profile=about.replace(research,'').replace(professional,'').replace(awards,'')
+    .split('<div class="ykr-action-row about-actions"')[0]
+    .replace(/<div class="about-profiles"[^>]*>[^]*?<\/div>/,'')
     .replace(/<button\b[^>]*>[^]*?<\/button>/g,'')
   const cv=about.split('about-actions">')[1]||''
-  record('about','About Youngkwon Ko','#about',join(plain(profile),'고영권',actors.about,
+  const aboutText=join(plain(profile),'고영권',actors.about,
     'Tap a mascot, drag or touch and hold it, or press Shift + Enter, use arrow keys, then Enter to drop it.',
-    Object.keys(voices).length+' mascots and '+duets.length+' two-character exchanges.'))
-  passages('about',[['소개',translations(profile)]])
+    Object.keys(voices).length+' mascots and '+duets.length+' two-character exchanges.')
+  record('about','About Youngkwon Ko','#about',aboutText)
+  passages('about',[['소개',translations(profile)],['About',aboutText]])
   record('profile','Research & professional experience','#about/profile',plain(experience))
   passages('profile',[['경력',translations(experience)],['Experience',plain(experience)]])
   record('awards','Awards, honors & CV','#about/profile',join(plain(awards),translations(awards),plain(cv),links(cv)))
