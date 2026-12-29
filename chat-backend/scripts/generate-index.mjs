@@ -113,7 +113,8 @@ export async function generateIndex(){
   passages('profile',[['경력',translations(experience)],['Experience',plain(experience)]])
   record('awards','Awards, honors & CV','#about/profile',join(plain(awards),translations(awards),plain(cv),links(cv)))
   for(const id of ['contact','software']){
-    const body=panels[id].replace(/<button\b[^>]*>[^]*?<\/button>/g,'').replace(/>Open P2I map<\/a>/g,'></a>')
+    const body=panels[id].replace(/<button\b[^>]*>[^]*?<\/button>/g,'')
+      .replace(/<div[^>]*class="[^"]*software-preview[^"]*"[^>]*>[^]*?<\/div>/g,'')
     record(id,id==='contact'?'Contact':'Software projects','#'+id,join(plain(body),links(body),actors[id]))
     passages(id,[[id,translations(body)]])
   }
@@ -121,9 +122,10 @@ export async function generateIndex(){
   const graph=JSON.parse(read('apps/p2imap/catalog.json'))
   const {nodes,edges}=branchOf(graph)
   const lookup=new Map(graph.nodes.map(n=>[n.id,n]))
+  const p2i=panels.software.match(/<article[^>]*data-project="p2i"[^>]*>([^]*?)<\/article>/)?.[1]
+  if(!p2i)throw Error('Missing P2I project')
   record('p2i','P2I · Architecture Atlas',origin+'apps/p2imap/',join(
-    plain(panels.software.split('<div class="ykr-p2i-image"')[0]),
-    links(panels.software.split('<a class="ykr-project-row')[0]),
+    plain(p2i.split('</header>')[0]),links(p2i),
     'Software preview: drag a node or use arrow keys to move it. Select a model to open the full map.',
     nodes.map(n=>n.full+' ('+n.year+')'),edges.map(e=>e.child.label+' extends '+e.parent.label)))
   passages('p2i',graph.nodes.filter(n=>n.kind==='model').map(n=>{

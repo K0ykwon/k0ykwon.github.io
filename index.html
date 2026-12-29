@@ -29,10 +29,11 @@
     setTimeout(() => classes.remove('section-entry','home-entry'), 2200);
   </script>
   <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg?v=20261215-sway" fetchpriority="high">
-  <link rel="stylesheet" href="portfolio/portfolio.css?v=20261218-ink">
+  <link rel="stylesheet" href="portfolio/portfolio.css?v=20261229-gallery">
   <link rel="stylesheet" href="portfolio/about.css?v=20261229-bio">
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
+  <link rel="stylesheet" href="portfolio/software-previews.css?v=20261229">
   <link rel="stylesheet" href="portfolio/review-sketches.css?v=polish">
   <script type="importmap">
     {"imports":{"./i18n.js?v=20261031-content-folders":"./i18n.js?v=20261218-reward"}}
@@ -42,6 +43,7 @@
   <script type="module" src="portfolio/portrait-toggle.js?v=20261218-portrait"></script>
   <script type="module" src="portfolio/characters/index.js?v=20261218-ink"></script>
   <script type="module" src="portfolio/atlas-preview.js?v=polish"></script>
+  <script type="module" src="portfolio/software-previews.js?v=20261229"></script>
   <script type="module" src="portfolio/review-sketches.js?v=polish"></script>
   <link rel="stylesheet" href="home-guide.css?v=20261218-random">
   <link rel="stylesheet" href="markdown.css">
@@ -270,14 +272,56 @@
         </div>
       </section>
       <section class="ykr-page" id="ykr-panel-software" aria-labelledby="ykr-software-title" hidden>
-        <h1 id="ykr-software-title" class="ykr-title-art ykr-title-software"><span class="ykr-a11y">Software</span></h1>
-        <div class="ykr-body" data-content-localized>
-          <div class="ykr-feature-head"><div><p class="ykr-eyebrow">Python / PyTorch</p><h2 class="ykr-project-name">P2I</h2></div><p data-ko="PyTorch 모델의 실행을 추적하고 구조를 살펴보거나 편집할 수 있습니다.">Trace, inspect, and edit<br>PyTorch architectures.</p></div>
-          <div class="ykr-p2i-image" data-atlas-preview><a href="apps/p2imap/" target="_blank" rel="noopener noreferrer" data-ko="P2I 지도 열기">Open P2I map</a></div>
-          <div class="ykr-action-row"><a class="ykr-red cursor-interaction" href="apps/p2imap/" target="_blank" rel="noopener noreferrer" data-ko="P2I 지도 열기">Open P2I map</a><a class="cursor-interaction" href="https://github.com/PtwoI/p2i-core" target="_blank" rel="noopener noreferrer" data-ko="저장소">Repository</a></div>
-          <a class="ykr-project-row cursor-interaction" href="apps/newsletter/"><strong data-ko="기술의 다음 질문">Technology Newsletter</strong><span data-ko="개발·AI·양자컴퓨팅 소식과 논문을 한국어로 읽는 아카이브">A Korean-language archive on software development, AI, and quantum computing.</span></a>
-          <a class="ykr-project-row cursor-interaction" href="https://github.com/K0ykwon/MINEY" target="_blank" rel="noopener noreferrer"><strong>MINEY</strong><span data-ko="법률 문서 분석과 판례 검색">Legal document analysis and case retrieval.</span></a>
-          <a class="ykr-project-row cursor-interaction" href="https://github.com/K0ykwon/AI-Document-Assistant" target="_blank" rel="noopener noreferrer"><strong>AI Document Assistant</strong><span data-ko="문서 처리, 검색, 질의응답">Document processing, retrieval, and question answering.</span></a>
+        <h1 id="ykr-software-title" class="ykr-title-art ykr-title-software"><span class="ykr-a11y" data-ko="소프트웨어">Software</span></h1>
+        <div class="ykr-body software-grid" data-content-localized>
+          <article class="software-project" data-project="p2i" aria-labelledby="project-p2i">
+            <header>
+              <p class="ykr-eyebrow" data-ko="01 / 모델 시각화">01 / Model visualization</p>
+              <h2 id="project-p2i">P2I</h2>
+              <p data-ko="PyTorch 모델의 실행을 추적하고 구조를 살펴보거나 편집합니다.">Trace, inspect, and edit PyTorch model architectures.</p>
+            </header>
+            <div class="ykr-p2i-image software-preview" data-atlas-preview><a href="apps/p2imap/" target="_blank" rel="noopener noreferrer" data-ko="P2I 지도 열기">Open P2I map</a></div>
+            <div class="ykr-action-row">
+              <a class="ykr-red cursor-interaction" href="apps/p2imap/" target="_blank" rel="noopener noreferrer" data-ko="P2I 지도 열기">Open P2I map</a>
+              <a href="https://github.com/PtwoI/p2i-core" target="_blank" rel="noopener noreferrer" data-ko="저장소">Repository</a>
+            </div>
+          </article>
+          <article class="software-project" data-project="newsletter" aria-labelledby="project-newsletter">
+            <header>
+              <p class="ykr-eyebrow" data-ko="02 / 기술 아카이브">02 / Reading archive</p>
+              <h2 id="project-newsletter" data-ko="기술의 다음 질문">Technology Newsletter</h2>
+              <p data-ko="개발, AI, 양자컴퓨팅 분야의 소식과 논문을 한국어로 읽을 수 있습니다.">Browse Korean articles on software development, AI, and quantum computing.</p>
+            </header>
+            <div class="software-preview" data-preview="newsletter">
+              <a class="preview-fallback" href="apps/newsletter/" data-ko="뉴스레터 읽기">Read the newsletter</a>
+            </div>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="apps/newsletter/" data-ko="전체 글 보기">Browse archive</a>
+            </div>
+          </article>
+          <article class="software-project" data-project="miney" aria-labelledby="project-miney">
+            <header>
+              <p class="ykr-eyebrow" data-ko="03 / 법률 문서 분석">03 / Legal documents</p>
+              <h2 id="project-miney">MINEY</h2>
+              <p data-ko="임대차계약서의 주요 조항을 분석하고 관련 판례를 검색합니다.">Review rental agreements, inspect clauses, and find related court decisions.</p>
+            </header>
+            <div class="software-preview" data-preview="miney"></div>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="https://github.com/K0ykwon/MINEY" target="_blank" rel="noopener noreferrer" data-ko="저장소 보기">View repository</a>
+            </div>
+          </article>
+          <article class="software-project" data-project="assistant" aria-labelledby="project-assistant">
+            <header>
+              <p class="ykr-eyebrow" data-ko="04 / 문서 질의응답">04 / Document Q&amp;A</p>
+              <h2 id="project-assistant">AI Document Assistant</h2>
+              <p data-ko="PDF를 요약하고 관련 문서를 검색하며 본문에서 답의 근거를 찾습니다.">Summarize PDFs, find related documents, and answer questions using the source text.</p>
+            </header>
+            <div class="software-preview" data-preview="assistant"></div>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="https://github.com/K0ykwon/AI-Document-Assistant" target="_blank" rel="noopener noreferrer" data-ko="저장소 보기">View repository</a>
+              <a href="#research/mission-aware-hyperspectral" data-ko="예시 논문 보기">Source paper</a>
+            </div>
+          </article>
         </div>
       </section>
       <section class="ykr-page" id="ykr-panel-writing" aria-labelledby="ykr-writing-title" hidden>
