@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-29-ai",
+      "category": "AI",
+      "date": "2026-12-29",
+      "title": "Vercel Auto Routing과 대화 캐시 비용"
+    },
+    {
+      "slug": "2026-12-29-dev",
+      "category": "DEV",
+      "date": "2026-12-29",
+      "title": "pnpm 12.31의 워크스페이스 필터와 잠금 파일 설치"
+    },
+    {
+      "slug": "2026-12-29-qpu",
+      "category": "QPU",
+      "date": "2026-12-29",
+      "title": "플럭소늄 큐비트 6개로 격자 모형의 끈 끊김 측정하기"
+    },
+    {
       "slug": "2026-12-28-ai",
       "category": "AI",
       "date": "2026-12-28",
