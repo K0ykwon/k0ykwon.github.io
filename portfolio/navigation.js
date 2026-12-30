@@ -26,6 +26,9 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
   const textNodes = [...root.querySelectorAll('[data-ko]')].map(node => ({
     node, en:node.innerHTML, ko:node.dataset.ko
   }));
+  const localizedLinks = [...root.querySelectorAll('a[data-ko-href]')].map(node => ({
+    node, en:node.href, ko:node.dataset.koHref
+  }));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const homeTitle = document.title;
   const focus = item => item?.focus({preventScroll:true});
@@ -479,6 +482,7 @@ import {routeFor, sectionFor, askedPage} from './routes.js?v=20261218-ask';
     menu.setAttribute('aria-label', korean ? '포트폴리오 메뉴' : 'Portfolio sections');
     home.textContent = korean ? '홈' : 'HOME';
     home.setAttribute('aria-label', viewName('home'));
+    localizedLinks.forEach(({node,en,ko}) => { node.href = korean ? ko : en; });
     textNodes.forEach(({node,en,ko}) => {
       if (!korean) { node.innerHTML = en; return; }
       node.replaceChildren();
