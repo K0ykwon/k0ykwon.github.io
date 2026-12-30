@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-30-ai",
+      "category": "AI",
+      "date": "2026-12-30",
+      "title": "MiniCPM-o 5.5와 실시간 음성 대화의 중단 지연"
+    },
+    {
+      "slug": "2026-12-30-dev",
+      "category": "DEV",
+      "date": "2026-12-30",
+      "title": "Redis 8.12의 Roaring 비트맵: 희소한 ID와 집합 연산"
+    },
+    {
+      "slug": "2026-12-30-qpu",
+      "category": "QPU",
+      "date": "2026-12-30",
+      "title": "트랜스몬으로 두 초전도 공동에 CZ 걸기"
+    },
+    {
       "slug": "2026-12-29-ai",
       "category": "AI",
       "date": "2026-12-29",
