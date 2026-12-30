@@ -29,7 +29,7 @@
     setTimeout(() => classes.remove('section-entry','home-entry'), 2200);
   </script>
   <link rel="preload" as="image" type="image/svg+xml" href="portfolio/art/home.svg?v=20261215-sway" fetchpriority="high">
-  <link rel="stylesheet" href="portfolio/portfolio.css?v=20261229-gallery">
+  <link rel="stylesheet" href="portfolio/portfolio.css?v=20261230-studies">
   <link rel="stylesheet" href="portfolio/about.css?v=20261229-bio">
   <link rel="stylesheet" href="portfolio/characters/motion.css?v=20261216-polish">
   <link rel="stylesheet" href="portfolio/atlas-preview.css?v=polish">
@@ -43,6 +43,7 @@
   <script type="module" src="portfolio/portrait-toggle.js?v=20261218-portrait"></script>
   <script type="module" src="portfolio/characters/index.js?v=20261218-ink"></script>
   <script type="module" src="portfolio/atlas-preview.js?v=polish"></script>
+  <script type="module" src="portfolio/research-previews.js?v=20261230"></script>
   <script type="module" src="portfolio/software-previews.js?v=20261229"></script>
   <script type="module" src="portfolio/review-sketches.js?v=polish"></script>
   <link rel="stylesheet" href="home-guide.css?v=20261218-random">
@@ -258,17 +259,107 @@
         </div>
       </section>
       <section class="ykr-page" id="ykr-panel-research" aria-labelledby="ykr-research-title" hidden>
-        <h1 id="ykr-research-title" class="ykr-title-art ykr-title-research"><span class="ykr-a11y">Research</span></h1>
-        <div class="ykr-body" data-content-localized>
-          <p class="ykr-eyebrow" data-ko="주요 논문">Selected publications</p>
-          <details class="ykr-paper" open><summary class="cursor-interaction"><span class="ykr-paper-number">01</span><span data-ko="임무 기반 초분광 영상 전송">Mission-aware hyperspectral transmission</span></summary><div class="ykr-paper-detail"><p data-ko="드론 기반 초분광 영상 전송을 위한 임무 인식형 오토인코더 병목 압축 프레임워크">A Mission-Aware Autoencoder Bottleneck Compression Framework for Drone-Based Hyperspectral Image Transmission.</p><p class="ykr-meta">Marine Science &amp; Technology · 2026</p><p data-ko="임무와 관련된 영역을 선별해 압축하고 전송합니다.">Select mission-relevant regions. Compress what matters.</p><div class="ykr-paper-links"><a class="ykr-red cursor-interaction" href="#research/mission-aware-hyperspectral" data-ko="논문 보기">Read paper</a><a href="#research/mission-aware-hyperspectral/demo" data-ko="데모 체험하기">Try interactive demo</a></div></div></details>
-          <details class="ykr-paper"><summary class="cursor-interaction"><span class="ykr-paper-number">02</span><span data-ko="전투 기록 정보 추출">Historical battle record extraction</span></summary><div class="ykr-paper-detail"><p data-ko="전투 기록에서 출처를 보존하며 정보를 추출하기 위한 스키마와 언어 자원 구축 — 인천상륙작전 말뭉치 연구">Provenance-Preserving Schema and Resource Construction for Information Extraction from Historical Battle Records: A Corpus Study of the Inchon Landing.</p><p class="ykr-meta" data-ko="KCC 2026 · 정보 추출">KCC 2026 · Information extraction</p><div class="ykr-paper-links"><a class="ykr-red cursor-interaction" href="#research/historical-battle-records" data-ko="논문 보기">Read paper</a><a href="#research/historical-battle-records/demo" data-ko="데모 체험하기">Try interactive demo</a></div></div></details>
-          <details class="ykr-paper"><summary class="cursor-interaction"><span class="ykr-paper-number">03</span><span data-ko="함정 화재·연기 조기경보">Ship fire &amp; smoke early warning</span></summary><div class="ykr-paper-detail"><p data-ko="공개자료 기반 함정형 다중 CCTV 화재·연기 조기경보 시스템의 설계와 예비 검증">Design and Preliminary Validation of a Public-Data-Based Ship-Like Multi-CCTV Fire and Smoke Early Warning System</p><p class="ykr-meta" data-ko="다중 CCTV · 공개 자료">Multi-CCTV · Public data</p><div class="ykr-paper-links"><a class="ykr-red cursor-interaction" href="#research/ship-fire-smoke" data-ko="논문 보기">Read paper</a><a href="#research/ship-fire-smoke/demo" data-ko="데모 체험하기">Try interactive demo</a></div></div></details>
-          <div class="ykr-ongoing">
-            <p class="ykr-eyebrow" data-ko="진행 중인 연구">Ongoing work</p>
-            <a href="#research/pact">PACT · What Should Survive a Quantum Restart?</a>
-            <a href="#research/coast">COAST · Should We Count Paths or End States?</a>
-          </div>
+        <h1 id="ykr-research-title" class="ykr-title-art ykr-title-research"><span class="ykr-a11y" data-ko="연구">Research</span></h1>
+        <div class="ykr-body study-grid" data-content-localized>
+          <article class="study" aria-labelledby="study-mission-aware-hyperspectral">
+            <header>
+              <p class="ykr-eyebrow" data-ko="해양과학기술 · 2026년 6월">Marine Science &amp; Technology · Jun 2026</p>
+              <h2 id="study-mission-aware-hyperspectral" data-ko="초분광 영상 압축">Hyperspectral compression</h2>
+            </header>
+            <div class="study-preview" data-study="spectrum"></div>
+            <p class="study-title" data-ko="드론 기반 초분광 영상 전송을 위한 임무 인식형 오토인코더 병목 압축 프레임워크">A Mission-Aware Autoencoder Bottleneck Compression Framework for Drone-Based Hyperspectral Image Transmission</p>
+            <p class="study-byline"><strong>Youngkwon Ko</strong>, Yunbo Shim, Doun Lee, Seayul Choi</p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="#research/mission-aware-hyperspectral" data-ko="연구 내용 보기">Read study</a>
+              <a href="#research/mission-aware-hyperspectral/demo" data-ko="데모 열기">Open demo</a>
+            </div>
+          </article>
+          <article class="study" aria-labelledby="study-historical-battle-records">
+            <header>
+              <p class="ykr-eyebrow" data-ko="한국컴퓨터종합학술대회 (KCC) · 2026년 6월">Korea Computer Congress (KCC) · Jun 2026</p>
+              <h2 id="study-historical-battle-records" data-ko="인천상륙작전 말뭉치">The Inchon Landing corpus</h2>
+            </header>
+            <div class="study-preview" data-study="records"></div>
+            <p class="study-title" data-ko="전투 기록에서 출처를 보존하며 정보를 추출하기 위한 스키마와 언어 자원 구축 — 인천상륙작전 말뭉치 연구">Provenance-Preserving Schema and Resource Construction for Information Extraction from Historical Battle Records: A Corpus Study of the Inchon Landing</p>
+            <p class="study-byline">Yunbo Shim, <strong>Youngkwon Ko</strong></p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="#research/historical-battle-records" data-ko="연구 내용 보기">Read study</a>
+              <a href="#research/historical-battle-records/demo" data-ko="데모 열기">Open demo</a>
+            </div>
+          </article>
+          <article class="study" aria-labelledby="study-ship-fire-smoke">
+            <header>
+              <p class="ykr-eyebrow" data-ko="함정기술·무기체계 세미나 · 2026년">Naval Ship Technology and Weapon Systems Seminar · 2026</p>
+              <h2 id="study-ship-fire-smoke" data-ko="함정 화재·연기 조기경보">Ship fire &amp; smoke alerts</h2>
+            </header>
+            <div class="study-preview" data-study="cameras"></div>
+            <p class="study-title" data-ko="공개자료 기반 함정형 다중 CCTV 화재·연기 조기경보 시스템의 설계와 예비 검증">Design and Preliminary Validation of a Public-Data-Based Ship-Like Multi-CCTV Fire and Smoke Early Warning System</p>
+            <p class="study-byline">Yunbo Shim, <strong>Youngkwon Ko</strong>, Doun Lee, Seayul Choi, Muhyeon Park</p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="#research/ship-fire-smoke" data-ko="연구 내용 보기">Read study</a>
+              <a href="#research/ship-fire-smoke/demo" data-ko="데모 열기">Open demo</a>
+            </div>
+          </article>
+          <article class="study" aria-labelledby="study-parent-resolution">
+            <header>
+              <p class="ykr-eyebrow" data-ko="ACL Rolling Review · 2026년 10월 투고">ACL Rolling Review · Submitted Oct 2026</p>
+              <h2 id="study-parent-resolution" data-ko="문맥 단서와 LLM의 판단">Parent resolution in context</h2>
+            </header>
+            <div class="study-preview" data-study="features"></div>
+            <p class="study-title">Parent Resolution from Context: Feature Composition and LLM Behavior</p>
+            <p class="study-byline">Yunbo Shim, <strong>Youngkwon Ko</strong>, Seayul Choi, JinYeong Bak</p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="https://shimyunbo.com/research/parent-resolution/" data-ko-href="https://shimyunbo.com/ko/research/parent-resolution/" target="_blank" rel="noopener noreferrer" data-ko="연구 정보 보기">Research details</a>
+            </div>
+          </article>
+          <article class="study" aria-labelledby="study-civilian-impact-2026">
+            <header>
+              <p class="ykr-eyebrow" data-ko="국방M&amp;S 세미나 · 2026년">Defense M&amp;S Seminar · 2026</p>
+              <h2 id="study-civilian-impact-2026" data-ko="민간 영향 시뮬레이션">Civilian impact simulation</h2>
+            </header>
+            <div class="study-preview" data-study="personas"></div>
+            <p class="study-title" data-ko="시나리오에서 동적 그래프와 페르소나 뱅크까지: 작전 계획 지원을 위한 LLM 기반 민간 영향 시뮬레이션">From Scenarios to Dynamic Graphs and Persona Banks: LLM-Based Civilian Impact Simulation for Operational Planning Support</p>
+            <p class="study-byline">Doun Lee, Yunbo Shim, <strong>Youngkwon Ko</strong>, Muhyeon Park</p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="https://shimyunbo.com/research/civilian-impact-2026/" data-ko-href="https://shimyunbo.com/ko/research/civilian-impact-2026/" target="_blank" rel="noopener noreferrer" data-ko="연구 정보 보기">Research details</a>
+            </div>
+          </article>
+          <article class="study" aria-labelledby="study-defense-ms-records-2026">
+            <header>
+              <p class="ykr-eyebrow" data-ko="국방M&amp;S 세미나 · 구두 발표 · 2026년">Defense M&amp;S Seminar · Oral presentation · 2026</p>
+              <h2 id="study-defense-ms-records-2026" data-ko="전투기록의 구조화">From records to simulation</h2>
+            </header>
+            <div class="study-preview" data-study="provenance"></div>
+            <p class="study-title" data-ko="국방 M&amp;S 입력을 위한 역사 전투기록의 근거 보존형 정보 추출과 표현">Evidence-Preserving Information Extraction and Representation of Historical Battle Records for Defense M&amp;S Input</p>
+            <p class="study-byline">Yunbo Shim, <strong>Youngkwon Ko</strong>, Doun Lee, Muhyeon Park</p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="https://shimyunbo.com/research/defense-ms-records-2026/" data-ko-href="https://shimyunbo.com/ko/research/defense-ms-records-2026/" target="_blank" rel="noopener noreferrer" data-ko="연구 정보 보기">Research details</a>
+            </div>
+          </article>
+          <article class="study" aria-labelledby="study-pact">
+            <header>
+              <p class="ykr-eyebrow" data-ko="진행 중인 연구 · 양자 최적화">Ongoing work · Quantum optimization</p>
+              <h2 id="study-pact">PACT</h2>
+            </header>
+            <div class="study-preview" data-study="phase"></div>
+            <p class="study-title" data-ko="연속변수 QAOA의 위상 정보를 보존하는 압축과 상태 전달">Phase-Aware Compression and Transfer for Continuous-Variable QAOA</p>
+            <p class="study-byline" data-ko="양자 상태를 재시작할 때 어떤 정보를 남겨야 할까?">What should survive a quantum restart?</p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="#research/pact" data-ko="연구 노트 읽기 (영문)">Read research note</a>
+            </div>
+          </article>
+          <article class="study" aria-labelledby="study-coast">
+            <header>
+              <p class="ykr-eyebrow" data-ko="진행 중인 연구 · 양자 컴퓨팅">Ongoing work · Quantum computing</p>
+              <h2 id="study-coast">COAST</h2>
+            </header>
+            <div class="study-preview" data-study="outcomes"></div>
+            <p class="study-title" data-ko="진폭 증폭을 조절해 같은 상태에 도달한 여러 경로의 결과를 결합하는 방법">Coherent Outcome Aggregation over State Transpositions with Calibrated Amplification</p>
+            <p class="study-byline" data-ko="경로의 수와 최종 상태의 수 중 무엇을 세어야 할까?">Should we count paths or end states?</p>
+            <div class="ykr-action-row">
+              <a class="ykr-red" href="#research/coast" data-ko="연구 노트 읽기 (영문)">Read research note</a>
+            </div>
+          </article>
         </div>
       </section>
       <section class="ykr-page" id="ykr-panel-software" aria-labelledby="ykr-software-title" hidden>

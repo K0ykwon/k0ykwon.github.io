@@ -71,3 +71,16 @@ test('Research details and demos, About, projects and interactions use public so
   assert.match(byId.get('pact').text,/20\.7%/)
   assert.match(byId.get('coast').text,/1,000 outputs/)
 })
+
+test('Research search distinguishes the submitted manuscript, seminar records and ongoing notes',()=>{
+  const overview=byId.get('research').text
+  assert.match(overview,/ACL Rolling Review · Submitted Oct 2026 · Parent Resolution/)
+  assert.match(overview,/Defense M&S Seminar · Oral presentation · 2026 · Evidence-Preserving/)
+  assert.match(overview,/From Scenarios to Dynamic Graphs and Persona Banks/)
+  assert.match(overview,/Coherent Outcome Aggregation/)
+  const details=contentFor('research')
+  assert.match(details,/민간 영향 시뮬레이션/)
+  assert.match(details,/국방 M&S 입력을 위한 역사 전투기록/)
+  assert.match(details,/2026년 10월 투고/)
+  assert.match(details,/Yunbo Shim, Youngkwon Ko, Seayul Choi, JinYeong Bak/)
+})

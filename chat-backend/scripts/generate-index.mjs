@@ -137,10 +137,15 @@ export async function generateIndex(){
   record('newsletter','Technology Newsletter · 기술의 다음 질문',origin+'apps/newsletter/',
     'Korean newsletter on software development, AI and quantum computing. 개발·AI·양자컴퓨팅 뉴스레터.')
 
-  const ongoing=POSTS.filter(p=>p.kind==='ongoing').map(p=>p.paperTitle||p.title)
+  // The gallery also includes submissions and talks with only an external citation.
+  // Keep the venue and submission status alongside the title in both languages.
+  const studies=[...panels.research.matchAll(/<article class="study"[^>]*>([^]*?)<\/article>/g)].map(m=>m[1])
+  const citations=studies.map(study=>study.split('<div class="ykr-action-row">')[0])
+  const bibliography=citations.map(c=>join(plain(c.match(/<p class="ykr-eyebrow"[^>]*>([^]*?)<\/p>/)?.[1]),
+    plain(c.match(/<p class="study-title"[^>]*>([^]*?)<\/p>/)?.[1])))
+  record('research','Research','#research',join(bibliography,actors.research))
+  passages('research',studies.map((study,i)=>['Research · 연구',join(plain(citations[i]),translations(citations[i]),links(study))]))
   const titles=publications.map(p=>plain(p.html.en.match(/<h3[^>]*>([^]*?)<\/h3>/)?.[1]))
-  record('research','Research','#research',join('Selected publications',titles,'Ongoing work',ongoing,actors.research))
-  passages('research',[['연구',translations(panels.research)]])
   for(const [i,{slug,article:a,html}] of publications.entries()){
     const href='#research/'+slug
     const study=lang=>join(plain(html[lang]),a.approach[lang],a.results?.[lang],a.source)
