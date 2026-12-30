@@ -21,14 +21,16 @@ test('All studies start expanded, with the original paper and demo links intact'
   for(const slug of ['coast','pact'])assert.ok(panel.includes('href="#research/'+slug+'"'));
 });
 
-test('Coauthored studies preserve authorship, submission status and translated source links',()=>{
+test('Coauthored studies preserve authorship and submission status without redirecting readers',()=>{
   for(const [,,body] of entries){
     assert.ok(body.includes('<strong>Youngkwon Ko</strong>'));
     assert.match(body,/<summary[^>]*>[^]*?data-ko="[^"]*[가-힣][^"]*"[^]*?<\/summary>/);
   }
-  for(const slug of ['parent-resolution','civilian-impact-2026','defense-ms-records-2026']){
-    const entry=entries.find(([,,s])=>s.includes('href="https://shimyunbo.com/research/'+slug+'/'));
-    assert.ok(entry?.[2].includes('data-ko-href="https://shimyunbo.com/ko/research/'+slug+'/'));
-    if(slug==='parent-resolution')assert.match(entry[2],/2026년 10월 투고.*Submitted Oct 2026/);
-  }
+  assert.doesNotMatch(panel,/href="https?:/);
+  assert.match(panel,/2026년 10월 투고.*Submitted Oct 2026/);
+});
+
+test('Expanding a study does not change its heading color',()=>{
+  const css=readFileSync(new URL('../portfolio/portfolio.css',import.meta.url),'utf8');
+  assert.doesNotMatch(css,/\.ykr-paper\[open\] summary[^{]*\{[^}]*\bcolor:/);
 });

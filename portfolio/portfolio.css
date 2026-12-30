@@ -88,7 +88,10 @@ button:disabled { cursor: default; }
 #ykr-sliding-portfolio .ykr-paper:last-child { border-bottom: 1px solid var(--ykr-line); }
 #ykr-sliding-portfolio .ykr-paper summary { list-style: none; display: grid; grid-template-columns: 32px 1fr; gap: 14px; padding: 20px 0; font-size: clamp(19px,2.35cqw,27px); font-weight: 750; line-height: 1.15; letter-spacing: -.03em; }
 #ykr-sliding-portfolio .ykr-paper summary::-webkit-details-marker { display: none; }
-#ykr-sliding-portfolio .ykr-paper[open] summary, #ykr-sliding-portfolio .ykr-paper summary:hover { color: var(--ykr-red); }
+#ykr-sliding-portfolio .ykr-paper summary:focus-visible { color: var(--ykr-red); }
+@media (hover: hover) {
+  #ykr-sliding-portfolio .ykr-paper summary:hover { color: var(--ykr-red); }
+}
 #ykr-sliding-portfolio .ykr-paper-number { font-size: 14px; letter-spacing: 0; padding-top: 3px; }
 #ykr-sliding-portfolio .ykr-paper-detail { padding: 0 0 24px 46px; }
 #ykr-sliding-portfolio .ykr-paper-detail a { display: inline-block; padding: 7px 0; font-weight: 700; }
