@@ -7,9 +7,12 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const panel=html.split('id="ykr-panel-research"')[1].split('</section>')[0];
 const entries=[...panel.matchAll(/<details class="ykr-paper"([^>]*)>([^]*?)<\/details>/g)];
 
-test('Only the first study starts expanded, with the original paper and demo links intact',()=>{
+test('All studies start expanded, with the original paper and demo links intact',()=>{
   assert.equal(entries.length,6);
-  assert.deepEqual(entries.map(([,attrs])=>attrs.includes('open')),[true,false,false,false,false,false]);
+  for(const [,attrs] of entries){
+    assert.match(attrs,/\bopen\b/);
+    assert.doesNotMatch(attrs,/\bname\s*=/);
+  }
   assert.doesNotMatch(panel,/study-preview|study-grid/);
   for(const [i,{slug}] of publications.entries()){
     assert.ok(entries[i][2].includes('href="#research/'+slug+'"'));
