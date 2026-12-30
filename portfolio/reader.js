@@ -2,15 +2,18 @@
 export async function preparePage(path) {
   const [section, slug] = path.split('/');
   if (section === 'about') {
-    const {default:about} = await import('../content/about/index.js?v=20261113-desk-documents');
+    const {default:about} = await import('../content/about/index.js?v=20261230');
     return lang => ({...about(lang), section});
   }
   // These two articles also appear in Writing. Keep the originating section.
   if (section === 'research' && !['pact','coast'].includes(slug)) {
-    const [studies, {activateResearch}] = await Promise.all([
+    const [studies, {activateResearch}, {notes, researchNote}] = await Promise.all([
       import('../content/research/articles.js?v=20261113-dbpia'),
-      import('../content/research/interactions.js?v=20261031-research-posts')
+      import('../content/research/interactions.js?v=20261031-research-posts'),
+      import('../content/research/notes.js?v=20261230')
     ]);
+    const note = notes.find(item => item.slug === slug);
+    if (note) return lang => path.endsWith('/demo') ? null : researchNote(note, lang);
     return lang => {
       const study = studies.getResearchPost(slug,lang);
       if (!study) return null;

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import cv from '../assets/cv/manifest.js';
 import {routeFor, sectionFor} from '../portfolio/routes.js';
 import {preparePage} from '../portfolio/reader.js';
 import {getLanguage,t} from '../i18n.js';
 import {POSTS} from '../blog/posts.js';
 import {publications} from '../content/research/index.js';
+import {notes} from '../content/research/notes.js';
 
 const read = path => readFileSync(new URL('../'+path,import.meta.url));
 const html = read('index.html').toString();
@@ -97,7 +99,7 @@ test('The cover, compact wordmark and five illustrated titles scale as vector pa
   assert.ok(css.includes("url('../assets/software/p2i-transformer.webp')"));
   assert.equal(read('assets/software/p2i-transformer.webp').subarray(8,12).toString(),'WEBP');
   assert.ok(html.includes('href="apps/p2imap/"'));
-  assert.ok(html.includes('href="assets/cv/youngkwon-ko-cv.pdf"'));
+  assert.ok(html.includes(`href="${cv.pdf}"`));
 });
 
 test('Published anchors and old bookmarks keep their corresponding menu selection', () => {
@@ -108,7 +110,8 @@ test('Published anchors and old bookmarks keep their corresponding menu selectio
   assert.equal(routeFor('#writing/pact'),'blog/pact');
   assert.equal(sectionFor(routeFor('#blog')),'writing');
   const destinations = new Set(['blog','writing','about/profile','software','research/pact','research/coast',
-    ...POSTS.map(p=>'blog/'+p.slug),...publications.flatMap(p=>['research/'+p.slug,'research/'+p.slug+'/demo'])]);
+    ...notes.map(n=>'research/'+n.slug), ...POSTS.map(p=>'blog/'+p.slug),
+    ...publications.flatMap(p=>['research/'+p.slug,'research/'+p.slug+'/demo'])]);
   for(const [,hash] of html.matchAll(/href="(#[^"]+)"/g)) assert.ok(destinations.has(routeFor(hash)),hash);
 });
 

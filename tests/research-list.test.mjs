@@ -34,3 +34,26 @@ test('Expanding a study does not change its heading color',()=>{
   const css=readFileSync(new URL('../portfolio/portfolio.css',import.meta.url),'utf8');
   assert.doesNotMatch(css,/\.ykr-paper\[open\] summary[^{]*\{[^}]*\bcolor:/);
 });
+
+test('Every overview opens in the portfolio reader in both languages',async()=>{
+  const {preparePage}=await import('../portfolio/reader.js');
+  const {notes}=await import('../content/research/notes.js');
+  assert.equal(notes.length,3);
+  for(const note of notes){
+    const path='research/'+note.slug;
+    const entry=entries.find(([,,body])=>body.includes('href="#'+path+'"'));
+    assert.ok(entry);
+    assert.doesNotMatch(entry[2],/target="_blank"/);
+    const render=await preparePage(path);
+    for(const lang of ['en','ko']){
+      const page=render(lang);
+      assert.equal(page.section,'research');
+      assert.equal(page.title,lang==='ko' && note.originalTitle ? note.originalTitle : note.title);
+      assert.match(page.intro,lang==='ko'?/[가-힣]/:/[a-z]/);
+      assert.match(page.body,/href="#research"/);
+      assert.doesNotMatch(page.body,/href="https?:|data-research-demo|undefined/);
+      assert.ok(page.body.replace(/<[^>]+>/g,'').includes(note.authors));
+    }
+    assert.equal((await preparePage(path+'/demo'))('en'),null);
+  }
+});

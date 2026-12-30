@@ -1,4 +1,5 @@
 import test from 'node:test';
+import cv from '../assets/cv/manifest.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {routeFor} from '../portfolio/routes.js';
@@ -31,7 +32,7 @@ test('Public About shows the existing experience and awards in one continuous vi
  for (const name of ['GitHub','LinkedIn','ORCID']) assert.match(about,new RegExp('>'+name+'</a>'));
  assert.match(about,/complete my service in August 2027/);
  assert.doesNotMatch(about,/<details|href="#about\/profile"/);
- assert.match(about,/<a class="ykr-red cursor-interaction" href="assets\/cv\/youngkwon-ko-cv\.pdf" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF<\/a>/);
+ assert.ok(about.includes(`<a class="ykr-red cursor-interaction" href="${cv.pdf}" target="_blank" rel="noopener noreferrer" data-ko="이력서 · PDF">CV · PDF</a>`));
  assert.match(about,/<button type="button" class="ykr-text-button cursor-interaction" data-go="contact" data-ko="연락하기">Get in touch<\/button>/);
  for(const old of ['#about/profile','#experience','#about/cv'])assert.equal(routeFor(old),'about');
 });

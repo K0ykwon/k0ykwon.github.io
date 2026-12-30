@@ -27,14 +27,14 @@
 \renewcommand{\footrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height \footrulewidth\hfill}}
 \fancyfoot[L]{\fontsize{8}{10}\selectfont\color{Muted}Youngkwon Ko\hspace{12pt}\href{https://k0ykwon.github.io/}{k0ykwon.github.io}}
 \fancyfoot[R]{\fontsize{8}{10}\selectfont\color{Muted}\thepage\ / \pageref*{LastPage}}
-\setlist[itemize]{leftmargin=12pt,label=\textcolor{Moss}{\textbullet},topsep=4pt,itemsep=3pt,parsep=0pt,partopsep=0pt}
-\newcommand{\cvsection}[2]{\par\addvspace{15pt}\Needspace{65pt}{\fontsize{8}{10}\selectfont\color{Muted}#1\hspace{12pt}}{\headingfont\fontsize{19}{23}\selectfont #2}\par\vspace{6pt}{\color{Rule}\hrule height .4pt}\vspace{9pt}}
-\newcommand{\cvrole}[4]{\Needspace{90pt}\noindent\textbf{#1}\hfill{\fontsize{8.5}{11}\selectfont\color{Muted}#3}\par\vspace{2pt}{\fontsize{9.5}{13}\selectfont\color{Muted}#2}\par#4\par\vspace{8pt}}
-\newcommand{\cvpaper}[4]{\Needspace{95pt}\begin{list}{}{\setlength{\leftmargin}{23pt}\setlength{\labelwidth}{18pt}\setlength{\labelsep}{5pt}\setlength{\topsep}{0pt}\setlength{\parsep}{0pt}\setlength{\itemsep}{0pt}}\item[{\fontsize{8}{10}\selectfont\color{Muted}#1}]\textbf{#2}\par\vspace{4pt}{\fontsize{9}{12}\selectfont #3}\par\vspace{2pt}{\fontsize{9}{12}\selectfont\color{Muted}#4}\end{list}\vspace{9pt}}
+\newcommand{\cvsection}[2]{\par\addvspace{13pt}\Needspace{65pt}{\fontsize{8}{10}\selectfont\color{Muted}#1\hspace{12pt}}{\headingfont\fontsize{19}{23}\selectfont #2}\par\vspace{6pt}{\color{Rule}\hrule height .4pt}\vspace{9pt}}
+\newcommand{\cvrole}[4]{\Needspace{90pt}\noindent\textbf{#1}\hfill{\fontsize{8.5}{11}\selectfont\color{Muted}#3}\par\vspace{2pt}{\fontsize{9.5}{13}\selectfont\color{Muted}#2}\par#4\par\vspace{6pt}}
+\newcommand{\cvgroup}[1]{\par\addvspace{11pt}{\headingfont\fontsize{13}{16}\selectfont #1}\par\vspace{7pt}}
+\newcommand{\cvpaper}[5]{\Needspace{64pt}\begin{list}{}{\raggedright\setlength{\leftmargin}{23pt}\setlength{\labelwidth}{18pt}\setlength{\labelsep}{5pt}\setlength{\topsep}{0pt}\setlength{\parsep}{0pt}\setlength{\itemsep}{0pt}}\item[{\fontsize{8}{10}\selectfont\color{Muted}#1}]\href{https://k0ykwon.github.io/\#research/#5}{\textbf{#2}}\par\vspace{4pt}{\fontsize{9}{12}\selectfont #3}\par\vspace{2pt}{\fontsize{9}{12}\selectfont\color{Muted}#4}\end{list}\vspace{9pt}}
 \newcommand{\workitem}[2]{\textbf{#1}\hspace{6pt}#2\par\vspace{6pt}}
 \begin{document}
 \fontsize{9.7}{13}\selectfont
-{\fontsize{8}{10}\selectfont\color{Muted}CURRICULUM VITAE\hfill UPDATED 31 OCTOBER 2026}\par\vspace{9pt}
+{\fontsize{8}{10}\selectfont\color{Muted}CURRICULUM VITAE\hfill UPDATED 30 DECEMBER 2026}\par\vspace{9pt}
 {\headingfont\fontsize{36}{40}\selectfont Youngkwon Ko}\par\vspace{13pt}
 {\fontsize{9}{13}\selectfont
 \href{mailto:yko081524@yonsei.ac.kr}{yko081524@yonsei.ac.kr}\hspace{14pt}
@@ -44,15 +44,26 @@
 \textbf{Yonsei University, Seoul, Republic of Korea}\hfill{\fontsize{8.5}{11}\selectfont\color{Muted}March 2023 - Present}\par
 B.S. in Artificial Intelligence\par
 {\color{Muted}Currently on a leave of absence}
-\cvsection{02}{Publications}
-\cvpaper{01}{A Mission-Aware Autoencoder Bottleneck Compression Framework for Drone-Based Hyperspectral Image Transmission.}{\textbf{Youngkwon Ko}, Yunbo Shim, Doun Lee, and Seayul Choi.}{\textit{Marine Science \& Technology}, 2026.}
-\cvpaper{02}{Provenance-Preserving Schema and Resource Construction for Information Extraction from Historical Battle Records: A Corpus Study of the Inchon Landing.}{Yunbo Shim, \textbf{Youngkwon Ko}, et al.}{\textit{Proceedings of the Korea Computer Congress (KCC 2026)}, 2026.}
+\cvsection{02}{Research}
+\cvgroup{Publications}
+\cvpaper{01}{A Mission-Aware Autoencoder Bottleneck Compression Framework for Drone-Based Hyperspectral Image Transmission.}{\textbf{Youngkwon Ko}, Yunbo Shim, Doun Lee, and Seayul Choi.}{\textit{Marine Science \& Technology}, vol. 61, pp. 33--55, June 2026.}{mission-aware-hyperspectral}
+\cvpaper{02}{Provenance-Preserving Schema and Resource Construction for Information Extraction from Historical Battle Records: A Corpus Study of the Inchon Landing.}{Yunbo Shim and \textbf{Youngkwon Ko}.}{\textit{Proceedings of the Korea Computer Congress (KCC 2026)}, pp. 139--141, June 2026.}{historical-battle-records}
+\cvgroup{Seminar contributions}
+\cvpaper{03}{Design and Preliminary Validation of a Public-Data-Based Ship-Like Multi-CCTV Fire and Smoke Early Warning System.}{Yunbo Shim, \textbf{Youngkwon Ko}, Doun Lee, Seayul Choi, and Muhyeon Park.}{\textit{Naval Ship Technology and Weapon Systems Seminar}, 2026.}{ship-fire-smoke}
+\cvpaper{04}{From Scenarios to Dynamic Graphs and Persona Banks: LLM-Based Civilian Impact Simulation for Operational Planning Support.}{Doun Lee, Yunbo Shim, \textbf{Youngkwon Ko}, and Muhyeon Park.}{\textit{Defense Modeling and Simulation Seminar}, 2026.}{civilian-impact-2026}
+\cvpaper{05}{Evidence-Preserving Information Extraction and Representation of Historical Battle Records for Defense M\&S Input.}{Yunbo Shim, \textbf{Youngkwon Ko}, Doun Lee, and Muhyeon Park.}{\textit{Defense Modeling and Simulation Seminar}, 2026. Oral presentation.}{defense-ms-records-2026}
+\cvgroup{Submitted manuscript}
+\cvpaper{06}{Parent Resolution from Context: Feature Composition and LLM Behavior.}{Yunbo Shim, \textbf{Youngkwon Ko}, Seayul Choi, and JinYeong Bak.}{Submitted to \textit{ACL Rolling Review}, October 2026.}{parent-resolution}
+\newpage
+{\fontsize{8}{10}\selectfont\color{Muted}YOUNGKWON KO\hfill CURRICULUM VITAE}\par
+\fontsize{9.5}{12}\selectfont
+\setlist[itemize]{leftmargin=12pt,label=\textcolor{Moss}{\textbullet},topsep=2pt,itemsep=2pt,parsep=0pt,partopsep=0pt}
 \cvsection{03}{Research \& professional experience}
 \cvrole{Republic of Korea Navy}{Artificial Intelligence Specialist}{December 2025 - August 2027 (expected)}{
 \begin{itemize}
 \item Conducted applied AI research and development as an AI-specialized enlisted service member.
 \item Developed a mission-aware hyperspectral image transmission framework combining autoencoder-based compression with spectral patch prioritization.
-\item Achieved approximately 613$\times$ and 710.5$\times$ latent-payload reductions on KSC and Salinas, respectively, while outperforming random and edge-based selection on important-region retrieval metrics.
+\item Achieved approximately 613× and 710.5× latent-payload reductions on KSC and Salinas, respectively, while outperforming random and edge-based selection on important-region retrieval metrics.
 \item Participating in technical research and discussions on hyperspectral satellite systems in collaboration with the Agency for Defense Development (ADD).
 \end{itemize}}
 \cvrole{Creai+it}{Co-Leader, AI Startup Club}{September 2024 - December 2025}{
@@ -61,10 +72,6 @@ B.S. in Artificial Intelligence\par
 \item Developed projects including \textit{Somni}, an AI-assisted narrative development system, and \textit{Miney}, a legal document analysis and case-retrieval system.
 \item Collaborated with Upstage on a Solar-based intelligent document processing system and participated in the 2025 AGI Agent Hackathon.
 \end{itemize}}
-\newpage
-{\fontsize{8}{10}\selectfont\color{Muted}YOUNGKWON KO\hfill CURRICULUM VITAE}\par\vspace{10pt}
-{\headingfont\fontsize{19}{23}\selectfont Research \& professional experience}\par\vspace{6pt}
-{\color{Rule}\hrule height .4pt}\vspace{12pt}
 \cvrole{Root Education}{Co-Founder}{September 2025 - December 2025}{
 \begin{itemize}
 \item Co-founded an AI-powered education platform that organized admissions-focused influencer content into a structured learning environment.
@@ -86,7 +93,7 @@ B.S. in Artificial Intelligence\par
 \textbf{RED S Design Award - 1st Prize}\hfill{\fontsize{8.5}{11}\selectfont\color{Muted}June 2025}\par
 {\fontsize{9}{12}\selectfont\color{Muted}Interactive Media Design, Yonsei University}
 \cvsection{05}{Technical skills}
-\begin{tabular}{@{}p{30mm}@{}p{140mm}@{}}
+\begin{tabular}{@{}p{35mm}@{}p{135mm}@{}}
 \textbf{Programming} & Python, TypeScript, C++, JavaScript\\[5pt]
 \textbf{Machine learning} & PyTorch, TensorFlow, OpenCV\\[5pt]
 \textbf{Development} & React, Next.js, Git, Linux

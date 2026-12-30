@@ -16,6 +16,7 @@
 .reader a:hover, .reader button:hover, .reader .blog-card:hover h3 { color:var(--accent); }
 #reader-parent { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:700; }
 #page-title { font-size:clamp(28px,5.7cqw,50px); line-height:1.09; font-weight:800; letter-spacing:-.045em; margin:12px 0 24px; text-wrap:balance; }
+.reader[data-section=research] #page-title:lang(ko) { word-break:keep-all; line-height:1.2; }
 #page-intro { font-size:clamp(16px,2.35cqw,20px); line-height:1.55; margin-bottom:24px; color:#dadada; }
 #reader-language { color:var(--muted); font-size:13px; margin-bottom:12px; }
 .reader .article-columns { display:flex; flex-direction:column; gap:30px; }

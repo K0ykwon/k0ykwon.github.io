@@ -1,16 +1,14 @@
-# Youngkwon Ko - CV
+# Youngkwon Ko — CV
 
-The editable source is `youngkwon-ko-cv.tex`. Compile twice with XeLaTeX:
+Edit `youngkwon-ko-cv.tex` and compile twice with XeLaTeX to refresh the page count.
 
 ```sh
 xelatex youngkwon-ko-cv.tex
 xelatex youngkwon-ko-cv.tex
 ```
 
-The design matches the portfolio: warm paper (#F8F7F3), charcoal text, muted green, thin rules, serif headings and sans-serif text. TeX Gyre fonts are preferred; Latin Modern Sans and URW P052 are used when needed, with a Latin Modern Roman fallback.
+The two-page English CV uses a warm paper background, charcoal text, thin rules and serif headings. TeX Gyre Heros and Pagella are preferred, with Latin Modern Sans and URW P052 or Latin Modern Roman as fallbacks.
 
-The two-page English CV preserves the user-supplied CV content and its five sections; it omits added research interests, ongoing projects and software. Creai+it ends in December 2025. Navy service is ongoing with an expected completion in August 2027. Only the two publications already cited in the supplied CV are included. The CCTV manuscript is omitted because its publication status and venue have not been established.
+The first page groups research by publication status. Each title links to the corresponding portfolio page. Keep author order, venue and status in sync with Research. The second page contains experience, awards and technical skills.
 
-About ends with direct PDF and LaTeX downloads. There is no preview or separate CV page. Update the file URLs and date in `manifest.js` after editing and compiling the source.
-
-LaTeX auxiliary files and intermediate PNGs are not shipped with the site.
+Update the dates and download URLs in `manifest.js` and the PDF link in the About section of `index.html` when changing the CV. Verify both pages and each research link before publishing. Keep build logs and auxiliary files out of the repository.

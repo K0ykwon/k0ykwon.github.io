@@ -84,3 +84,12 @@ test('Research search distinguishes the submitted manuscript, seminar records an
   assert.match(details,/2026년 10월 투고/)
   assert.match(details,/Yunbo Shim, Youngkwon Ko, Seayul Choi, JinYeong Bak/)
 })
+
+test('The portfolio assistant points to local bilingual research overviews',()=>{
+  for(const slug of ['parent-resolution','civilian-impact-2026','defense-ms-records-2026']){
+    assert.equal(byId.get(slug).href,'#research/'+slug)
+    assert.match(contentFor(slug),/연구 개요/)
+    assert.match(contentFor(slug),/Youngkwon Ko/)
+  }
+  assert.doesNotMatch(contentFor('research'),/shimyunbo\.com/)
+})

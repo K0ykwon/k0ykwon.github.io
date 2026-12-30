@@ -3,6 +3,7 @@
 import {readFileSync} from 'node:fs'
 import {POSTS, ENGLISH_POSTS} from '../../content/posts/index.js'
 import {publications} from '../../content/research/index.js'
+import {notes, researchNote} from '../../content/research/notes.js'
 import {voices, duets} from '../../portfolio/characters/lines.js'
 import {branchOf} from '../../portfolio/atlas-preview.js'
 
@@ -137,7 +138,6 @@ export async function generateIndex(){
   record('newsletter','Technology Newsletter · 기술의 다음 질문',origin+'apps/newsletter/',
     'Korean newsletter on software development, AI and quantum computing. 개발·AI·양자컴퓨팅 뉴스레터.')
 
-  // The list also includes submissions and talks with only an external citation.
   // Keep the venue and submission status alongside the title in both languages.
   const studies=[...panels.research.matchAll(/<details class="ykr-paper"[^>]*>([^]*?)<\/details>/g)].map(m=>m[1])
   const bibliography=studies.map(c=>join(plain(c.match(/<p class="ykr-meta"><span[^>]*>([^]*?)<\/span>/)?.[1]),
@@ -145,6 +145,12 @@ export async function generateIndex(){
   const ongoing=POSTS.filter(p=>p.kind==='ongoing').map(p=>p.paperTitle||p.title)
   record('research','Research','#research',join(bibliography,'Ongoing work',ongoing,actors.research))
   passages('research',studies.map(study=>['Research · 연구',join(plain(study),translations(study),links(study))]))
+  for(const note of notes){
+    const en=researchNote(note,'en'), ko=researchNote(note,'ko')
+    const text=page=>join(page.title,page.intro,plain(page.body))
+    record(note.slug,en.title,'#research/'+note.slug,text(en))
+    passages(note.slug,[['Research',text(en)],['연구 개요',text(ko)]])
+  }
   const titles=publications.map(p=>plain(p.html.en.match(/<h3[^>]*>([^]*?)<\/h3>/)?.[1]))
   for(const [i,{slug,article:a,html}] of publications.entries()){
     const href='#research/'+slug

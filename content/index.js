@@ -1,4 +1,4 @@
-import about from './about/index.js?v=20261113-desk-documents';
+import about from './about/index.js?v=20261230';
 import research from './research/page.js?v=20261113-dbpia';
 import software from './software/index.js?v=20261113-document-stack';
 import contact from './contact/index.js?v=20261113-desk-documents';
