@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2026-12-31-ai",
+      "category": "AI",
+      "date": "2026-12-31",
+      "title": "Qwen-Image-3.5와 반복 이미지 편집의 누적 오차"
+    },
+    {
+      "slug": "2026-12-31-dev",
+      "category": "DEV",
+      "date": "2026-12-31",
+      "title": "Git 2.98의 증분 객체 연결성 검사: 변경과 그래프 탐색의 비용"
+    },
+    {
+      "slug": "2026-12-31-qpu",
+      "category": "QPU",
+      "date": "2026-12-31",
+      "title": "1300 nm 광자를 파장 변환해 검출하는 방법"
+    },
+    {
       "slug": "2026-12-30-ai",
       "category": "AI",
       "date": "2026-12-30",
