@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2027-01-01-ai",
+      "category": "AI",
+      "date": "2027-01-01",
+      "title": "LastKV와 SourceKV: 긴 문맥의 KV 캐시 줄이기"
+    },
+    {
+      "slug": "2027-01-01-dev",
+      "category": "DEV",
+      "date": "2027-01-01",
+      "title": "OpenTelemetry의 지표 집계와 요청 추적"
+    },
+    {
+      "slug": "2027-01-01-qpu",
+      "category": "QPU",
+      "date": "2027-01-01",
+      "title": "마이크로파 측대역 냉각으로 포논 수를 줄이는 방법"
+    },
+    {
       "slug": "2026-12-31-ai",
       "category": "AI",
       "date": "2026-12-31",

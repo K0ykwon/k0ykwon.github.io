@@ -1,0 +1,149 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>OpenTelemetry의 지표 집계와 요청 추적 · Newsletter</title><meta name="description" content="Transform Processor 1.x에서 주문 지표의 속성을 줄이는 과정과 Dapper의 추적 표본 실험을 살펴본다. 누적값·구간값과 histogram을 올바르게 집계하는 방법을 비교한다."><link rel="canonical" href="https://k0ykwon.github.io/apps/newsletter/2027-01-01-dev/"><meta property="og:title" content="OpenTelemetry의 지표 집계와 요청 추적"><meta property="og:description" content="Transform Processor 1.x에서 주문 지표의 속성을 줄이는 과정과 Dapper의 추적 표본 실험을 살펴본다. 누적값·구간값과 histogram을 올바르게 집계하는 방법을 비교한다."><meta property="og:type" content="article"><link rel="stylesheet" href="../style.css"></head><body><a class="skip" href="#main">본문으로 건너뛰기</a><header class="masthead"><a class="brand" href="../" aria-label="뉴스레터 홈">NEWSLETTER<span>Dev / AI / QPU</span></a><a class="back" href="https://k0ykwon.github.io/">Youngkwon Ko ↗</a></header><main id="main" class="reading"><nav class="breadcrumb"><a href="../">모든 글</a><span>/ DEV</span></nav><div class="article-heading"><div class="card-meta"><span class="tag dev">DEV</span><time datetime="2027-01-01">2027.01.01</time><span>약 12분</span></div><h1>OpenTelemetry의 지표 집계와 요청 추적</h1><p>Transform Processor 1.x에서 주문 지표의 속성을 줄이는 과정과 Dapper의 추적 표본 실험을 살펴본다. 누적값·구간값과 histogram을 올바르게 집계하는 방법을 비교한다.</p></div><div class="article-grid"><aside><details open><summary>이 글의 흐름</summary><nav aria-label="목차"><a href="#section-1">최신 개발 소식</a><a href="#section-5">주목할 논문</a><a href="#section-8">오늘의 개발 개념</a></nav></details></aside><article class="prose"><p>주문 API에서 일부 요청만 2초 넘게 걸린다. 주문 번호를 지표의 속성으로 넣으면 원인을 빨리 찾을 수 있을 것 같지만 주문 건수만큼 시계열이 생긴다. 모든 주문을 평균 하나로 합치면 어느 단계에서 기다렸는지 알 수 없다. 최근 OpenTelemetry Collector의 변환 프로세서 안정화와 Google Dapper의 실험을 살펴보고 관측 데이터의 집계 단위를 정리한다.</p>
+<h2 id="section-1">최신 개발 소식</h2>
+<h3 id="section-2">OpenTelemetry Transform Processor 1.x</h3>
+<p>OpenTelemetry 프로젝트는 2026년 12월 15일 <a href="https://opentelemetry.io/blog/2026/transform-processor-v1/">Transform Processor의 안정화</a>를 발표했다. Collector Contrib v1.6.0부터 trace, metric, log 변환이 stable 상태가 됐다. 여러 서비스가 보낸 관측 데이터를 저장소로 전달하기 전에 공통 형식으로 바꾸는 기존 기능에 1.x 설정 및 동작의 호환성 보장이 추가됐다. 확장 프로세서를 만드는 Go 코드도 안정 API의 호환성을 보장받는다.</p>
+<p>Collector의 데이터 경로는 receiver → processor → exporter이다. receiver가 OTLP 등의 프로토콜로 데이터를 받고 processor가 내용을 변환하거나 선별하면 exporter가 목적지로 보낸다. 변환 규칙은 OTTL(OpenTelemetry Transformation Language)로 작성한다. 로그 본문, span 속성, metric의 데이터 포인트, 정보를 보낸 서비스의 resource 속성 중 어떤 부분에 함수를 적용하는지 경로와 조건으로 기술한다.</p>
+<h3 id="section-3">주문 지표의 속성 정리</h3>
+<p>예를 들어 1분 동안 주문 처리 서비스 한 인스턴스에서 다음과 같은 delta 카운터를 받았다고 하자. 값은 해당 1분간 처리한 건수이며 설명을 위한 가상의 입력이다.</p>
+<table>
+<thead>
+<tr>
+<th>주문 ID</th>
+<th>route</th>
+<th align="right">status</th>
+<th align="right">요청 건수</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A01</td>
+<td>/orders</td>
+<td align="right">200</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>/orders</td>
+<td align="right">200</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>/orders</td>
+<td align="right">200</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>/orders</td>
+<td align="right">503</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>B01</td>
+<td>/refund</td>
+<td align="right">200</td>
+<td align="right">1</td>
+</tr>
+</tbody></table>
+<p>운영 대시보드가 확인할 것은 어떤 API에서 얼마나 많은 요청을 처리했고 오류가 얼마나 발생했는가이다. 그 질문에는 주문 ID가 필요하지 않다. 단순히 ID 속성만 지우면 같은 route와 status를 가진 세 개의 포인트가 구별되지 않는 상태로 남을 수 있다. 합산까지 수행해야 다섯 포인트를 올바르게 세 포인트로 줄일 수 있다.</p>
+<p>다음은 프로세서 설정의 일부다. 예제의 <code>order.requests</code>는 서비스가 직접 정의한 지표 이름이며, 공식 HTTP 표준 지표를 그대로 나타낸 것은 아니다.</p>
+<pre><code>processors:
+  transform/orders:
+    error_mode: ignore
+    metric_statements:
+      - context: metric
+        statements:
+          - aggregate_on_attributes(&quot;sum&quot;, [&quot;route&quot;, &quot;status&quot;])
+            where metric.name == &quot;order.requests&quot;</code></pre><p>이 설정은 해당 metric에서 route와 status만 남긴 포인트를 합산한다. /orders 200은 3, /orders 503은 1, /refund 200은 1이다. 같은 관측 구간의 합산 가능한 delta 값이므로 요청 총합 5와 주문 API 실패율 1/4=25%가 유지된다. 주문 A02의 결과처럼 개별 사례를 묻는 질문에는 답할 수 없다. 실제 실행에는 pipeline 연결 및 receiver, exporter 설정이 필요하다. <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/transformprocessor/README.md">공식 함수 문서</a>를 참고하자.</p>
+<p>60초간 ID가 서로 다른 요청 6만 건이 발생하고 route 5종, status 4종이라고 가정하자. 동일 리소스 내 모든 조합이 나타났다면 6만 포인트가 20개로 합쳐져 수가 3,000분의 1로 줄어든다. 저장 용량은 데이터 크기, 압축, 인덱스, 리소스 개수에도 좌우되므로 비용 절감 비율과는 다르다.</p>
+<h3 id="section-4">1.x로 올릴 때 달라지는 오류 처리</h3>
+<p>기본 오류 정책은 <code>propagate</code>에서 <code>ignore</code>로 변경됐다. 이전에는 변환 문장 하나가 실패하면 유효한 데이터가 포함된 payload까지 탈락할 수 있었다. 현재 기본값은 실패를 경고 로그로 남기고 후속 처리를 계속한다. 이전 동작이 필요한 경우 <code>propagate</code>를 명시해야 한다. 예전 설정인 <code>flatten_data</code> 역시 <code>flatten.log</code>로 대체되었다.</p>
+<p>속성 삭제가 실패해도 원문이 전달될 수 있다는 점은 유의해야 한다. 민감한 정보는 애초에 수집하지 않거나 허용 스키마를 함께 사용해야 한다. 데이터 보존과 규칙 준수 중 무엇이 더 중요한지에 따라 오류 정책을 선택하자.</p>
+<p>현재 프로세서 자체에는 문장 실패만 세는 지표가 없다. Collector 공통 입력·출력 수와 처리 시간 지표, 경고 로그를 확인할 수 있다. 처리 규칙이 복잡해질수록 CPU와 메모리 사용량도 달라진다. profile 및 일부 flatten 기능은 안정화 범위와 구분된다. <a href="https://opentelemetry.io/docs/collector/transforming-telemetry/">Collector 변환 안내</a>에 설정 예시가 더 있다.</p>
+<h2 id="section-5">주목할 논문</h2>
+<h3 id="section-6">Google Dapper: 요청 전체를 표본으로 남기기</h3>
+<p>2010년 4월 Google이 공개한 기술 보고서 <a href="https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/">Dapper, a Large-Scale Distributed Systems Tracing Infrastructure</a>는 Benjamin H. Sigelman 등이 대규모 분산 추적 시스템을 구축하고 운영하며 조사한 결과다. Collector를 설계한 연구는 아니지만 모든 데이터를 같은 해상도로 저장할 필요가 없다는 문제를 다뤘다.</p>
+<p>주문 서비스가 상품 정보를 조회하고 재고 수량을 검사한 뒤 결제 서비스와 통신한다. 서버별 로그에 &#39;처리 완료&#39;라고 적혀 있어도 모두 같은 주문의 기록인지 연결하지 못하면 지연 원인을 조사하기 어렵다.</p>
+<p>Dapper는 각 작업을 span으로 나타내고 같은 trace ID와 부모·자식 span 관계를 기록한다. 여러 서버의 작업을 하나의 요청 경로로 연결한다. 공통 RPC 라이브러리의 계측을 활용하면 각 서비스 호출 코드를 별도로 수정하는 부담도 줄어든다.</p>
+<p>모든 trace를 남기려면 호출 관계와 시각을 기록하고 전송, 저장해야 한다. 논문은 Google 웹 검색 클러스터에서 sampling 비율을 바꾸면서 평균 지연과 처리량을 측정했다. <a href="https://static.googleusercontent.com/media/research.google.com/zh-CN//archive/papers/dapper-2010-1.pdf#page=7">원문 표 2</a>의 일부 결과다.</p>
+<table>
+<thead>
+<tr>
+<th>Trace 수집 비율</th>
+<th align="right">평균 지연 변화</th>
+<th align="right">평균 처리량 변화</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100%</td>
+<td align="right">+16.3%</td>
+<td align="right">-1.48%</td>
+</tr>
+<tr>
+<td>1/2</td>
+<td align="right">+9.40%</td>
+<td align="right">-0.73%</td>
+</tr>
+<tr>
+<td>1/8</td>
+<td align="right">+4.12%</td>
+<td align="right">-0.23%</td>
+</tr>
+<tr>
+<td>1/16</td>
+<td align="right">+2.12%</td>
+<td align="right">-0.08%</td>
+</tr>
+<tr>
+<td>1/1024</td>
+<td align="right">-0.20%</td>
+<td align="right">-0.06%</td>
+</tr>
+</tbody></table>
+<p>논문의 실험 오차는 각각 2.5%, 0.15%다. 마지막 행의 -0.20%는 추적이 응답을 빠르게 한다는 증거가 아니다. 낮은 수집 비율에서는 영향이 측정 오차보다 작게 나타났다. 이 결과는 2010년 Google 웹 검색 클러스터에 관한 것이며 현대 Collector의 성능을 직접 예측하지 않는다.</p>
+<h3 id="section-7">요청 빈도에 따른 표본 선택</h3>
+<p>초기 Dapper는 대략 1,024건 중 한 건을 골랐다. 같은 trace 내에서 span별로 따로 뽑지 않고 trace 단위로 수집 여부를 공유한다. 주문 시작점은 남겼는데 결제와 재고 검사 기록을 버리면 요청 경로를 복원하기 어렵기 때문이다.</p>
+<p>반대로 드물게 일어나는 오류를 조사한다면 1/1024는 너무 낮은 비율일 수 있다. 100건의 실패 사례가 서로 독립적으로 동일한 확률로 선택된다고 가정해 보자. 기대하는 실패 trace 수는 100/1024≈0.098건이다. 적어도 한 건의 실패 trace를 확보할 확률은 1-(1-1/1024)^100≈9.31%에 불과하다. 1%를 선택한다면 동일한 조건에서 이 확률은 약 63.4%가 된다. 이 수치는 논문에서 보고한 장애 비율이 아니라 sampling 원리를 설명하기 위한 계산이다.</p>
+<p>트래픽이 적은 작업에는 높은 비율을 적용하고 요청이 많은 경로는 낮은 비율로 기록할 수 있다. Dapper는 서비스별 요청 빈도에 따라 기록량을 조정하는 적응형 sampling을 설명했다. 실제 선택 확률을 같이 기록하면 빈도 추정에 도움이 된다. 다만 실패만 골라낸 trace의 오류 비율을 전체 오류율로 읽어서는 안 된다.</p>
+<h2 id="section-8">오늘의 개발 개념</h2>
+<h3 id="section-9">시계열의 카디널리티와 집계 범위</h3>
+<p>카디널리티(cardinality)는 여기서 구별되는 시계열 수를 뜻한다. 지표 이름이 같아도 속성 조합이 다르면 별개 시계열이 된다. OpenTelemetry에서는 resource와 계측 scope 등의 식별 정보도 데이터의 소속을 결정한다.</p>
+<p>주문 처리 결과를 세는 지표가 route 5종, status 4종, region 3종, instance 10개를 모두 구별한다면 모든 조합이 실제로 발생한다는 조건에서 최대 5×4×3×10=600개 시계열이 생긴다. 각 주문의 고유 ID를 추가한다면 발생한 주문 건수에 비례하는 새 시계열이 계속 추가될 수 있다. 일부 속성 조합이 실제로는 불가능할 수 있으므로 곱셈 결과는 상한에 관한 계산이지 항상 실제 시계열 수는 아니다.</p>
+<p>공간 집계는 주문 ID 등 일부 차원을 제거해 관측값을 합친다. 시간 집계는 10초 간격 기록을 1분 동안의 통계로 바꾼다. <a href="https://opentelemetry.io/docs/specs/otel/metrics/data-model/">Metrics 데이터 모델</a>은 두 변환을 모두 다룬다. 앞 절의 프로세서 예시는 같은 metric에 포함된 포인트의 공간 집계다. 모든 수신 배치와 인스턴스를 자동으로 합치는 전역 집계 시스템은 아니다.</p>
+<h3 id="section-10">누적 카운터를 더할 때 생기는 오류</h3>
+<p>카운터는 매번 일정한 구간에 발생한 사건 수를 보낼 수도 있고, 프로그램 시작 이후의 총합을 보낼 수도 있다. 전자는 delta, 후자는 cumulative다. 시간 정보를 빼면 둘 다 숫자이지만 집계 계산이 달라진다.</p>
+<table>
+<thead>
+<tr>
+<th>수신 시각</th>
+<th align="right">Delta</th>
+<th align="right">Cumulative</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>12:01</td>
+<td align="right">20</td>
+<td align="right">20</td>
+</tr>
+<tr>
+<td>12:02</td>
+<td align="right">30</td>
+<td align="right">50</td>
+</tr>
+<tr>
+<td>12:03</td>
+<td align="right">10</td>
+<td align="right">60</td>
+</tr>
+</tbody></table>
+<p>전체 요청은 60건이다. Delta는 20+30+10을 계산한다. Cumulative는 더하면 130건이라는 틀린 값이 된다. 12:02 누적값에 12:01 값이 포함되어 있기 때문이다. 이 예에서는 마지막 누적값을 사용한다. 프로세스가 재시작되면 숫자만으로 판단할 수 없으므로 시작 시각과 종료 시각을 이용해 누적 구간이 바뀌었는지 구별한다.</p>
+<p>A가 100번, B가 80번 처리한 누적값을 동일 시계열로 번갈아 기록하면 100→80→120처럼 보일 수 있다. 카운터 초기화인지도 불분명해진다. 인스턴스별 증가율을 먼저 계산해 합산하거나, 동일 시간 구간의 delta를 단일 논리 작성자가 모아야 한다. 원본 resource 속성을 무작정 제거하는 것은 올바른 집계와 다르다.</p>
+<h3 id="section-11">지연 시간은 평균이나 백분위를 그냥 합치지 않는다</h3>
+<p>요청 1,000건을 처리한 두 서비스에서 A는 900건에 평균 10ms, B는 100건에 평균 100ms가 걸렸다고 하자. 두 평균을 더해 2로 나누면 55ms다. 그러나 전체 요청의 실제 평균은 (900×10+100×100)/1000=19ms다. 그룹별 요청 수가 다르므로 합계와 건수를 이용하여 가중 평균을 계산해야 한다.</p>
+<p>백분위수도 그룹별 p95를 더하거나 평균 내면 전체 p95를 구할 수 없다. histogram은 같은 경계의 bucket별 요청 수를 기록하고 합산할 수 있다. 100ms 이하 요청이 A 870건, B 40건이면 전체 1,000건 중 910건이다. 200ms 이하가 980건이라면 전체 p95는 100ms 초과, 200ms 이하다. 정확히 137ms인지 199ms인지는 원래 값이 없어 알 수 없다. 경계가 촘촘할수록 해상도는 높아지지만 카운트도 늘어난다.</p>
+<h3 id="section-12">Metric으로 알림을 만들고 trace로 원인을 찾기</h3>
+<p>요청 및 실패 건수, 지연 시간 분포를 낮은 카디널리티로 집계해 서비스 상태를 확인한다. 개별 주문을 조사할 때는 권한과 보관 범위를 정해 별도의 trace 및 로그를 활용한다.</p>
+<p><a href="https://opentelemetry.io/docs/concepts/sampling/">OpenTelemetry sampling 안내</a>에서 head sampling은 요청 초기에 결정하므로 기록되지 않는 요청의 계측 및 전송 비용을 줄인다. tail sampling은 끝까지 기다려 오류나 긴 지연이 발생한 trace를 고를 수 있다. 다만 판단 전에 span을 모을 공간이 필요하고, 여러 Collector가 있다면 동일 trace를 알맞게 라우팅해야 한다.</p>
+<p>1초당 1만 건의 trace를 받고 trace당 span이 8개, span 하나가 인코딩 기준 300바이트라고 가정해 보자. 원본 유입량은 초당 24MB다. head에서 1%만 골라 완전한 trace를 보내면 span 데이터 유입량이 평균 초당 0.24MB로 줄어든다. tail에서 10초 동안 결정을 기다린다면 단순 계산으로 240MB의 원본 span 데이터를 판단 전에 받게 된다. 실제 메모리와 최종 전송량은 객체, 인덱스, 입력 변동과 선택 비율에 따라 달라진다.</p>
+<p>전체 오류율은 전량 요청을 센 카운터에서 확인하고 비용이 큰 요청 경로는 선택적으로 저장할 수 있다. 변환 규칙을 바꾼 뒤에는 동일 입력에서 원본과 출력의 합계, 시계열 수, 누락 여부를 비교하자. 실제 장애 시점에도 관측 경로가 작동하는지 확인해야 한다.</p>
+<div class="article-end"><span>끝까지 읽어 주셔서 감사합니다.</span><a href="../">다른 글 읽기 →</a></div></article></div></main><footer><span>Dev · AI · QPU<br>뉴스, 논문, 개념을 연결하는 기술 읽기</span><div><a href="https://github.com/K0ykwon/newsletter">Source ↗</a><a href="../">모든 글 ↑</a></div></footer><script src="../app.js" defer></script></body></html>
