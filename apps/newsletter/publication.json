@@ -3,6 +3,24 @@
   "source_repository": "K0ykwon/newsletter",
   "articles": [
     {
+      "slug": "2027-01-02-ai",
+      "category": "AI",
+      "date": "2027-01-02",
+      "title": "River-1-Base와 MoE 전문가 선택의 비용"
+    },
+    {
+      "slug": "2027-01-02-dev",
+      "category": "DEV",
+      "date": "2027-01-02",
+      "title": "Safari 27.3의 애니메이션 가속과 브라우저 합성"
+    },
+    {
+      "slug": "2027-01-02-qpu",
+      "category": "QPU",
+      "date": "2027-01-02",
+      "title": "손실이 큰 마이크로파 연결선에서 양자 상태를 전송하는 방법"
+    },
+    {
       "slug": "2027-01-01-ai",
       "category": "AI",
       "date": "2027-01-01",

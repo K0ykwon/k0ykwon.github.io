@@ -1,0 +1,112 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Safari 27.3의 애니메이션 가속과 브라우저 합성 · Newsletter</title><meta name="description" content="WebKit의 Threaded Animations가 메인 스레드 계산을 줄이는 방법과 DOM·Canvas·WebGL 렌더링 비교 연구를 살펴본다. 60Hz와 120Hz의 프레임 예산부터 CSS 이동 방식과 레이어 메모리까지 정리한다."><link rel="canonical" href="https://k0ykwon.github.io/apps/newsletter/2027-01-02-dev/"><meta property="og:title" content="Safari 27.3의 애니메이션 가속과 브라우저 합성"><meta property="og:description" content="WebKit의 Threaded Animations가 메인 스레드 계산을 줄이는 방법과 DOM·Canvas·WebGL 렌더링 비교 연구를 살펴본다. 60Hz와 120Hz의 프레임 예산부터 CSS 이동 방식과 레이어 메모리까지 정리한다."><meta property="og:type" content="article"><link rel="stylesheet" href="../style.css"></head><body><a class="skip" href="#main">본문으로 건너뛰기</a><header class="masthead"><a class="brand" href="../" aria-label="뉴스레터 홈">NEWSLETTER<span>Dev / AI / QPU</span></a><a class="back" href="https://k0ykwon.github.io/">Youngkwon Ko ↗</a></header><main id="main" class="reading"><nav class="breadcrumb"><a href="../">모든 글</a><span>/ DEV</span></nav><div class="article-heading"><div class="card-meta"><span class="tag dev">DEV</span><time datetime="2027-01-02">2027.01.02</time><span>약 10분</span></div><h1>Safari 27.3의 애니메이션 가속과 브라우저 합성</h1><p>WebKit의 Threaded Animations가 메인 스레드 계산을 줄이는 방법과 DOM·Canvas·WebGL 렌더링 비교 연구를 살펴본다. 60Hz와 120Hz의 프레임 예산부터 CSS 이동 방식과 레이어 메모리까지 정리한다.</p></div><div class="article-grid"><aside><details open><summary>이 글의 흐름</summary><nav aria-label="목차"><a href="#section-1">최신 개발 소식</a><a href="#section-4">주목할 논문</a><a href="#section-7">오늘의 개발 개념</a></nav></details></aside><article class="prose"><p>상품 목록을 정렬하는 동안 화면 위의 진행 표시가 멈추었다가 갑자기 몇 바퀴를 건너뛴다. 원 하나를 돌리는 일 자체는 가벼운데 다른 JavaScript 작업 때문에 같은 스레드가 바빠졌기 때문이다. Safari 27.3의 개선과 함께 이미 그린 그림을 움직이는 경우와 매번 새로 그리는 경우를 비교한다.</p>
+<h2 id="section-1">최신 개발 소식</h2>
+<h3 id="section-2">Safari 27.3의 Threaded Animations</h3>
+<p>2026년 12월 17일 WebKit 개발자 Antoine Quint는 <a href="https://webkit.org/blog/18684/threaded-animations-in-safari-27-3/">Safari 27.3의 Threaded Animations</a>를 소개했다. CSS Animations, CSS Transitions 및 Web Animations API에서 가속 가능한 범위가 넓어졌다. 지원되는 종류의 애니메이션은 웹사이트 코드 변경 없이 혜택을 받는다.</p>
+<p>WebKit의 두 실행 경로 중 첫 번째는 페이지 메인 스레드에서 CSS 속성 및 레이아웃을 갱신하는 방식이다. 두 번째는 요소의 그림을 layer로 만들어 변형과 투명도를 적용하고 다른 요소와 합성하는 방식이다.</p>
+<p>Safari는 가속 애니메이션의 계산을 Apple Core Animation에 맡겨 왔다. 그런데 웹 표준의 세부 규칙을 그대로 대응시키기 어려운 경우가 늘었다. 예를 들어 cubic-bezier의 출력 진행률은 1을 넘었다가 되돌아올 수 있는데 이전 방식에서는 이런 애니메이션을 가속하지 않았다.</p>
+<p>시간 기반 애니메이션과 스크롤 기반 애니메이션을 섞는 경우도 어려웠다. 전자의 진행률은 시간으로 결정하지만 후자는 스크롤을 되돌리면 감소할 수 있다.</p>
+<p>새 구조에서는 WebKit이 UI 프로세스의 별도 스레드에서 layer의 애니메이션 값을 계산한다. 각 layer에 하나 이상의 효과가 쌓이면 Web Animations의 합성 규칙에 맞추어 여러 효과의 계산 결과를 적용한다. 그 값을 실제 layer에 적용하고 합성하는 데에는 여전히 Core Animation을 사용한다. 기존 합성 시스템을 완전히 교체한 것은 아니다.</p>
+<p>3월 Safari 26.4에서 스크롤 기반 효과에 먼저 적용했고, 27.3에서는 시간 기반 효과까지 전환했다. <a href="https://webkit.org/blog/18661/webkit-features-for-safari-27-3/">릴리스 안내</a>에 따르면 다음 조건도 가속 대상이 됐다.</p>
+<ul>
+<li>CSS 모션 경로에 사용하는 offset 속성의 애니메이션.</li>
+<li>재생 속도(playbackRate)가 1이 아닌 애니메이션.</li>
+<li>기존 값을 덮어쓰지 않고 add 또는 accumulate 방식으로 합성하는 효과.</li>
+<li>출력 진행률이 일반적인 0~1 범위를 벗어날 수 있는 cubic-bezier 타이밍 함수.</li>
+<li>스크롤 기반 효과와 시간 기반 효과가 같은 요소에 적용되는 경우.</li>
+</ul>
+<p>linear() 및 steps() 가속은 별도 프리뷰 배포판의 내용이다. width, height 같은 레이아웃 속성까지 모두 메인 스레드 밖에서 처리되는 것은 아니다.</p>
+<h3 id="section-3">120Hz 화면에서의 프레임 예산</h3>
+<p>WebKit 공식 설명에 따르면 Safari의 페이지 메인 스레드가 렌더링 갱신을 예약하는 주기는 60Hz인 반면, 가속 애니메이션은 필요에 따라 ProMotion 디스플레이의 120Hz를 사용할 수 있다. 1초당 그릴 수 있는 프레임 수가 많으면 같은 속도의 움직임을 더 짧은 간격으로 보여줄 수 있다.</p>
+<p>240px을 1초에 등속으로 이동하면 60Hz 한 프레임당 약 4px, 120Hz에서는 약 2px을 움직인다. 프레임 예산도 16.67ms에서 8.33ms로 줄어든다. 이는 주사율에 따른 계산으로 실제 브라우저 측정은 아니다. GPU나 메모리 부하 등에 따라 해당 빈도를 유지하지 못할 수 있다.</p>
+<h2 id="section-4">주목할 논문</h2>
+<h3 id="section-5">HTML, SVG, Canvas와 WebGL의 객체 수별 성능</h3>
+<p>2026년 1월 15일 Journal of Imaging에 발표된 <a href="https://doi.org/10.3390/jimaging12010045">A Cross-Device and Cross-OS Benchmark of Modern Web Animation Systems</a>는 자그레브 대학 연구진의 비교 실험이다. Safari 27.3 이전 연구이므로 이번 업데이트의 개선율을 측정한 것이 아니다.</p>
+<p>실험에서는 격자 형태로 놓인 원들의 움직임, 색, 투명도와 겹침을 바꿨다. 각 원이 서로 다르게 움직이면 한꺼번에 이동시키기 어렵고 투명한 원이 겹치면 색을 섞는 작업도 필요하다.</p>
+<p>원 개수는 10, 100, 500, 1,000, 5,000, 10,000개로 증가시켰고 조건마다 10회씩 측정했다. Windows, macOS, Linux, iOS, Android의 Chrome에서 시험했다. 모바일은 FPS만 측정했으며 WebGL은 three.js를 사용했다.</p>
+<p>논문의 결과와 고찰을 통해 다음 경향을 확인할 수 있다. 이는 고부하 시험에 대한 비교이지 모든 브라우저에서 성립하는 객체 수의 절대 제한은 아니다.</p>
+<table>
+<thead>
+<tr>
+<th>실험의 객체 규모</th>
+<th>관측한 경향</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100개</td>
+<td>DOM 기반 애니메이션도 대체로 안정적</td>
+</tr>
+<tr>
+<td>500개</td>
+<td>일부 효과에서 DOM 방식의 저하가 나타남</td>
+</tr>
+<tr>
+<td>5,000~10,000개</td>
+<td>WebGL이 비교적 안정적으로 많은 객체를 처리</td>
+</tr>
+<tr>
+<td>10,000개</td>
+<td>iPhone 17 Pro의 HTML/CSS 시험에서 화면 정지 발생</td>
+</tr>
+</tbody></table>
+<p>별도 극단 시험에서는 10만 개 객체를 화면에 그렸다. Canvas/JS는 처음에 그려졌지만 이후 1<del>3FPS, WebGL은 초기화할 수 있었으나 보통 1</del>5FPS였다. 이는 기본 반복 측정 평균이 아니라 별도 시험의 관찰 결과다.</p>
+<p>투명한 객체끼리 겹치는 상황은 DOM 기술의 FPS에 큰 영향을 줬다. 객체 수가 같아도 그리기 면적, 겹친 횟수, 레이어 구성에 따라 작업량은 다르다.</p>
+<p>GPU, CPU, 브라우저 버전, 주사율도 플랫폼별로 달랐다. 운영체제 자체의 성능을 독립적으로 비교한 것은 아니다. 연구에서 리페인트 및 블렌딩 부담을 의도적으로 높였으므로 단순 transform UI가 원 500개에서 반드시 느려진다는 뜻도 아니다.</p>
+<h3 id="section-6">기술 선택 기준</h3>
+<p>DOM 기반 방식에서는 링크나 버튼의 의미와 접근성 정보를 브라우저에 전달할 수 있다. Canvas에 그린 원은 독립 HTML 요소가 아니므로 클릭 판정, 이름, 키보드 이동 등을 별도로 구성해야 한다.</p>
+<p>WebGL은 정점, 텍스처, GPU 프로그램을 다룬다. 수많은 데이터 점이나 게임 장면에 유용하나 버튼 하나를 움직이기 위한 렌더러로는 유지 비용이 크다. UI는 DOM으로 유지하고 대규모 시각화 부분만 Canvas나 WebGL로 분리할 수도 있다.</p>
+<h2 id="section-7">오늘의 개발 개념</h2>
+<h3 id="section-8">레이아웃, 페인트, 합성</h3>
+<p>브라우저는 HTML에 스타일을 적용하고 상자의 크기와 위치를 계산한 뒤 색이나 글자를 그려 합성한다. 실제 엔진은 일부 단계를 건너뛰거나 변경 영역만 다시 계산한다. <a href="https://web.dev/articles/rendering-performance/">렌더링 성능 안내</a>에 단계별 설명이 있다.</p>
+<p>레이아웃(layout)은 상자의 위치와 크기를 계산한다. 첫 상자의 높이를 늘리면 아래 상자도 이동할 수 있다. 페인트(paint)는 색, 글자, 그림 등을 그린다. 합성(composite)은 그려 놓은 layer를 이동하거나 겹쳐 최종 화면을 출력한다.</p>
+<p>CSS에서 요소의 x좌표를 바꾸는 두 방법을 비교하자. 다음 예제에서는 다른 조건이 같도록 컨테이너와 상자의 크기를 고정한다. 두 애니메이션을 동시에 실행해서 비용이 섞이지 않도록 한 번에 class 하나를 사용한다.</p>
+<pre><code>&lt;div class=&quot;track&quot;&gt;
+  &lt;div class=&quot;box move-transform&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre><pre><code>.track {
+  position: relative;
+  width: 288px;
+  height: 48px;
+}
+.box {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  background: #6476d8;
+  top: 0;
+  left: 0;
+}
+.move-left {
+  animation: by-left 1s linear infinite alternate;
+}
+.move-transform {
+  animation: by-transform 1s linear infinite alternate;
+}
+@keyframes by-left {
+  from { left: 0; }
+  to { left: 240px; }
+}
+@keyframes by-transform {
+  from { transform: translateX(0); }
+  to { transform: translateX(240px); }
+}</code></pre><p>left는 배치 위치에 관여하고 transform은 레이아웃 위치를 유지하며 시각적 위치를 바꾼다. 조건이 맞으면 transform은 layer 상태를 바꾸는 것으로 처리할 수 있다. left의 비용 역시 실제 배치 조건에 따라 다르다.</p>
+<p>transform으로 A를 옮겨도 문서가 B의 공간을 자동으로 비워 주지는 않는다. 주변 요소를 밀어내는 메뉴라면 실제 높이 변화가 필요한 경우도 있다. 성능을 이유로 동작의 의미까지 바꿔서는 안 된다.</p>
+<h3 id="section-9">같은 1초의 애니메이션이 중간에 끊기는 이유</h3>
+<p>60Hz에서 메인 스레드 작업이 80ms를 차지하면 80/16.67≈4.8회의 갱신 기회에 해당한다. 해당 작업이 끝날 때까지 메인 스레드 애니메이션이 중간 진행률을 놓칠 수 있다. 정확한 프레임 누락 수는 실행 시점에 따라 달라진다. 별도 스레드의 가속 애니메이션은 그 시간에도 계속 갱신할 수 있지만, 그 이전에 그려 둔 콘텐츠가 유효하다는 조건이 필요하다.</p>
+<p>애니메이션을 별도 스레드에서 계산하더라도 JavaScript 이벤트까지 별도 스레드에서 처리되는 것은 아니다. 진행 표시가 부드럽게 돌아도 취소 버튼은 긴 작업 종료까지 기다릴 수 있다.</p>
+<p>requestAnimationFrame에서 매 프레임 x+=4를 수행하면 60회와 120회 갱신 환경의 초당 거리가 각각 240px와 480px로 다르다. 브라우저의 timestamp를 사용하자.</p>
+<pre><code>const box = document.querySelector(&#39;.box&#39;);
+let start;
+function animate(timestamp) {
+  start ??= timestamp;
+  const t = Math.min((timestamp - start) / 1000, 1);
+  box.style.transform = `translateX(${240 * t}px)`;
+  if (t &lt; 1) requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);</code></pre><p>250ms에는 60px, 500ms에는 120px, 1,000ms 이후 첫 갱신에서는 240px이다. 중간 프레임을 놓치면 현재 시간의 위치로 따라간다. 매번 JavaScript가 필요 없는 동작은 CSS keyframes 또는 Web Animations API로 정의할 수 있다.</p>
+<h3 id="section-10">그래픽 레이어도 공짜는 아니다</h3>
+<p>요소를 독립된 layer로 만들면 배치와 페인트를 반복하지 않아도 되는 경우가 있지만, 이미 그린 픽셀을 보관할 공간이 필요할 수 있다. 200×200 CSS 픽셀의 요소를 device pixel ratio 2인 환경에서 32비트 RGBA 픽셀 버퍼 하나로 표현한다고 하자. 실제 해상도는 400×400이고 필요한 메모리는 400×400×4=640,000바이트, 약 0.61MiB이다. 이런 버퍼가 100개 있으면 단순 합계는 약 61MiB가 된다.</p>
+<p>실제 엔진은 버퍼 재사용, 타일 크기 및 중간 표면 등 별도의 정책을 사용한다. 예를 들어 화면을 덮는 투명 레이어를 추가할 때는 아래에 있는 내용도 계속 갱신되는지 고려할 필요가 있다. 따라서 위 계산은 메모리 실측이 아니다. 모든 요소에 will-change를 부여해 레이어를 유도하는 방식이 항상 유리하지 않다는 점은 알 수 있다.</p>
+<h3 id="section-11">실제 브라우저에서 두 경우를 비교하는 방법</h3>
+<p>위 예제에서 class를 바꾸어 두 경우에 같은 정렬 작업을 수행한다. CSS 예제를 시험할 때는 JavaScript 예제와 동시에 실행하지 않고, 별도로 비교할 때 CSS의 animation 속성을 제거한다. 장치, 브라우저 버전, 주사율을 기록하고 개발자 도구에서 긴 작업, 배치 및 렌더링 이벤트를 구분한다. requestAnimationFrame 호출 간격은 합성 프레임 전체를 세는 지표가 아니다.</p>
+<p>평균 FPS와 함께 긴 갱신 중단, 버튼 응답 시간, 시험 간 변동을 확인한다. 60Hz와 120Hz는 각 목표 주사율에 맞춰 평가하자. 화면 읽기나 키보드 탐색, 동작 줄이기 설정도 유지해야 한다.</p>
+<p>표시할 값의 계산, 문서 배치, 그래픽 합성을 나누면 어느 부분을 최적화할지 판단할 수 있다.</p>
+<div class="article-end"><span>끝까지 읽어 주셔서 감사합니다.</span><a href="../">다른 글 읽기 →</a></div></article></div></main><footer><span>Dev · AI · QPU<br>뉴스, 논문, 개념을 연결하는 기술 읽기</span><div><a href="https://github.com/K0ykwon/newsletter">Source ↗</a><a href="../">모든 글 ↑</a></div></footer><script src="../app.js" defer></script></body></html>
